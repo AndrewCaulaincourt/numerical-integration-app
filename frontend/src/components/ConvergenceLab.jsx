@@ -293,7 +293,10 @@ export default function ConvergenceLab({
                 <line x1={padL} y1={y} x2={W - padR} y2={y} stroke={gridStroke} strokeDasharray="3 3" />
                 <line x1={padL - 4} y1={y} x2={padL} y2={y} stroke={axisText} strokeOpacity="0.55" />
                 <text x={padL - 8} y={y + 4} textAnchor="end" fontSize="10" fill={axisText} className="font-mono">
-                  10^{exp}
+                  10
+                  <tspan dy="-3.8" fontSize="7.5">
+                    {exp < 0 ? `−${Math.abs(exp)}` : exp}
+                  </tspan>
                 </text>
               </g>
             );

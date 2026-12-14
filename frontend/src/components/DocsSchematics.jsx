@@ -657,7 +657,10 @@ export function ConvergenceLabSchematic() {
                 <g key={y}>
                   <line x1="56" y1={y} x2="540" y2={y} stroke="var(--m-ink-4)" strokeOpacity="0.14" strokeDasharray="3 3" />
                   <text x="50" y={y + 3} textAnchor="end" fontSize="8.5" fill="var(--m-ink-3)" className="font-mono">
-                    10^−{idx * 4}
+                    10
+                    <tspan dy="-3.2" fontSize="6.5">
+                      {idx === 0 ? '0' : `−${idx * 4}`}
+                    </tspan>
                   </text>
                 </g>
               ))}
