@@ -122,6 +122,11 @@ def _compute_errors(res: float, exact: float):
     return abs_err, rel_err
 
 
+@app.get("/api/health")
+def health_check():
+    return {"status": "ok", "engine": "sympy+mpmath", "modules": ["modeling", "integral", "ode", "slae"]}
+
+
 @app.post("/api/integrate/const")
 def integrate_const(req: ConstStepRequest):
     try:

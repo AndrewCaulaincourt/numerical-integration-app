@@ -1,5 +1,22 @@
 const API_PORTS = ['http://127.0.0.1:8001', 'http://127.0.0.1:8000'];
 
+export async function pingApiHealth() {
+  for (const base of API_PORTS) {
+    const start = performance.now();
+    try {
+      const res = await fetch(`${base}/api/health`, { method: 'GET' });
+      if (res.ok) {
+        const ms = Math.max(1, Math.round(performance.now() - start));
+        const data = await res.json().catch(() => ({}));
+        return { online: true, ms, port: base.split(':').pop(), engine: data.engine || 'SymPy' };
+      }
+    } catch {
+      // try next port
+    }
+  }
+  return { online: false, ms: null, port: null, engine: null };
+}
+
 async function postApi(path, payload) {
   let lastErr = null;
   for (const base of API_PORTS) {

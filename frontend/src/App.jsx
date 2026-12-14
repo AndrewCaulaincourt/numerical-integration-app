@@ -7,6 +7,8 @@ import DocsModal from './components/DocsModal';
 import OdeWorkspace from './components/OdeWorkspace';
 import SlaeWorkspace from './components/SlaeWorkspace';
 import ModelingWorkspace from './components/ModelingWorkspace';
+import StudioHeader from './components/StudioHeader';
+import CommandPalette from './components/CommandPalette';
 
 const METHODS_CONST = {
   1: 'Левые прямоугольники',
@@ -14,13 +16,6 @@ const METHODS_CONST = {
   3: 'Трапеции',
   4: 'Параболы (Симпсон)',
 };
-
-const ACCENTS = [
-  { id: 'lime', label: 'Lime', swatch: '#D4F54A' },
-  { id: 'ice', label: 'Ice', swatch: '#7DD3FC' },
-  { id: 'mint', label: 'Mint', swatch: '#8CEAC3' },
-  { id: 'amber', label: 'Amber', swatch: '#FFC46B' },
-];
 
 export default function App() {
   const [theme, setTheme] = useState(() => {
@@ -70,6 +65,30 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [errorState, setErrorState] = useState({ message: null, key: '' });
   const [isDocsOpen, setIsDocsOpen] = useState(false);
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+
+  // Горячие клавиши студии: ⌘K / Ctrl+K (палитра), 1-4 (модули), ? (справка)
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsPaletteOpen((v) => !v);
+        return;
+      }
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
+        return;
+      }
+      if (isPaletteOpen || isDocsOpen) return;
+      if (e.key === '1') setAppMode('modeling');
+      else if (e.key === '2') setAppMode('integral');
+      else if (e.key === '3') setAppMode('ode');
+      else if (e.key === '4') setAppMode('slae');
+      else if (e.key === '?') setIsDocsOpen(true);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isPaletteOpen, isDocsOpen]);
 
   const currentInputKey = `${appMode}|${algo}|${method}|${varAlgo}|${func}|${a}|${b}|${n}|${eps}`;
   const error = errorState.key === currentInputKey ? errorState.message : null;
@@ -198,212 +217,58 @@ export default function App() {
   return (
     <div className="min-h-screen w-full flex flex-col py-3 sm:py-5 px-3 sm:px-5 lg:px-7">
       <div className="w-full max-w-[1760px] mx-auto flex-1 flex flex-col m-stage rounded-[26px] p-3.5 sm:p-5 lg:p-6 space-y-5">
-        <header className="apple-card rounded-2xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center relative shrink-0"
-              style={{
-                background: 'linear-gradient(180deg, #2D3037 0%, #17191D 100%)',
-                border: '1px solid rgba(255,255,255,0.12)',
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16), 0 6px 14px -8px rgba(0,0,0,0.7)',
-              }}
-            >
-              <span
-                className="text-base font-mono font-semibold tracking-tight"
-                style={{ color: '#F2F3F5' }}
-              >
-                {appMode === 'modeling' ? 'M1' : appMode === 'ode' ? "y'" : appMode === 'slae' ? 'Ax' : '∫'}
-              </span>
-              <span
-                className="w-1.5 h-1.5 rounded-full absolute top-1.5 right-1.5"
-                style={{
-                  backgroundColor: 'var(--m-accent)',
-                  boxShadow: '0 0 8px rgba(var(--m-accent-rgb), 0.85)',
-                }}
-              />
-            </div>
-
-            <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-semibold tracking-tight truncate leading-tight">
-                {appMode === 'modeling'
-                  ? 'Моделирование (ЛР №1)'
-                  : appMode === 'ode'
-                  ? 'Задача Коши для ОДУ'
-                  : appMode === 'slae'
-                  ? 'СЛАУ методом Гаусса'
-                  : 'Численное интегрирование'}
-              </h1>
-              <p className="m-label truncate mt-0.5">
-                Numerical Studio • SymPy Engine
-              </p>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsDocsOpen(true)}
-              title="Открыть подробную документацию по всем методам, числам и функциям"
-              className="apple-btn-secondary px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer shrink-0 leading-none h-[2.25rem]"
-            >
-              <svg className="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <path
-                  d="M2.5 3.5A1.5 1.5 0 0 1 4 2h3a1 1 0 0 1 1 1v10.5a.5.5 0 0 1-.8.4A2.99 2.99 0 0 0 5.4 13H3.5a1 1 0 0 1-1-1V3.5Zm11 0A1.5 1.5 0 0 0 12 2H9a1 1 0 0 0-1 1v10.5a.5.5 0 0 0 .8.4a2.99 2.99 0 0 1 1.8-.9h1.9a1 1 0 0 0 1-1V3.5Z"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span>Справка</span>
-            </button>
-
-            <div className="apple-segmented flex items-center shrink-0 h-[2.25rem]">
-              <button
-                type="button"
-                onClick={() => setAppMode('modeling')}
-                className={`h-full px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap leading-none ${
-                  appMode === 'modeling'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                {appMode === 'modeling' && <span className="m-led" />}
-                <span>ЛР №1</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setAppMode('integral')}
-                className={`h-full px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap leading-none ${
-                  appMode === 'integral'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                {appMode === 'integral' && <span className="m-led" />}
-                <span>Интегралы</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setAppMode('ode')}
-                className={`h-full px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap leading-none ${
-                  appMode === 'ode'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                {appMode === 'ode' && <span className="m-led" />}
-                <span>ОДУ</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setAppMode('slae')}
-                className={`h-full px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap leading-none ${
-                  appMode === 'slae'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                {appMode === 'slae' && <span className="m-led" />}
-                <span>СЛАУ</span>
-              </button>
-            </div>
-
-            {appMode === 'integral' && (
-              <div className="apple-segmented flex items-center shrink-0 h-[2.25rem]">
-                <button
-                  type="button"
-                  onClick={() => setAlgo('const')}
-                  className={`h-full px-2.5 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
-                    algo === 'const'
-                      ? 'apple-segmented-item apple-segmented-item-active'
-                      : 'apple-segmented-item'
-                  }`}
-                >
-                  Пост. шаг
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAlgo('var')}
-                  className={`h-full px-2.5 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
-                    algo === 'var'
-                      ? 'apple-segmented-item apple-segmented-item-active'
-                      : 'apple-segmented-item'
-                  }`}
-                >
-                  Перем. шаг
-                </button>
-              </div>
-            )}
-
-            {/* 4-цветный студийный акцент (Mullion Hardware Swatches) */}
-            <div
-              className="apple-segmented hidden md:flex items-center gap-1 px-2 shrink-0 h-[2.25rem]"
-              role="group"
-              aria-label="Акцент интерфейса"
-            >
-              {ACCENTS.map((ac) => {
-                const active = accent === ac.id;
-                return (
-                  <button
-                    key={ac.id}
-                    type="button"
-                    title={`Акцент: ${ac.label}`}
-                    onClick={() => setAccent(ac.id)}
-                    className="w-5 h-5 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
-                    style={{
-                      backgroundColor: active ? 'rgba(255,255,255,0.12)' : 'transparent',
-                      boxShadow: active ? `0 0 0 1.5px ${ac.swatch}` : 'none',
-                    }}
-                  >
-                    <span
-                      className="w-2.5 h-2.5 rounded-full block"
-                      style={{ backgroundColor: ac.swatch }}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="apple-segmented flex items-center shrink-0 h-[2.25rem]" role="group" aria-label="Тема оформления">
-              <button
-                type="button"
-                onClick={() => setTheme('light')}
-                title="Frost (Светлая алюминиевая)"
-                className={`h-full px-2.5 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer leading-none ${
-                  theme === 'light'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <circle cx="8" cy="8" r="3" />
-                  <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" strokeLinecap="round" />
-                </svg>
-                <span className="hidden 2xl:inline">Frost</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme('dark')}
-                title="Graphite (Тёмная графитовая)"
-                className={`h-full px-2.5 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer leading-none ${
-                  theme === 'dark'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M13.2 10.2A5.8 5.8 0 015.8 2.8a5.8 5.8 0 107.4 7.4z" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                <span className="hidden 2xl:inline">Graphite</span>
-              </button>
-            </div>
-          </div>
-        </header>
+        <StudioHeader
+          appMode={appMode}
+          setAppMode={setAppMode}
+          theme={theme}
+          setTheme={setTheme}
+          accent={accent}
+          setAccent={setAccent}
+          onOpenDocs={() => setIsDocsOpen(true)}
+          onOpenPalette={() => setIsPaletteOpen(true)}
+        />
 
         <div className={appMode === 'modeling' ? 'block' : 'hidden'}>
           <ModelingWorkspace theme={theme} onOpenInIntegrator={handleOpenInIntegrator} />
         </div>
 
-        <div className={appMode === 'integral' ? 'block' : 'hidden'}>
+        <div className={appMode === 'integral' ? 'block space-y-5 sm:space-y-6' : 'hidden'}>
+          {/* Подшапка режима «Интегралы» — выбор постоянного/переменного шага живёт здесь, не сдвигая верхнюю панель */}
+          <div className="apple-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-semibold tracking-tight truncate">
+                Численное интегрирование определённого интеграла
+              </h2>
+              <p className="text-xs mt-0.5 truncate" style={{ color: 'var(--m-ink-3)' }}>
+                Квадратурные формулы Ньютона — Котеса • Правило Рунге и локально-адаптивный шаг
+              </p>
+            </div>
+            <div className="apple-segmented flex items-center shrink-0">
+              <button
+                type="button"
+                onClick={() => setAlgo('const')}
+                className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap leading-none ${
+                  algo === 'const'
+                    ? 'apple-segmented-item apple-segmented-item-active'
+                    : 'apple-segmented-item'
+                }`}
+              >
+                Постоянный шаг
+              </button>
+              <button
+                type="button"
+                onClick={() => setAlgo('var')}
+                className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap leading-none ${
+                  algo === 'var'
+                    ? 'apple-segmented-item apple-segmented-item-active'
+                    : 'apple-segmented-item'
+                }`}
+              >
+                Переменный шаг
+              </button>
+            </div>
+          </div>
+
           <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
             <div className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-6">
               <Menu
@@ -463,6 +328,16 @@ export default function App() {
       </div>
 
       <DocsModal isOpen={isDocsOpen} onClose={() => setIsDocsOpen(false)} appMode={appMode} />
+      <CommandPalette
+        isOpen={isPaletteOpen}
+        onClose={() => setIsPaletteOpen(false)}
+        onSelectMode={setAppMode}
+        onOpenIntegralPreset={handleOpenInIntegrator}
+        theme={theme}
+        setTheme={setTheme}
+        setAccent={setAccent}
+        onOpenDocs={() => setIsDocsOpen(true)}
+      />
     </div>
   );
 }
