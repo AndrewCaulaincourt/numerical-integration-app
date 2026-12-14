@@ -876,7 +876,8 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
 
       <div key={subTask} className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start m-fade-in">
         {/* Левая панель параметров (4/12 на lg, 3/12 на 2xl) */}
-        <section className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem] apple-card rounded-2xl p-5 space-y-5 min-w-0 overflow-hidden">
+        <div className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem] min-w-0">
+          <section className="apple-card rounded-2xl p-5 space-y-5 min-w-0 overflow-hidden">
           {subTask === 'bolide' ? (
             <>
               <div>
@@ -1322,7 +1323,8 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
               </div>
             </>
           )}
-        </section>
+          </section>
+        </div>
 
         {/* Правая колонка результатов (8/12 на lg, 9/12 на 2xl) */}
         <div className="lg:col-span-8 2xl:col-span-9 space-y-5 sm:space-y-6 min-w-0">

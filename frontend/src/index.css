@@ -763,7 +763,7 @@ input[type='range'].apple-range::-webkit-slider-thumb:hover {
 }
 
 .m-fade-in {
-  animation: m-fade-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: m-fade-up 240ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 @keyframes m-kpi-pulse {
@@ -873,8 +873,11 @@ html.dark[data-bg-grid='on'] .m-stage {
    SPOTLIGHT BORDER GLOW (LINEAR / RAYCAST METALLIC EDGE TRACKING)
    ========================================================================== */
 
-:is(.apple-card, .apple-kpi-card):not(.absolute):not(.fixed):not(.sticky) {
-  position: relative;
+@layer components {
+  .apple-card,
+  .apple-kpi-card {
+    position: relative;
+  }
 }
 
 /* 1px фрезерованный световой блик строго по периметру карточки */
