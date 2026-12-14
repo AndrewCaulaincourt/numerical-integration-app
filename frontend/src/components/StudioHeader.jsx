@@ -235,7 +235,7 @@ export default function StudioHeader({
         {/* Плавная металлическая подложка активного пункта */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-[3px] bottom-[3px] rounded-[9px]"
+          className="pointer-events-none absolute left-0 top-[3px] bottom-[3px] rounded-[9px]"
           style={{
             transform: `translate3d(${pillStyle.left}px, 0, 0)`,
             width: pillStyle.width ? `${pillStyle.width}px` : 0,
