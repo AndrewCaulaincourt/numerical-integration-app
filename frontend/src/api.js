@@ -1,3 +1,5 @@
+import { playComputeDone, playCopy } from './utils/studioAudio';
+
 const API_PORTS = ['http://127.0.0.1:8001', 'http://127.0.0.1:8000'];
 
 export async function pingApiHealth() {
@@ -36,7 +38,9 @@ async function postApi(path, payload) {
         }
         throw new Error(detailMsg);
       }
-      return await res.json();
+      const json = await res.json();
+      playComputeDone();
+      return json;
     } catch (err) {
       lastErr = err;
       if (err.message && !err.message.includes('Failed to fetch') && !err.message.includes('NetworkError')) {
@@ -578,6 +582,7 @@ export async function copyMarkdownTable(headers, rowsData) {
   const md = lines.join('\n');
   try {
     await navigator.clipboard.writeText(md);
+    playCopy();
     return true;
   } catch {
     const ta = document.createElement('textarea');
@@ -588,6 +593,7 @@ export async function copyMarkdownTable(headers, rowsData) {
     ta.select();
     const ok = document.execCommand('copy');
     document.body.removeChild(ta);
+    if (ok) playCopy();
     return ok;
   }
 }

@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useEffect, useRef, useState } from 'react';
+import { playTick } from '../utils/studioAudio';
 
 /**
  * Универсальный сегментированный переключатель Mullion с плавно скользящей
@@ -108,7 +109,10 @@ export default function SlidingSegmented({
             type="button"
             role="tab"
             aria-selected={active}
-            onClick={() => onChange(opt.value)}
+            onClick={() => {
+              if (!active) playTick();
+              onChange(opt.value);
+            }}
             className={`relative z-10 h-full ${fullWidth ? 'flex-1 min-w-0' : ''} flex items-center justify-center font-medium cursor-pointer whitespace-nowrap leading-none transition-colors duration-150 ${padCls}`}
             style={{ color: active ? 'var(--m-ink)' : 'var(--m-ink-3)' }}
           >

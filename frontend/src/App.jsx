@@ -10,6 +10,13 @@ import ModelingWorkspace from './components/ModelingWorkspace';
 import StudioHeader from './components/StudioHeader';
 import CommandPalette from './components/CommandPalette';
 import SlidingSegmented from './components/SlidingSegmented';
+import { initSpotlightTracker } from './utils/spotlightTracker';
+import {
+  isSoundEnabled,
+  setSoundEnabled as persistSoundEnabled,
+  playTick,
+  playComputeStart,
+} from './utils/studioAudio';
 
 const METHODS_CONST = {
   1: 'Левые прямоугольники',
@@ -35,6 +42,21 @@ export default function App() {
     return 'lime';
   });
 
+  const [bgGrid, setBgGrid] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('mullion-bg-grid');
+      if (saved === 'off') return false;
+    }
+    return true;
+  });
+
+  const [soundEnabled, setSoundState] = useState(() => isSoundEnabled());
+
+  const handleSetSoundEnabled = (next) => {
+    persistSoundEnabled(next);
+    setSoundState(Boolean(next));
+  };
+
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
@@ -49,6 +71,30 @@ export default function App() {
     document.documentElement.dataset.accent = accent;
     localStorage.setItem('mullion-accent', accent);
   }, [accent]);
+
+  useEffect(() => {
+    document.documentElement.dataset.bgGrid = bgGrid ? 'on' : 'off';
+    localStorage.setItem('mullion-bg-grid', bgGrid ? 'on' : 'off');
+  }, [bgGrid]);
+
+  // Динамический блик по курсору на металлических гранях карточек
+  useEffect(() => initSpotlightTracker(), []);
+
+  // Глобальный тактильный отклик для аппаратных кнопок и карточек выбора
+  useEffect(() => {
+    const onButtonClick = (e) => {
+      const btn = e.target?.closest?.('button');
+      if (!btn || btn.disabled) return;
+      if (btn.getAttribute('role') === 'switch' || btn.getAttribute('role') === 'tab') return;
+      if (btn.classList.contains('apple-btn-primary')) {
+        playComputeStart();
+      } else {
+        playTick();
+      }
+    };
+    document.addEventListener('click', onButtonClick);
+    return () => document.removeEventListener('click', onButtonClick);
+  }, []);
 
   const [appMode, setAppMode] = useState('modeling'); // 'modeling' | 'integral' | 'ode' | 'slae'
   const [odeMethod, setOdeMethod] = useState('euler'); // 'euler' | 'rk4'
@@ -226,6 +272,10 @@ export default function App() {
           setTheme={setTheme}
           accent={accent}
           setAccent={setAccent}
+          bgGrid={bgGrid}
+          setBgGrid={setBgGrid}
+          soundEnabled={soundEnabled}
+          setSoundEnabled={handleSetSoundEnabled}
           onOpenDocs={() => setIsDocsOpen(true)}
           onOpenPalette={() => setIsPaletteOpen(true)}
         />

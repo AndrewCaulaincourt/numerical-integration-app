@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { pingApiHealth } from '../api';
+import { playTick, playSwitch } from '../utils/studioAudio';
 
 export const STUDIO_ACCENTS = [
   { id: 'lime', label: 'Lime', desc: 'Студийный лайм', swatch: '#D4F54A' },
@@ -65,6 +66,10 @@ export default function StudioHeader({
   setTheme,
   accent,
   setAccent,
+  bgGrid,
+  setBgGrid,
+  soundEnabled,
+  setSoundEnabled,
   onOpenDocs,
   onOpenPalette,
 }) {
@@ -310,7 +315,10 @@ export default function StudioHeader({
                 tabRefs.current[tab.id] = el;
               }}
               type="button"
-              onClick={() => setAppMode(tab.id)}
+              onClick={() => {
+                if (appMode !== tab.id) playTick();
+                setAppMode(tab.id);
+              }}
               className="relative z-10 h-full px-3 sm:px-3.5 flex items-center gap-1.5 text-xs sm:text-sm font-medium cursor-pointer whitespace-nowrap leading-none transition-colors duration-150"
               style={{
                 color: active ? 'var(--m-ink)' : 'var(--m-ink-3)',
@@ -356,9 +364,12 @@ export default function StudioHeader({
         <div className="relative" ref={popoverRef}>
           <button
             type="button"
-            onClick={() => setAppearanceOpen((v) => !v)}
+            onClick={() => {
+              playTick();
+              setAppearanceOpen((v) => !v);
+            }}
             aria-expanded={appearanceOpen}
-            title="Настройка темы (Graphite / Frost) и акцента"
+            title="Настройка темы (Graphite / Frost), акцента, сетки и звука"
             className="apple-btn-secondary h-[2.25rem] px-2.5 flex items-center gap-2 text-xs cursor-pointer shrink-0 leading-none"
           >
             {theme === 'dark' ? (
@@ -398,7 +409,10 @@ export default function StudioHeader({
                       <button
                         key={t.id}
                         type="button"
-                        onClick={() => setTheme(t.id)}
+                        onClick={() => {
+                          if (theme !== t.id) playSwitch(t.id === 'dark');
+                          setTheme(t.id);
+                        }}
                         className="rounded-xl p-2.5 text-left border cursor-pointer transition-all"
                         style={
                           active
@@ -435,7 +449,10 @@ export default function StudioHeader({
                       <button
                         key={ac.id}
                         type="button"
-                        onClick={() => setAccent(ac.id)}
+                        onClick={() => {
+                          if (accent !== ac.id) playTick();
+                          setAccent(ac.id);
+                        }}
                         className="rounded-xl px-2.5 py-2 flex items-center gap-2 border cursor-pointer transition-all"
                         style={
                           active
@@ -461,6 +478,63 @@ export default function StudioHeader({
                       </button>
                     );
                   })}
+                </div>
+              </div>
+
+              <div>
+                <div className="m-label mb-2">Атмосфера и отклик</div>
+                <div className="space-y-1.5">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={bgGrid}
+                    onClick={() => {
+                      const next = !bgGrid;
+                      playSwitch(next);
+                      setBgGrid(next);
+                    }}
+                    className="w-full rounded-xl px-3 py-2 flex items-center justify-between gap-2.5 border cursor-pointer transition-colors text-left"
+                    style={{
+                      backgroundColor: 'var(--m-well)',
+                      borderColor: bgGrid ? 'rgba(var(--m-accent-rgb), 0.35)' : 'var(--m-border-subtle)',
+                    }}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium leading-tight">Сетка фона</div>
+                      <div className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--m-ink-3)' }}>
+                        Микросетка, визиры + ореол
+                      </div>
+                    </div>
+                    <span className="m-switch" data-on={bgGrid ? 'true' : 'false'}>
+                      <span className="m-switch-thumb" />
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={soundEnabled}
+                    onClick={() => {
+                      const next = !soundEnabled;
+                      setSoundEnabled(next);
+                      if (next) playSwitch(true, true);
+                    }}
+                    className="w-full rounded-xl px-3 py-2 flex items-center justify-between gap-2.5 border cursor-pointer transition-colors text-left"
+                    style={{
+                      backgroundColor: 'var(--m-well)',
+                      borderColor: soundEnabled ? 'rgba(var(--m-accent-rgb), 0.35)' : 'var(--m-border-subtle)',
+                    }}
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-medium leading-tight">Тактильный звук</div>
+                      <div className="text-[11px] mt-0.5 truncate" style={{ color: 'var(--m-ink-3)' }}>
+                        Щелчки и отклик расчёта
+                      </div>
+                    </div>
+                    <span className="m-switch" data-on={soundEnabled ? 'true' : 'false'}>
+                      <span className="m-switch-thumb" />
+                    </span>
+                  </button>
                 </div>
               </div>
 
