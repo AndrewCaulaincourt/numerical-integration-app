@@ -9,6 +9,7 @@ import {
   computeSummaryStats,
   exportRowsToCsv,
 } from '../api';
+import { SciNum } from './MathDisplay';
 
 const WILSON_A = [
   [5, 7, 6, 5],
@@ -604,10 +605,10 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-              {/* Формулы обратного хода по шагам */}
+            <div className="space-y-3">
+              {/* Формулы обратного хода по шагам (на всю ширину без обрезания) */}
               <div
-                className="p-3.5 rounded-xl border space-y-1.5 text-xs font-mono"
+                className="p-4 rounded-xl border space-y-2 text-xs font-mono"
                 style={{
                   borderColor: 'var(--apple-border)',
                   backgroundColor: 'var(--apple-card)',
@@ -622,22 +623,25 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                 {currentSolution.backward_steps.map((bs, idx) => (
                   <div
                     key={idx}
-                    className="py-1 border-b last:border-b-0 flex items-center justify-between gap-2"
+                    className="py-1.5 border-b last:border-b-0 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
                     style={{ borderColor: 'var(--apple-border)' }}
                   >
-                    <span className="truncate" title={bs.formula}>
+                    <span className="leading-relaxed break-words min-w-0">
                       {bs.formula}
                     </span>
-                    <span className="font-bold shrink-0" style={{ color: 'var(--apple-blue)' }}>
+                    <span
+                      className="font-bold shrink-0 whitespace-nowrap ml-auto"
+                      style={{ color: 'var(--apple-blue)' }}
+                    >
                       = {bs.value.toFixed(6)}
                     </span>
                   </div>
                 ))}
               </div>
 
-              {/* Итоговая таблица корней и невязок */}
+              {/* Итоговая таблица корней и невязок (без переноса чисел и заголовков) */}
               <div
-                className="p-3.5 rounded-xl border overflow-x-auto"
+                className="p-4 rounded-xl border overflow-x-auto apple-scroll"
                 style={{
                   borderColor: 'var(--apple-border)',
                   backgroundColor: 'var(--apple-card)',
@@ -652,11 +656,11 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                         color: 'var(--apple-text-secondary)',
                       }}
                     >
-                      <th className="py-1.5 px-2 text-left">Корень</th>
-                      <th className="py-1.5 px-2 text-right">Численное xᵢ</th>
-                      <th className="py-1.5 px-2 text-right">Точное SymPy xᵢ*</th>
-                      <th className="py-1.5 px-2 text-right">|xᵢ − xᵢ*|</th>
-                      <th className="py-1.5 px-2 text-right">Невязка rᵢ</th>
+                      <th className="py-2 px-3 text-left whitespace-nowrap">Корень</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">Численное xᵢ</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">Точное SymPy xᵢ*</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">|xᵢ − xᵢ*|</th>
+                      <th className="py-2 px-3 text-right whitespace-nowrap">Невязка rᵢ</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -666,29 +670,29 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                         className="border-b last:border-b-0"
                         style={{ borderColor: 'var(--apple-border)' }}
                       >
-                        <td className="py-1.5 px-2 font-semibold">
+                        <td className="py-2 px-3 font-semibold whitespace-nowrap">
                           x<sub>{i + 1}</sub>
                         </td>
                         <td
-                          className="py-1.5 px-2 text-right font-bold"
+                          className="py-2 px-3 text-right font-bold whitespace-nowrap"
                           style={{ color: 'var(--apple-blue)' }}
                         >
                           {xVal.toFixed(6)}
                         </td>
-                        <td className="py-1.5 px-2 text-right">
+                        <td className="py-2 px-3 text-right whitespace-nowrap">
                           {currentSolution.x_exact[i].toFixed(6)}
                         </td>
                         <td
-                          className="py-1.5 px-2 text-right"
+                          className="py-2 px-3 text-right whitespace-nowrap"
                           style={{ color: 'var(--apple-text-secondary)' }}
                         >
-                          {currentSolution.abs_errors[i].toExponential(2)}
+                          <SciNum value={currentSolution.abs_errors[i]} digits={2} />
                         </td>
                         <td
-                          className="py-1.5 px-2 text-right"
+                          className="py-2 px-3 text-right whitespace-nowrap"
                           style={{ color: 'var(--apple-text-secondary)' }}
                         >
-                          {Math.abs(currentSolution.residuals[i]).toExponential(2)}
+                          <SciNum value={Math.abs(currentSolution.residuals[i])} digits={2} />
                         </td>
                       </tr>
                     ))}
