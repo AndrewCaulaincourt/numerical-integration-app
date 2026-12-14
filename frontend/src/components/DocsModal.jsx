@@ -2,6 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import SlidingSegmented from './SlidingSegmented';
 import { Frac, Integral, Sqrt, Delim, V, Op, Sym, FormulaBox } from './MathDisplay';
+import {
+  StudioHeaderSchematic,
+  BolideWorkspaceSchematic,
+  Catenary3DSchematic,
+  ConvergenceLabSchematic,
+  SlaeHeatmapSchematic,
+  IntegralsControlSchematic,
+} from './DocsSchematics';
 
 const MODELING_SECTIONS = [
   { id: 'mod-overview', title: '1. Обзор ЛР №1 и модели', short: 'Задачи болида и цепной линии, SymPy + mpmath' },
@@ -367,6 +375,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                 <div className="apple-well rounded-2xl p-4 text-xs" style={{ color: 'var(--apple-text-secondary)' }}>
                   <b style={{ color: 'var(--apple-text)' }}>Совет по графику CH-01 · INTEGRAND:</b> нажмите кнопку <code className="font-mono">+ Показать 1/√(1−u)</code> на графике, чтобы наложить оранжевую пунктирную кривую исходной особенности поверх гладкой регуляризованной функции, и наведите курсор для инспекции высоты <code className="font-mono">r</code> в км.
                 </div>
+
+                <BolideWorkspaceSchematic />
               </div>
             )}
 
@@ -420,6 +430,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                     </li>
                   </ul>
                 </div>
+
+                <Catenary3DSchematic />
               </div>
             )}
 
@@ -461,6 +473,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                     На гладких функциях и цепной линии Симпсон показывает <code className="font-mono">p ≈ 4.00</code>, трапеции и средние — <code className="font-mono">p ≈ 2.00</code>, левые — <code className="font-mono">p ≈ 1.00</code>. При наведении на любое <code className="font-mono">N</code> всплывает HUD со всеми погрешностями.
                   </p>
                 </div>
+
+                <ConvergenceLabSchematic />
               </div>
             )}
 
@@ -544,6 +558,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                     Верхняя парящая панель <code className="font-mono">StudioHeader</code> объединяет живой индикатор API, переключение модулей со скользящей плашкой, командную палитру и настройки вида.
                   </p>
                 </div>
+
+                <StudioHeaderSchematic />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                   {[
@@ -724,6 +740,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                     Левая панель <b>«Параметры расчёта»</b> управляет постановкой задачи интегрирования, выбором численной схемы и дискретизацией сетки. Ниже подробно описан каждый элемент этого блока сверху вниз.
                   </p>
                 </div>
+
+                <IntegralsControlSchematic />
 
                 {/* 1. Шапка и формула */}
                 <div className="apple-well rounded-2xl p-5 space-y-3">
@@ -1188,6 +1206,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                     Между графиком разбиения (<code className="font-mono">CH-03</code>) и журналом расположена Log-Log лаборатория сходимости: она автоматически строит падение ошибки <code className="font-mono">|Δ(N)|</code> на сетках <code className="font-mono">N = 4..512</code> и оценивает порядок точности <code className="font-mono">p</code> для всех 4 квадратур. В шапке журнала рядом с <code className="font-mono">CSV</code> добавлена кнопка <b>«Копировать MD»</b>.
                   </p>
                 </div>
+
+                <ConvergenceLabSchematic />
 
                 {/* Правила расчёта оценки */}
                 <div className="apple-well rounded-2xl p-5 space-y-2.5">
@@ -1925,6 +1945,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                     Над текстовым протоколом расположен визуализатор расширенной матрицы <code className="font-mono">(A | B)</code> с кнопками плеера <code className="font-mono">⏮ / ◀ Шаг / ▶ Авто / Шаг ▶ / ⏭</code>: подсвечивается ведущий элемент (<b>PIVOT</b>), цветами кодируются знаки (<code className="font-mono">+</code> синий, <code className="font-mono">−</code> красный) и амплитуды коэффициентов, а обнулённые поддиагональные ячейки (<code className="font-mono">0.000</code>) наглядно показывают ход триангуляции / диагонализации.
                   </p>
                 </div>
+                <SlaeHeatmapSchematic />
               </div>
             )}
 
