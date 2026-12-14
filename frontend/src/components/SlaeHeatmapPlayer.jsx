@@ -184,9 +184,14 @@ export default function SlaeHeatmapPlayer({ currentSolution }) {
           <button
             type="button"
             onClick={handleTogglePlay}
-            className="apple-btn-primary px-3 py-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap"
+            className="apple-btn-primary px-3 py-1.5 text-xs font-semibold cursor-pointer inline-grid place-items-center whitespace-nowrap"
           >
-            {playing ? '⏸ Стоп' : safeIdx >= frames.length - 1 ? '↺ Повтор' : '▶ Авто'}
+            <span className="col-start-1 row-start-1 invisible select-none" aria-hidden="true">
+              ↺ Повтор
+            </span>
+            <span className="col-start-1 row-start-1">
+              {playing ? '⏸ Стоп' : safeIdx >= frames.length - 1 ? '↺ Повтор' : '▶ Авто'}
+            </span>
           </button>
           <button
             type="button"

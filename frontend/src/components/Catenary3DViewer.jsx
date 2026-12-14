@@ -373,16 +373,21 @@ export default function Catenary3DViewer({ aParam = 1, bLimit = 1, nSlices = 16,
           <button
             type="button"
             onClick={() => setAutoSpin((v) => !v)}
-            className="apple-btn-secondary px-2.5 py-1.5 text-xs font-mono cursor-pointer"
+            className="apple-btn-secondary px-2.5 py-1.5 text-xs font-mono cursor-pointer inline-grid place-items-center whitespace-nowrap"
             style={autoSpin ? { color: 'var(--m-accent-ink)', borderColor: 'rgba(var(--m-accent-rgb), 0.45)' } : undefined}
           >
-            {autoSpin ? '⏸ Стоп' : '▶ Вращать'}
+            <span className="col-start-1 row-start-1 invisible select-none" aria-hidden="true">
+              ▶ Вращать
+            </span>
+            <span className="col-start-1 row-start-1">
+              {autoSpin ? '⏸ Стоп' : '▶ Вращать'}
+            </span>
           </button>
           <button
             type="button"
             onClick={() => handleZoom(0.18)}
             title="Приблизить"
-            className="apple-btn-secondary px-2 py-1.5 text-xs font-mono cursor-pointer"
+            className="apple-btn-secondary w-8 px-0 py-1.5 text-xs font-mono cursor-pointer inline-flex items-center justify-center"
           >
             +
           </button>
@@ -390,7 +395,7 @@ export default function Catenary3DViewer({ aParam = 1, bLimit = 1, nSlices = 16,
             type="button"
             onClick={() => handleZoom(-0.18)}
             title="Отдалить"
-            className="apple-btn-secondary px-2 py-1.5 text-xs font-mono cursor-pointer"
+            className="apple-btn-secondary w-8 px-0 py-1.5 text-xs font-mono cursor-pointer inline-flex items-center justify-center"
           >
             −
           </button>

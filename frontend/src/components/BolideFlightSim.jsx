@@ -123,9 +123,17 @@ export default function BolideFlightSim({ bolideData, theme = 'dark' }) {
           <button
             type="button"
             onClick={handleTogglePlay}
-            className="apple-btn-primary px-3 py-1.5 text-xs font-semibold cursor-pointer whitespace-nowrap"
+            className="apple-btn-primary px-3 py-1.5 text-xs font-semibold cursor-pointer inline-grid place-items-center whitespace-nowrap"
           >
-            {playing ? '⏸ Пауза' : progressT >= 0.999 ? '↺ Заново' : '▶ Пуск'}
+            <span className="col-start-1 row-start-1 invisible select-none" aria-hidden="true">
+              ↺ Заново
+            </span>
+            <span className="col-start-1 row-start-1 invisible select-none" aria-hidden="true">
+              ⏸ Пауза
+            </span>
+            <span className="col-start-1 row-start-1">
+              {playing ? '⏸ Пауза' : progressT >= 0.999 ? '↺ Заново' : '▶ Пуск'}
+            </span>
           </button>
           {[1, 2, 4].map((sp) => (
             <button
