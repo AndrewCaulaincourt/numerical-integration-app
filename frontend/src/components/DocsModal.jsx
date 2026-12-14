@@ -201,7 +201,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
                   <div
                     className="text-xs mt-0.5 hidden lg:block"
                     style={{
-                      color: active ? 'rgba(255, 255, 255, 0.82)' : 'var(--apple-text-secondary)',
+                      color: active ? 'var(--m-on-accent)' : 'var(--apple-text-secondary)',
+                      opacity: active ? 0.78 : 1,
                     }}
                   >
                     {sec.short}
