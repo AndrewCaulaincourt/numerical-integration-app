@@ -1102,7 +1102,7 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                         backgroundColor: active
                           ? 'var(--apple-blue)'
                           : 'var(--apple-segmented-bg)',
-                        color: active ? '#ffffff' : 'var(--apple-text-secondary)',
+                        color: active ? 'var(--m-on-accent)' : 'var(--apple-text-secondary)',
                       }}
                     >
                       {m.badge}

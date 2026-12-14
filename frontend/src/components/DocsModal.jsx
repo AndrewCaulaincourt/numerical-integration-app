@@ -185,7 +185,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
                     active
                       ? {
                           backgroundColor: 'var(--apple-blue)',
-                          color: '#ffffff',
+                          color: 'var(--m-on-accent)',
                         }
                       : {
                           color: 'var(--apple-text)',
@@ -740,7 +740,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
                     <li className="flex items-center gap-2.5">
                       <span
                         className="inline-flex items-center justify-center min-w-[5.25rem] text-xs font-medium px-2.5 py-0.5 rounded-full shrink-0"
-                        style={{ backgroundColor: 'var(--apple-blue)', color: '#ffffff' }}
+                        style={{ backgroundColor: 'var(--apple-blue)', color: 'var(--m-on-accent)' }}
                       >
                         Лучший
                       </span>

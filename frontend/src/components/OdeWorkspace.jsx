@@ -941,7 +941,7 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
                       className="text-xs font-mono px-2 py-0.5 rounded-md shrink-0 font-semibold"
                       style={{
                         backgroundColor: active ? 'var(--apple-blue)' : 'var(--apple-segmented-bg)',
-                        color: active ? '#ffffff' : 'var(--apple-text-secondary)',
+                        color: active ? 'var(--m-on-accent)' : 'var(--apple-text-secondary)',
                       }}
                     >
                       {m.badge}

@@ -271,7 +271,7 @@ export default function Menu({
                             selected
                               ? {
                                   backgroundColor: 'var(--apple-blue)',
-                                  color: '#ffffff',
+                                  color: 'var(--m-on-accent)',
                                 }
                               : {
                                   backgroundColor: 'var(--apple-segmented-bg)',
@@ -344,7 +344,7 @@ export default function Menu({
                             ? {
                                 backgroundColor: 'var(--apple-blue)',
                                 borderColor: 'var(--apple-blue)',
-                                color: '#ffffff',
+                                color: 'var(--m-on-accent)',
                               }
                             : {
                                 backgroundColor: 'var(--apple-well)',
@@ -412,7 +412,7 @@ export default function Menu({
                               selected
                                 ? {
                                     backgroundColor: 'var(--apple-blue)',
-                                    color: '#ffffff',
+                                    color: 'var(--m-on-accent)',
                                   }
                                 : {
                                     backgroundColor: 'var(--apple-segmented-bg)',
@@ -456,7 +456,7 @@ export default function Menu({
                               ? {
                                   backgroundColor: 'var(--apple-blue)',
                                   borderColor: 'var(--apple-blue)',
-                                  color: '#ffffff',
+                                  color: 'var(--m-on-accent)',
                                 }
                               : {
                                   backgroundColor: 'var(--apple-well)',
