@@ -473,10 +473,12 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
 
     return (
       <div
-        className={`space-y-4 overflow-y-auto apple-scroll ${
-          inModal ? 'p-5 sm:p-7 flex-1' : 'h-[30rem] pr-1'
+        className={`relative overflow-y-auto apple-scroll m-scroll-fade-y ${
+          inModal ? 'flex-1' : 'h-[30rem] pr-1'
         }`}
       >
+        <div className="m-scroll-blur-top" aria-hidden="true" />
+        <div className={`space-y-4 ${inModal ? 'p-5 sm:p-7' : 'pt-3 pb-7'}`}>
         {/* 1) Исходные данные (A | B) */}
         {(activeView === 'all' || activeView === 'initial') && (
           <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-3">
@@ -696,6 +698,8 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
             </div>
           </div>
         )}
+        </div>
+        <div className="m-scroll-blur-bottom" aria-hidden="true" />
       </div>
     );
   };
@@ -721,15 +725,14 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
     }
     return (
       <div
-        className={`overflow-x-auto overflow-y-auto apple-scroll ${
+        className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
           inModal ? 'flex-1' : 'h-60'
         }`}
       >
         <table className="w-full min-w-[54rem] text-xs font-mono text-left border-collapse tabular-nums">
           <thead
-            className="sticky top-0 z-10 border-b"
+            className="sticky top-0 z-10 border-b m-glass-thead"
             style={{
-              backgroundColor: 'var(--apple-kpi-bg)',
               borderColor: 'var(--apple-border)',
               color: 'var(--apple-text-secondary)',
             }}
@@ -818,15 +821,14 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
 
   const renderJournalTable = (inModal = false) => (
     <div
-      className={`overflow-x-auto overflow-y-auto apple-scroll ${
+      className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
         inModal ? 'flex-1' : 'h-72 rounded-b-2xl'
       }`}
     >
       <table className="w-full min-w-[54rem] text-sm text-left border-collapse">
         <thead
-          className="text-xs font-medium border-b sticky top-0 z-10"
+          className="text-xs font-medium border-b sticky top-0 z-10 m-glass-thead"
           style={{
-            backgroundColor: 'var(--apple-kpi-bg)',
             borderColor: 'var(--apple-border)',
             color: 'var(--apple-text-secondary)',
           }}

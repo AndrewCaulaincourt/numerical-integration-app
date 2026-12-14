@@ -88,15 +88,14 @@ export default function ResultsTable({ results, onClear, onRemoveRow }) {
   // Единый рендер таблицы с гарантированным горизонтальным скроллом без переноса строк
   const renderTableContent = (inModal = false) => (
     <div
-      className={`overflow-x-auto overflow-y-auto apple-scroll rounded-b-2xl ${
+      className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 rounded-b-2xl ${
         inModal ? 'flex-1' : 'h-72'
       }`}
     >
       <table className="w-full min-w-[54rem] text-sm text-left border-collapse">
         <thead
-          className="text-xs font-medium border-b sticky top-0 z-10"
+          className="text-xs font-medium border-b sticky top-0 z-10 m-glass-thead"
           style={{
-            backgroundColor: 'var(--apple-kpi-bg)',
             borderColor: 'var(--apple-border)',
             color: 'var(--apple-text-secondary)',
           }}

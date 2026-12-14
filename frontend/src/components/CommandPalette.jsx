@@ -212,7 +212,7 @@ export default function CommandPalette({
           <span className="m-kbd">ESC</span>
         </div>
 
-        <div className="max-h-[55vh] overflow-y-auto apple-scroll p-2 space-y-1">
+        <div className="max-h-[55vh] overflow-y-auto apple-scroll m-scroll-fade-y px-2 pt-3 pb-5 space-y-1">
           {filtered.length === 0 ? (
             <div className="py-8 text-center text-xs" style={{ color: 'var(--m-ink-3)' }}>
               Ничего не найдено по запросу «{query}»

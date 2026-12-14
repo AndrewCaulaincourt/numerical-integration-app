@@ -212,7 +212,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
           </aside>
 
           {/* Контент выбранного раздела */}
-          <div className="flex-1 overflow-y-auto apple-scroll p-5 sm:p-8 space-y-6 text-sm leading-relaxed">
+          <div className="flex-1 overflow-y-auto apple-scroll m-scroll-fade-y px-5 sm:px-8 pt-6 pb-10 space-y-6 text-sm leading-relaxed">
             {activeTab === 'overview' && (
               <div className="space-y-5">
                 <div>

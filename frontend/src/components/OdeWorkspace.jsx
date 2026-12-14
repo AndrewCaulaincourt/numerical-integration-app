@@ -640,7 +640,7 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
 
     return (
       <div
-        className={`overflow-x-auto overflow-y-auto apple-scroll ${
+        className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
           inModal ? 'flex-1' : 'h-80'
         }`}
       >
@@ -650,9 +650,8 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
           } font-mono text-left border-collapse tabular-nums`}
         >
           <thead
-            className="sticky top-0 z-10 border-b"
+            className="sticky top-0 z-10 border-b m-glass-thead"
             style={{
-              backgroundColor: 'var(--apple-kpi-bg)',
               borderColor: 'var(--apple-border)',
               color: 'var(--apple-text-secondary)',
             }}
@@ -751,15 +750,14 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
 
   const renderJournalTable = (inModal = false) => (
     <div
-      className={`overflow-x-auto overflow-y-auto apple-scroll ${
+      className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
         inModal ? 'flex-1' : 'h-72 rounded-b-2xl'
       }`}
     >
       <table className="w-full min-w-[50rem] text-sm text-left border-collapse">
         <thead
-          className="text-xs font-medium border-b sticky top-0 z-10"
+          className="text-xs font-medium border-b sticky top-0 z-10 m-glass-thead"
           style={{
-            backgroundColor: 'var(--apple-kpi-bg)',
             borderColor: 'var(--apple-border)',
             color: 'var(--apple-text-secondary)',
           }}
