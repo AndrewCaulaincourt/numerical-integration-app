@@ -75,6 +75,7 @@ export default function StudioHeader({
   const [pillStyle, setPillStyle] = useState({ left: 0, width: 0, ready: false });
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [health, setHealth] = useState({ online: null, ms: null, port: null });
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const checkHealth = async () => {
     const res = await pingApiHealth();
@@ -85,6 +86,13 @@ export default function StudioHeader({
     checkHealth();
     const timer = setInterval(checkHealth, 30000);
     return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 14);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   // Измеряем позицию и ширину активной вкладки для плавного скользящего индикатора без сдвига макета
@@ -139,16 +147,25 @@ export default function StudioHeader({
   const currentAccentObj = STUDIO_ACCENTS.find((a) => a.id === accent) || STUDIO_ACCENTS[0];
 
   return (
-    <header className="apple-card rounded-2xl px-3.5 sm:px-5 py-2.5 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-3 relative z-30">
-      {/* Зона 1 (Левая): Постоянный бренд + живая телеметрия API (никогда не меняет ширину) */}
+    <header
+      className={`m-floating-dock sticky top-3 z-40 rounded-[22px] px-3.5 sm:px-5 py-2.5 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-3 ${
+        isScrolled ? 'is-scrolled' : ''
+      }`}
+    >
+      {/* Зона 1 (Левая): Постоянный бренд (клик — наверх) + разделитель + живая телеметрия API */}
       <div className="flex items-center justify-between lg:justify-start gap-3 min-w-0">
-        <div className="flex items-center gap-2.5 min-w-0">
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          title="Вернуться в начало страницы"
+          className="flex items-center gap-2.5 min-w-0 text-left cursor-pointer group"
+        >
           <div
-            className="w-9 h-9 rounded-xl flex items-center justify-center relative shrink-0 select-none"
+            className="w-9 h-9 rounded-xl flex items-center justify-center relative shrink-0 select-none transition-transform duration-150 group-hover:scale-[1.04]"
             style={{
-              background: 'linear-gradient(180deg, #2D3037 0%, #15171B 100%)',
-              border: '1px solid rgba(255,255,255,0.12)',
-              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16), 0 6px 14px -8px rgba(0,0,0,0.75)',
+              background: 'linear-gradient(180deg, #2F333B 0%, #15171B 100%)',
+              border: '1px solid rgba(255,255,255,0.14)',
+              boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 18px -8px rgba(0,0,0,0.8)',
             }}
           >
             <svg className="w-4 h-4" viewBox="0 0 18 18" fill="none">
@@ -171,8 +188,8 @@ export default function StudioHeader({
                 className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md font-mono text-[10px] font-medium"
                 style={{
                   backgroundColor: 'var(--m-well)',
-                  color: 'var(--m-ink-3)',
-                  border: '1px solid var(--m-border-subtle)',
+                  color: 'var(--m-accent-ink)',
+                  border: '1px solid rgba(var(--m-accent-rgb), 0.25)',
                 }}
               >
                 v2.0
@@ -180,9 +197,11 @@ export default function StudioHeader({
             </div>
             <div className="m-label truncate mt-0.5">SymPy · FastAPI Engine</div>
           </div>
-        </div>
+        </button>
 
-        {/* Живой индикатор бэкенда (клик обновляет пинг) */}
+        <span className="m-dock-divider hidden xl:block" aria-hidden="true" />
+
+        {/* Живой индикатор бэкенда с пульсирующим кольцом */}
         <button
           type="button"
           onClick={checkHealth}
@@ -191,7 +210,7 @@ export default function StudioHeader({
               ? `Сервер FastAPI активен на порту ${health.port} (отклик ${health.ms} мс). Нажмите для проверки.`
               : 'Сервер API не отвечает. Нажмите для повторной проверки.'
           }
-          className="hidden xl:inline-flex items-center gap-1.5 px-2.5 h-[1.85rem] rounded-full font-mono text-[11px] cursor-pointer transition-opacity hover:opacity-90 shrink-0"
+          className="hidden xl:inline-flex items-center gap-2 px-2.5 h-[1.9rem] rounded-full font-mono text-[11px] cursor-pointer transition-opacity hover:opacity-90 shrink-0"
           style={{
             backgroundColor: 'var(--m-well)',
             border: '1px solid var(--m-border-subtle)',
@@ -199,23 +218,31 @@ export default function StudioHeader({
             color: health.online === false ? 'var(--m-ember-ink)' : 'var(--m-ink-2)',
           }}
         >
-          <span
-            className="w-1.5 h-1.5 rounded-full shrink-0"
-            style={{
-              backgroundColor:
-                health.online === true
-                  ? 'var(--m-ok)'
-                  : health.online === false
-                  ? 'var(--m-ember)'
-                  : 'var(--m-ink-4)',
-              boxShadow:
-                health.online === true
-                  ? '0 0 8px var(--m-ok)'
-                  : health.online === false
-                  ? '0 0 8px var(--m-ember)'
-                  : 'none',
-            }}
-          />
+          <span className="relative flex h-2 w-2 shrink-0 items-center justify-center">
+            {health.online === true && (
+              <span
+                className="m-led-pulse absolute inline-flex h-full w-full rounded-full"
+                style={{ backgroundColor: 'var(--m-ok)' }}
+              />
+            )}
+            <span
+              className="relative inline-flex h-1.5 w-1.5 rounded-full"
+              style={{
+                backgroundColor:
+                  health.online === true
+                    ? 'var(--m-ok)'
+                    : health.online === false
+                    ? 'var(--m-ember)'
+                    : 'var(--m-ink-4)',
+                boxShadow:
+                  health.online === true
+                    ? '0 0 8px var(--m-ok)'
+                    : health.online === false
+                    ? '0 0 8px var(--m-ember)'
+                    : 'none',
+              }}
+            />
+          </span>
           <span className="tabular-nums whitespace-nowrap">
             {health.online === true
               ? `API ${health.ms}ms`
@@ -226,12 +253,28 @@ export default function StudioHeader({
         </button>
       </div>
 
-      {/* Зона 2 (Центр — ЖЁСТКО ПО ЦЕНТРУ, ПЛАВНЫЙ СКОЛЬЗЯЩИЙ ИНДИКАТОР, НУЛЕВОЙ СДВИГ) */}
+      {/* Зона 2 (Центр — ЖЁСТКО ПО ЦЕНТРУ, СКОЛЬЗЯЩАЯ ПЛАШКА + ОПТИЧЕСКОЕ СВЕЧЕНИЕ) */}
       <nav
         ref={navRef}
         aria-label="Разделы вычислительного комплекса"
-        className="apple-segmented relative flex items-center justify-self-center h-[2.45rem] p-[3px] select-none"
+        className="apple-segmented relative flex items-center justify-self-center h-[2.5rem] p-[3px] select-none overflow-hidden"
       >
+        {/* Мягкое оптическое подсвечивание под активной вкладкой */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-0 top-0 bottom-0"
+          style={{
+            transform: `translate3d(${pillStyle.left}px, 0, 0)`,
+            width: pillStyle.width ? `${pillStyle.width}px` : 0,
+            opacity: pillStyle.ready ? 1 : 0,
+            background:
+              'radial-gradient(ellipse at 50% 0%, rgba(var(--m-accent-rgb), 0.24) 0%, transparent 72%)',
+            transition: pillStyle.ready
+              ? 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1), width 260ms cubic-bezier(0.16, 1, 0.3, 1)'
+              : 'none',
+          }}
+        />
+
         {/* Плавная металлическая подложка активного пункта */}
         <div
           aria-hidden="true"
@@ -250,10 +293,10 @@ export default function StudioHeader({
         >
           {/* Тонкая акцентная световая полоска по верхнему краю плашки */}
           <span
-            className="block mx-auto mt-[1px] h-[2px] w-6 rounded-full"
+            className="block mx-auto mt-[1px] h-[2px] w-7 rounded-full"
             style={{
               backgroundColor: 'var(--m-accent)',
-              boxShadow: '0 0 8px rgba(var(--m-accent-rgb), 0.7)',
+              boxShadow: '0 0 10px rgba(var(--m-accent-rgb), 0.85)',
             }}
           />
         </div>
@@ -306,6 +349,8 @@ export default function StudioHeader({
           <span className="hidden xl:inline whitespace-nowrap">Команды…</span>
           <span className="m-kbd text-[10px] leading-none">⌘K</span>
         </button>
+
+        <span className="m-dock-divider hidden sm:block" aria-hidden="true" />
 
         {/* Поповер оформления (Graphite/Frost + 4 акцента) */}
         <div className="relative" ref={popoverRef}>

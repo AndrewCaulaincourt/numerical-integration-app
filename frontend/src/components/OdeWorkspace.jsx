@@ -857,7 +857,7 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
 
   return (
     <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-      <div className="lg:col-span-4 lg:sticky lg:top-6">
+      <div className="lg:col-span-4 lg:sticky lg:top-[5.25rem]">
         <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-semibold tracking-tight">Задача Коши для ОДУ</h2>

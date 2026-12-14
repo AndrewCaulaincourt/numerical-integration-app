@@ -931,7 +931,7 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
   return (
     <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
       {/* Левая панель управления СЛАУ (в едином ритме с Menu.jsx) */}
-      <div className="lg:col-span-4 lg:sticky lg:top-6">
+      <div className="lg:col-span-4 lg:sticky lg:top-[5.25rem]">
         <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5">
           {/* 1. Заголовок и выбор размерности */}
           <div className="flex items-center justify-between gap-2">

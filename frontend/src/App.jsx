@@ -215,8 +215,9 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col py-3 sm:py-5 px-3 sm:px-5 lg:px-7">
-      <div className="w-full max-w-[1760px] mx-auto flex-1 flex flex-col m-stage rounded-[26px] p-3.5 sm:p-5 lg:p-6 space-y-5">
+    <div className="min-h-screen w-full flex flex-col py-3 sm:py-4 px-3 sm:px-5 lg:px-7">
+      <div className="w-full max-w-[1760px] mx-auto flex-1 flex flex-col gap-3.5 sm:gap-4">
+        {/* Независимая парящая верхняя командная панель */}
         <StudioHeader
           appMode={appMode}
           setAppMode={setAppMode}
@@ -228,6 +229,8 @@ export default function App() {
           onOpenPalette={() => setIsPaletteOpen(true)}
         />
 
+        {/* Основная рабочая сцена (отделена от верхней панели) */}
+        <div className="flex-1 flex flex-col m-stage rounded-[28px] p-3.5 sm:p-5 lg:p-6 space-y-5">
         <div className={appMode === 'modeling' ? 'block' : 'hidden'}>
           <ModelingWorkspace theme={theme} onOpenInIntegrator={handleOpenInIntegrator} />
         </div>
@@ -270,7 +273,7 @@ export default function App() {
           </div>
 
           <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-            <div className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-6">
+            <div className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
               <Menu
                 algo={algo}
                 method={method}
@@ -324,6 +327,7 @@ export default function App() {
 
         <div className={appMode === 'slae' ? 'block' : 'hidden'}>
           <SlaeWorkspace slaeMethod={slaeMethod} setSlaeMethod={setSlaeMethod} />
+        </div>
         </div>
       </div>
 
