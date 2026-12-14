@@ -520,6 +520,8 @@
 }
 
 .apple-segmented-item {
+  position: relative;
+  overflow: hidden;
   border-radius: 9px;
   color: var(--m-ink-3);
   font-weight: 500;
@@ -532,10 +534,27 @@
 }
 
 .apple-segmented-item-active {
-  background: var(--m-raised) padding-box, var(--m-rim-gradient) border-box;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(var(--m-accent-rgb), 0.22) 0%, transparent 72%) padding-box,
+    var(--m-raised) padding-box,
+    var(--m-rim-gradient) border-box;
   border: 1px solid transparent;
   color: var(--m-ink);
   box-shadow: var(--m-shadow-raised);
+}
+
+.apple-segmented-item-active::before {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(28px, 46%);
+  height: 2px;
+  border-radius: 999px;
+  background-color: var(--m-accent);
+  box-shadow: 0 0 10px rgba(var(--m-accent-rgb), 0.85);
+  pointer-events: none;
 }
 
 /* Recessed Precision Numeric Input */
