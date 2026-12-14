@@ -134,33 +134,36 @@ function BolideChart({ plotPoints, strategy, rKm, theme }) {
   const hovered = hoverIdx != null ? plotPoints[hoverIdx] : null;
 
   return (
-    <div className="apple-canvas rounded-2xl p-4 h-full flex flex-col justify-between">
+    <div className="apple-canvas m-scope-frame rounded-2xl p-4 h-full flex flex-col justify-between">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span className="text-xs font-medium" style={{ color: 'var(--m-ink-2)' }}>
-          {hovered ? (
-            <span className="font-mono text-[11px] flex items-center gap-2">
-              <span style={{ color: 'var(--m-accent-ink)' }}>
-                {strategy === 'substitution'
-                  ? `φ = ${hovered.x.toFixed(4)} рад (${((hovered.x * 180) / Math.PI).toFixed(1)}°)`
-                  : `u = ${hovered.x.toFixed(4)} (r = ${Math.round(hovered.x * (rKm || 384342)).toLocaleString('ru-RU')} км)`}
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <span className="m-ch-tag">CH-01 · INTEGRAND</span>
+          <span className="text-xs font-medium min-w-0 truncate" style={{ color: 'var(--m-ink-2)' }}>
+            {hovered ? (
+              <span className="font-mono text-[11px] flex items-center gap-2">
+                <span style={{ color: 'var(--m-accent-ink)' }}>
+                  {strategy === 'substitution'
+                    ? `φ = ${hovered.x.toFixed(4)} рад (${((hovered.x * 180) / Math.PI).toFixed(1)}°)`
+                    : `u = ${hovered.x.toFixed(4)} (r = ${Math.round(hovered.x * (rKm || 384342)).toLocaleString('ru-RU')} км)`}
+                </span>
+                <span style={{ color: 'var(--m-ink-3)' }}>•</span>
+                <span>f = {hovered.y.toFixed(3)} ч/ед.</span>
               </span>
-              <span style={{ color: 'var(--m-ink-3)' }}>•</span>
-              <span>f = {hovered.y.toFixed(3)} ч/ед.</span>
-            </span>
-          ) : (
-            <>
-              Подынтегральная функция (
-              {strategy === 'substitution' ? (
-                <>по φ</>
-              ) : (
-                <>
-                  по <V>u</V> = <V>r</V>/<V>R</V>
-                </>
-              )}
-              , ч/ед.)
-            </>
-          )}
-        </span>
+            ) : (
+              <>
+                Подынтегральная функция (
+                {strategy === 'substitution' ? (
+                  <>по φ</>
+                ) : (
+                  <>
+                    по <V>u</V> = <V>r</V>/<V>R</V>
+                  </>
+                )}
+                , ч/ед.)
+              </>
+            )}
+          </span>
+        </div>
 
         <div className="flex items-center gap-2">
           {canOverlaySingularity && (
@@ -210,12 +213,34 @@ function BolideChart({ plotPoints, strategy, rKm, theme }) {
           return (
             <g key={t}>
               <line x1={padL} y1={yPos} x2={W - padR} y2={yPos} stroke={gridStroke} strokeDasharray="3 3" />
+              <line x1={padL - 4} y1={yPos} x2={padL} y2={yPos} stroke={axisText} strokeOpacity="0.55" />
               <text x={padL - 8} y={yPos + 4} textAnchor="end" fontSize="10" fill={axisText} className="font-mono">
                 {val.toFixed(1)}
               </text>
             </g>
           );
         })}
+        {/* Приборная рамка осей и микро-тики по X */}
+        <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke={axisText} strokeOpacity="0.28" />
+        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke={axisText} strokeOpacity="0.28" />
+        {[0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map((t) => {
+          const xPos = padL + t * innerW;
+          const major = t * 4 === Math.round(t * 4);
+          return (
+            <line
+              key={`xt-${t}`}
+              x1={xPos}
+              y1={H - padB}
+              x2={xPos}
+              y2={H - padB + (major ? 5 : 3)}
+              stroke={axisText}
+              strokeOpacity={major ? 0.6 : 0.32}
+            />
+          );
+        })}
+        <text x={padL + 6} y={padT + 10} fontSize="9" fill={axisText} fillOpacity="0.72" className="font-mono">
+          {strategy === 'substitution' ? 'g(φ) · ч/рад' : 'f(u) · ч/ед.'}
+        </text>
         <line x1={padL} y1={yZero} x2={W - padR} y2={yZero} stroke={axisText} strokeOpacity="0.45" />
         <path d={areaD} fill="url(#m-bolide-grad)" />
         {overlayOn && (
@@ -270,6 +295,9 @@ function BolideChart({ plotPoints, strategy, rKm, theme }) {
         <text x={padL} y={H - 8} fontSize="10" fill={axisText} className="font-mono">
           {minX.toFixed(4)}
         </text>
+        <text x={padL + innerW / 2} y={H - 8} textAnchor="middle" fontSize="9.5" fill={axisText} fillOpacity="0.75" className="font-mono">
+          {strategy === 'substitution' ? 'φ (рад) →' : 'u = r / R →'}
+        </text>
         <text x={W - padR} y={H - 8} textAnchor="end" fontSize="10" fill={axisText} className="font-mono">
           {maxX.toFixed(4)}
         </text>
@@ -323,21 +351,24 @@ function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
   const hovered = hoverIdx != null ? profilePoints[hoverIdx] : null;
 
   return (
-    <div className="apple-canvas rounded-2xl p-4 h-full flex flex-col justify-between">
+    <div className="apple-canvas m-scope-frame rounded-2xl p-4 h-full flex flex-col justify-between">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span className="text-xs font-medium" style={{ color: 'var(--m-ink-2)' }}>
-          {hovered ? (
-            <span className="font-mono text-[11px] flex items-center gap-2">
-              <span style={{ color: 'var(--m-accent-ink)' }}>x = {hovered.x.toFixed(3)}</span>
-              <span>• y(x) = {hovered.y.toFixed(4)}</span>
-              <span>• Q(x) = πy² = {hovered.area.toFixed(4)}</span>
-            </span>
-          ) : (
-            <>
-              Профиль тела вращения вокруг оси <V>Ox</V> (наведите для сечения)
-            </>
-          )}
-        </span>
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
+          <span className="m-ch-tag">CH-02 · 3D PROFILE</span>
+          <span className="text-xs font-medium min-w-0 truncate" style={{ color: 'var(--m-ink-2)' }}>
+            {hovered ? (
+              <span className="font-mono text-[11px] flex items-center gap-2">
+                <span style={{ color: 'var(--m-accent-ink)' }}>x = {hovered.x.toFixed(3)}</span>
+                <span>• y(x) = {hovered.y.toFixed(4)}</span>
+                <span>• Q(x) = πy² = {hovered.area.toFixed(4)}</span>
+              </span>
+            ) : (
+              <>
+                Профиль тела вращения вокруг оси <V>Ox</V>
+              </>
+            )}
+          </span>
+        </div>
         <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--m-accent-ink)' }}>
           <V>a</V> = {aParam}, <V>x</V> ∈ [0; {bLimit}]
         </span>
@@ -365,12 +396,34 @@ function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
           return (
             <g key={k}>
               <line x1={padL} y1={yPos} x2={W - padR} y2={yPos} stroke={gridStroke} strokeDasharray={k === 0 ? undefined : '3 3'} />
+              <line x1={padL - 4} y1={yPos} x2={padL} y2={yPos} stroke={axisText} strokeOpacity="0.55" />
               <text x={padL - 8} y={yPos + 4} textAnchor="end" fontSize="10" fill={axisText} className="font-mono">
                 {val.toFixed(2)}
               </text>
             </g>
           );
         })}
+        {/* Приборная рамка осей и микро-тики по X */}
+        <line x1={padL} y1={padT} x2={padL} y2={H - padB} stroke={axisText} strokeOpacity="0.28" />
+        <line x1={padL} y1={H - padB} x2={W - padR} y2={H - padB} stroke={axisText} strokeOpacity="0.28" />
+        {[0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1].map((t) => {
+          const xPos = padL + t * innerW;
+          const major = t * 4 === Math.round(t * 4);
+          return (
+            <line
+              key={`cxt-${t}`}
+              x1={xPos}
+              y1={H - padB}
+              x2={xPos}
+              y2={H - padB + (major ? 5 : 3)}
+              stroke={axisText}
+              strokeOpacity={major ? 0.6 : 0.32}
+            />
+          );
+        })}
+        <text x={padL + 6} y={padT + 10} fontSize="9" fill={axisText} fillOpacity="0.72" className="font-mono">
+          ±y(x) · радиус
+        </text>
         <path d={solidPath} fill="url(#m-catenary-vol)" />
         {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
           const idx = Math.min(profilePoints.length - 1, Math.round(frac * (profilePoints.length - 1)));
@@ -429,6 +482,9 @@ function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
         <text x={padL} y={H - 8} fontSize="10" fill={axisText} className="font-mono">
           x = 0
         </text>
+        <text x={padL + innerW / 2} y={H - 8} textAnchor="middle" fontSize="9.5" fill={axisText} fillOpacity="0.75" className="font-mono">
+          ось вращения x →
+        </text>
         <text x={W - padR} y={H - 8} textAnchor="end" fontSize="10" fill={axisText} className="font-mono">
           x = {bLimit}
         </text>
@@ -440,9 +496,12 @@ function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
 function BolideActiveFormulaCard({ bolideData }) {
   const st = bolideData.params.strategy;
   return (
-    <div className="apple-well rounded-2xl p-4 h-full flex flex-col justify-between gap-3">
+    <div className="apple-well m-scope-frame rounded-2xl p-4 h-full flex flex-col justify-between gap-3">
       <div>
-        <div className="m-label">Рабочая математическая модель</div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="m-label">Рабочая математическая модель</div>
+          <span className="m-ch-tag">EQ-01 · MODEL</span>
+        </div>
         <p className="text-xs mt-1 font-medium" style={{ color: 'var(--m-ink-2)' }}>
           {bolideData.params.strategy_title}
         </p>
@@ -596,9 +655,12 @@ function BolideActiveFormulaCard({ bolideData }) {
 
 function CatenaryActiveFormulaCard({ catData }) {
   return (
-    <div className="apple-well rounded-2xl p-4 h-full flex flex-col justify-between gap-3">
+    <div className="apple-well m-scope-frame rounded-2xl p-4 h-full flex flex-col justify-between gap-3">
       <div>
-        <div className="m-label">Аналитическая модель вращения</div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="m-label">Аналитическая модель вращения</div>
+          <span className="m-ch-tag">EQ-02 · SOLID</span>
+        </div>
         <p className="text-xs mt-1 font-medium" style={{ color: 'var(--m-ink-2)' }}>
           Гладкий интеграл без особенностей (символьная проверка SymPy)
         </p>

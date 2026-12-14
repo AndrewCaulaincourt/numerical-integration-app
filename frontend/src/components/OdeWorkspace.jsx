@@ -1349,6 +1349,7 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
+                <span className="m-ch-tag">CH-04 · TRAJECTORY</span>
                 <h3 className="text-base font-semibold tracking-tight">
                   График интегральных кривых
                 </h3>
@@ -1401,7 +1402,7 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
             </div>
           </div>
 
-          <div className="w-full overflow-hidden rounded-xl apple-canvas">
+          <div className="w-full overflow-hidden rounded-xl apple-canvas m-scope-frame">
             {odeChart ? (
               <svg
                 viewBox={`0 0 ${odeChart.width} ${odeChart.height}`}
@@ -1417,6 +1418,14 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
                       y2={t.y}
                       stroke={isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.07)'}
                       strokeDasharray="3 3"
+                    />
+                    <line
+                      x1={odeChart.margin.left - 4}
+                      y1={t.y}
+                      x2={odeChart.margin.left}
+                      y2={t.y}
+                      stroke={isDark ? '#98989d' : '#6e6e73'}
+                      strokeOpacity="0.55"
                     />
                     <text
                       x={odeChart.margin.left - 8}
@@ -1440,6 +1449,14 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
                       stroke={isDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.07)'}
                       strokeDasharray="3 3"
                     />
+                    <line
+                      x1={t.x}
+                      y1={odeChart.height - odeChart.margin.bottom}
+                      x2={t.x}
+                      y2={odeChart.height - odeChart.margin.bottom + 5}
+                      stroke={isDark ? '#98989d' : '#6e6e73'}
+                      strokeOpacity="0.6"
+                    />
                     <text
                       x={t.x}
                       y={odeChart.height - odeChart.margin.bottom + 18}
@@ -1452,6 +1469,45 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
                     </text>
                   </g>
                 ))}
+
+                {/* Приборная рамка осей и микро-метки */}
+                <line
+                  x1={odeChart.margin.left}
+                  y1={odeChart.margin.top}
+                  x2={odeChart.margin.left}
+                  y2={odeChart.height - odeChart.margin.bottom}
+                  stroke={isDark ? '#98989d' : '#6e6e73'}
+                  strokeOpacity="0.3"
+                />
+                <line
+                  x1={odeChart.margin.left}
+                  y1={odeChart.height - odeChart.margin.bottom}
+                  x2={odeChart.width - odeChart.margin.right}
+                  y2={odeChart.height - odeChart.margin.bottom}
+                  stroke={isDark ? '#98989d' : '#6e6e73'}
+                  strokeOpacity="0.3"
+                />
+                <text
+                  x={odeChart.margin.left + 8}
+                  y={odeChart.margin.top + 13}
+                  fontSize="10"
+                  fontFamily="monospace"
+                  fill={isDark ? '#98989d' : '#6e6e73'}
+                  fillOpacity="0.75"
+                >
+                  {odeChart.isSys ? `${odeChart.comp}(t)` : 'y(x)'}
+                </text>
+                <text
+                  x={odeChart.width - odeChart.margin.right - 2}
+                  y={odeChart.height - odeChart.margin.bottom - 7}
+                  textAnchor="end"
+                  fontSize="10"
+                  fontFamily="monospace"
+                  fill={isDark ? '#98989d' : '#6e6e73'}
+                  fillOpacity="0.75"
+                >
+                  {odeChart.isSys ? 't →' : 'x →'}
+                </text>
 
                 {/* Кривые решений */}
                 {odeChart.exactPath && (

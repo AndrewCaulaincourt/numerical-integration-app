@@ -287,7 +287,11 @@ export default function App() {
         />
 
         {/* Основная рабочая сцена (отделена от верхней панели) */}
-        <div className="flex-1 flex flex-col m-stage rounded-[28px] p-3.5 sm:p-5 lg:p-6">
+        <div className="relative flex-1 flex flex-col m-stage rounded-[28px] p-3.5 sm:p-5 lg:p-6">
+          {/* 1.5px лазерный луч вычисления по верхнему краю сцены */}
+          <div className="m-stage-scan-track" aria-hidden="true">
+            <div className="m-stage-scan-beam" />
+          </div>
         <div className={appMode === 'modeling' ? 'block' : 'hidden'}>
           <ModelingWorkspace theme={theme} onOpenInIntegrator={handleOpenInIntegrator} />
         </div>

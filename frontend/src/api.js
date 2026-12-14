@@ -2,6 +2,29 @@ import { playComputeDone, playCopy } from './utils/studioAudio';
 
 const API_PORTS = ['http://127.0.0.1:8001', 'http://127.0.0.1:8000'];
 
+let scanTimer = null;
+
+/**
+ * Запускает 1.5px лазерный луч сканирования (Compute Scanline) по верхней кромке
+ * сцены и осциллографных холстов при каждом вычислении.
+ */
+export function triggerComputeScanline() {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (scanTimer) {
+    clearTimeout(scanTimer);
+    scanTimer = null;
+  }
+  root.classList.remove('m-scanning');
+  // Принудительный reflow для гарантированного перезапуска CSS-анимации на быстрых повторных расчётах
+  void root.offsetWidth;
+  root.classList.add('m-scanning');
+  scanTimer = setTimeout(() => {
+    root.classList.remove('m-scanning');
+    scanTimer = null;
+  }, 760);
+}
+
 export async function pingApiHealth() {
   for (const base of API_PORTS) {
     const start = performance.now();
@@ -20,6 +43,7 @@ export async function pingApiHealth() {
 }
 
 async function postApi(path, payload) {
+  triggerComputeScanline();
   let lastErr = null;
   for (const base of API_PORTS) {
     try {

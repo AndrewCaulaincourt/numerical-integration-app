@@ -144,7 +144,7 @@ export function SciNum({ value, digits = 3 }) {
 export function FormulaBox({ children, className = '' }) {
   return (
     <div
-      className={`apple-well rounded-xl px-4 py-3 flex flex-wrap items-center justify-center gap-y-2 text-[0.95rem] font-serif overflow-x-auto apple-scroll ${className}`}
+      className={`apple-well m-scope-frame m-scope-frame-sm rounded-xl px-4 py-3 flex flex-wrap items-center justify-center gap-y-2 text-[0.95rem] font-serif overflow-x-auto apple-scroll ${className}`}
     >
       {children}
     </div>

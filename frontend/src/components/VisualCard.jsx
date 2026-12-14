@@ -417,6 +417,7 @@ export default function VisualCard({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
+              <span className="m-ch-tag">CH-03 · QUADRATURE</span>
               <h2 className="text-base font-semibold tracking-tight">
                 График функции и разбиения
               </h2>
@@ -477,7 +478,7 @@ export default function VisualCard({
 
         <div className="w-full">
           {chartData ? (
-            <div className="relative select-none apple-canvas rounded-xl overflow-hidden">
+            <div className="relative select-none apple-canvas m-scope-frame rounded-xl overflow-hidden">
               <svg
                 viewBox={`0 0 ${width} ${height}`}
                 className="w-full h-auto block touch-pan-y"
@@ -506,6 +507,14 @@ export default function VisualCard({
                       stroke={colors.grid}
                       strokeDasharray="3 3"
                     />
+                    <line
+                      x1={margin.left - 4}
+                      y1={t.y}
+                      x2={margin.left}
+                      y2={t.y}
+                      stroke={colors.axisText}
+                      strokeOpacity="0.55"
+                    />
                     <text
                       x={margin.left - 10}
                       y={t.y + 4}
@@ -528,6 +537,14 @@ export default function VisualCard({
                       y2={height - margin.bottom}
                       stroke={colors.grid}
                     />
+                    <line
+                      x1={t.x}
+                      y1={height - margin.bottom}
+                      x2={t.x}
+                      y2={height - margin.bottom + 5}
+                      stroke={colors.axisText}
+                      strokeOpacity="0.6"
+                    />
                     <text
                       x={t.x}
                       y={height - margin.bottom + 22}
@@ -539,6 +556,43 @@ export default function VisualCard({
                     </text>
                   </g>
                 ))}
+
+                {/* Приборная рамка осей и микро-метки */}
+                <line
+                  x1={margin.left}
+                  y1={margin.top}
+                  x2={margin.left}
+                  y2={height - margin.bottom}
+                  stroke={colors.axisText}
+                  strokeOpacity="0.28"
+                />
+                <line
+                  x1={margin.left}
+                  y1={height - margin.bottom}
+                  x2={width - margin.right}
+                  y2={height - margin.bottom}
+                  stroke={colors.axisText}
+                  strokeOpacity="0.28"
+                />
+                <text
+                  x={margin.left + 8}
+                  y={margin.top + 13}
+                  fill={colors.axisText}
+                  fillOpacity="0.72"
+                  style={{ fontSize: '10px', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
+                >
+                  f(x)
+                </text>
+                <text
+                  x={width - margin.right - 2}
+                  y={height - margin.bottom - 7}
+                  textAnchor="end"
+                  fill={colors.axisText}
+                  fillOpacity="0.72"
+                  style={{ fontSize: '10px', fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace' }}
+                >
+                  x →
+                </text>
 
                 {/* Ось Y = 0 */}
                 {chartData.zeroY >= margin.top && chartData.zeroY <= height - margin.bottom && (
