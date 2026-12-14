@@ -10,6 +10,7 @@ import ModelingWorkspace from './components/ModelingWorkspace';
 import StudioHeader from './components/StudioHeader';
 import CommandPalette from './components/CommandPalette';
 import SlidingSegmented from './components/SlidingSegmented';
+import ConvergenceLab from './components/ConvergenceLab';
 import { initSpotlightTracker } from './utils/spotlightTracker';
 import {
   isSoundEnabled,
@@ -356,6 +357,22 @@ export default function App() {
                 varAlgo={varAlgo}
                 latestResult={results[0] || null}
                 adaptiveSegments={activeAdaptiveSegments}
+              />
+
+              <ConvergenceLab
+                mode="custom"
+                customFunc={func}
+                customA={a}
+                customB={b}
+                customExact={
+                  results[0] &&
+                  results[0].func === func &&
+                  Number(results[0].a) === Number(a) &&
+                  Number(results[0].b) === Number(b)
+                    ? results[0].exactVal
+                    : null
+                }
+                theme={theme}
               />
 
               <ResultsTable

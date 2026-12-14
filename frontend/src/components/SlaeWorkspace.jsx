@@ -12,6 +12,7 @@ import {
 } from '../api';
 import { SciNum, V } from './MathDisplay';
 import SlidingSegmented from './SlidingSegmented';
+import SlaeHeatmapPlayer from './SlaeHeatmapPlayer';
 
 const WILSON_A = [
   [5, 7, 6, 5],
@@ -1316,6 +1317,9 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
             </div>
           </div>
         </div>
+
+        {/* Интерактивная тепловая карта матрицы (A | B) + пошаговый плеер Гаусса */}
+        <SlaeHeatmapPlayer currentSolution={currentSolution} />
 
         {/* Блок распечатки 3 этапов алгоритма с фиксированной высотой h-[30rem] */}
         <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-4">

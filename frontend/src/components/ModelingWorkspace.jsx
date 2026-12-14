@@ -19,6 +19,9 @@ import {
   FormulaBox,
 } from './MathDisplay';
 import SlidingSegmented from './SlidingSegmented';
+import BolideFlightSim from './BolideFlightSim';
+import Catenary3DViewer from './Catenary3DViewer';
+import ConvergenceLab from './ConvergenceLab';
 
 const BOLIDE_STRATEGIES = [
   {
@@ -1444,35 +1447,51 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
 
           {/* График + Рабочая математическая модель (на 2xl — в две колонки!) */}
           {subTask === 'bolide' && bolideData && (
-            <section className="apple-card rounded-2xl p-5 grid grid-cols-1 2xl:grid-cols-12 gap-4 items-stretch">
-              <div className="2xl:col-span-7 min-w-0">
-                <BolideChart
-                  plotPoints={bolideData.plot_points}
-                  strategy={bolideData.params.strategy}
-                  rKm={bolideData.params.R_km}
-                  theme={theme}
-                />
-              </div>
-              <div className="2xl:col-span-5 min-w-0">
-                <BolideActiveFormulaCard bolideData={bolideData} />
-              </div>
-            </section>
+            <>
+              <section className="apple-card rounded-2xl p-5 grid grid-cols-1 2xl:grid-cols-12 gap-4 items-stretch">
+                <div className="2xl:col-span-7 min-w-0">
+                  <BolideChart
+                    plotPoints={bolideData.plot_points}
+                    strategy={bolideData.params.strategy}
+                    rKm={bolideData.params.R_km}
+                    theme={theme}
+                  />
+                </div>
+                <div className="2xl:col-span-5 min-w-0">
+                  <BolideActiveFormulaCard bolideData={bolideData} />
+                </div>
+              </section>
+
+              {/* Интерактивная физическая симуляция падения болида */}
+              <BolideFlightSim bolideData={bolideData} theme={theme} />
+            </>
           )}
 
           {subTask === 'catenary' && catData && (
-            <section className="apple-card rounded-2xl p-5 grid grid-cols-1 2xl:grid-cols-12 gap-4 items-stretch">
-              <div className="2xl:col-span-7 min-w-0">
-                <CatenarySolidChart
-                  profilePoints={catData.profile_points}
-                  aParam={catData.params.a_param}
-                  bLimit={catData.params.b_limit}
-                  theme={theme}
-                />
-              </div>
-              <div className="2xl:col-span-5 min-w-0">
-                <CatenaryActiveFormulaCard catData={catData} />
-              </div>
-            </section>
+            <>
+              <section className="apple-card rounded-2xl p-5 grid grid-cols-1 2xl:grid-cols-12 gap-4 items-stretch">
+                <div className="2xl:col-span-7 min-w-0">
+                  <CatenarySolidChart
+                    profilePoints={catData.profile_points}
+                    aParam={catData.params.a_param}
+                    bLimit={catData.params.b_limit}
+                    theme={theme}
+                  />
+                </div>
+                <div className="2xl:col-span-5 min-w-0">
+                  <CatenaryActiveFormulaCard catData={catData} />
+                </div>
+              </section>
+
+              {/* Интерактивная 3D-модель тела вращения (360° мышкой + диски Римана) */}
+              <Catenary3DViewer
+                aParam={catData.params.a_param}
+                bLimit={catData.params.b_limit}
+                nSlices={catN}
+                exactVolume={catData.exact.volume}
+                theme={theme}
+              />
+            </>
           )}
 
           {/* Таблица 1: Сравнение всех численных методов */}
@@ -1577,6 +1596,19 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
           )}
 
           {/* Таблица 2 (только для Задачи 1): Сравнение стратегий обработки особенности */}
+          {/* Log-Log лаборатория сходимости и эмпирического порядка точности p */}
+          {subTask === 'bolide' && bolideData && (
+            <ConvergenceLab mode="bolide" bolideData={bolideData} theme={theme} />
+          )}
+          {subTask === 'catenary' && catData && (
+            <ConvergenceLab
+              mode="catenary"
+              catA={catData.params.a_param}
+              catB={catData.params.b_limit}
+              theme={theme}
+            />
+          )}
+
           {subTask === 'bolide' && bolideData?.strategy_comparison && (
             <section className="apple-card rounded-2xl overflow-hidden">
               <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--m-border-subtle)' }}>
