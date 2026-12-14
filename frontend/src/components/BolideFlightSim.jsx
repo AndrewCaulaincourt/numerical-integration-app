@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import EarthGlobeSvg from './EarthGlobeSvg';
 
 /**
  * Точное аналитическое обращение времени полёта болида t(u) → u(t):
@@ -159,15 +160,6 @@ export default function BolideFlightSim({ bolideData, theme = 'dark' }) {
       <div className="apple-canvas m-scope-frame rounded-xl overflow-hidden">
         <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block select-none">
           <defs>
-            <radialGradient id="m-earth-grad" cx="38%" cy="35%" r="65%">
-              <stop offset="0%" stopColor="#60A5FA" />
-              <stop offset="60%" stopColor="#1D4ED8" />
-              <stop offset="100%" stopColor="#0F172A" />
-            </radialGradient>
-            <radialGradient id="m-earth-atmo" cx="50%" cy="50%" r="50%">
-              <stop offset="62%" stopColor="#38BDF8" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
-            </radialGradient>
             <linearGradient id="m-bolide-trail" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stopColor="var(--m-accent)" stopOpacity="0.92" />
               <stop offset="100%" stopColor="var(--m-accent)" stopOpacity="0" />
@@ -233,9 +225,14 @@ export default function BolideFlightSim({ bolideData, theme = 'dark' }) {
             Старт R (v=0)
           </text>
 
-          {/* Земля + атмосфера */}
-          <circle cx={earthX} cy={trackY} r={earthR + 12} fill="url(#m-earth-atmo)" />
-          <circle cx={earthX} cy={trackY} r={earthR} fill="url(#m-earth-grad)" stroke="#93C5FD" strokeOpacity="0.45" strokeWidth="1" />
+          {/* 3D-модель Земли (Blue Marble с материками, облаками и ночной стороной) */}
+          <EarthGlobeSvg
+            cx={earthX}
+            cy={trackY}
+            r={earthR}
+            progressT={progressT}
+            exactHours={exactHours}
+          />
           <text
             x={earthX}
             y={trackY + earthR + 18}

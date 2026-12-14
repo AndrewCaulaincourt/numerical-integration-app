@@ -1,5 +1,6 @@
 import React from 'react';
 import { Frac, Integral, Sqrt, V, Sym } from './MathDisplay';
+import EarthGlobeSvg from './EarthGlobeSvg';
 
 /**
  * Пронумерованная выноска-маркер (① ② ③...) в едином стиле Mullion Studio.
@@ -396,7 +397,7 @@ export function BolideWorkspaceSchematic() {
             </div>
             <div className="apple-canvas rounded-lg px-2 py-1">
               <svg viewBox="0 0 580 42" className="w-full h-auto block">
-                <circle cx="38" cy="21" r="11" fill="#1D4ED8" stroke="#93C5FD" strokeWidth="1" />
+                <EarthGlobeSvg cx={38} cy={21} r={11} staticAngle={-24} />
                 <line x1="56" y1="21" x2="546" y2="21" stroke="var(--m-ink-4)" strokeDasharray="4 4" />
                 <line x1="192" y1="21" x2="262" y2="21" stroke="var(--m-accent)" strokeWidth="3.5" strokeOpacity="0.65" strokeLinecap="round" />
                 <circle cx="192" cy="21" r="4.2" fill="var(--m-accent)" />
