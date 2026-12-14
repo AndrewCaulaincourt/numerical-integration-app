@@ -81,20 +81,20 @@ export default function VisualCard({
 
   const isDark = theme === 'dark';
   const colors = {
-    grid: isDark ? 'rgba(255, 255, 255, 0.065)' : 'rgba(0, 0, 0, 0.065)',
-    zeroLine: isDark ? 'rgba(255, 255, 255, 0.24)' : 'rgba(0, 0, 0, 0.24)',
-    axisText: isDark ? '#98989d' : '#6e6e73',
-    curve: isDark ? '#0a84ff' : '#0071e3',
-    barStroke: isDark ? 'rgba(10, 132, 255, 0.55)' : 'rgba(0, 113, 227, 0.45)',
-    barStopTop: isDark ? '#0a84ff' : '#0071e3',
-    barOpacityTop: isDark ? '0.28' : '0.18',
-    barOpacityBottom: isDark ? '0.04' : '0.03',
-    limitStroke: isDark ? 'rgba(245, 245, 247, 0.45)' : 'rgba(29, 29, 31, 0.4)',
-    limitBg: isDark ? '#2c2c2e' : '#ffffff',
-    limitBorder: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.1)',
-    limitText: isDark ? '#f5f5f7' : '#1d1d1f',
-    nodeFill: '#ffffff',
-    nodeStroke: isDark ? '#0a84ff' : '#0071e3',
+    grid: isDark ? 'rgba(255, 255, 255, 0.065)' : 'rgba(19, 20, 22, 0.075)',
+    zeroLine: isDark ? 'rgba(255, 255, 255, 0.24)' : 'rgba(19, 20, 22, 0.24)',
+    axisText: isDark ? '#858B96' : '#646B74',
+    curve: 'var(--m-accent-ink)',
+    barStroke: 'rgba(var(--m-accent-rgb), 0.55)',
+    barStopTop: 'var(--m-accent)',
+    barOpacityTop: isDark ? '0.26' : '0.18',
+    barOpacityBottom: isDark ? '0.03' : '0.02',
+    limitStroke: isDark ? 'rgba(242, 243, 245, 0.42)' : 'rgba(19, 20, 22, 0.36)',
+    limitBg: isDark ? '#25282E' : '#ffffff',
+    limitBorder: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(19, 20, 22, 0.12)',
+    limitText: isDark ? '#F2F3F5' : '#131416',
+    nodeFill: isDark ? '#121417' : '#ffffff',
+    nodeStroke: 'var(--m-accent-ink)',
   };
 
   const chartData = useMemo(() => {

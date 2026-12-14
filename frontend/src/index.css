@@ -2,65 +2,317 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+   MULLION STUDIO × NUMERICAL COMPUTING DESIGN SYSTEM
+   Graphite (Dark) & Frost (Machined Aluminum Light)
+   5-step tonal elevation ladder + machined dual-rim bevels + 4 studio accents
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Outfit';
+  src: url('./fonts/outfit-latin.woff2') format('woff2');
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Onest';
+  src: url('./fonts/onest-cyrillic.woff2') format('woff2');
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'Onest';
+  src: url('./fonts/onest-latin.woff2') format('woff2');
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/jetbrains-mono-cyrillic.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+21B5, U+2318, U+2325, U+232B, U+238B, U+2212, U+FEFF;
+}
+
 @layer base {
+  /* ---- FROST THEME (Machined Aluminum Light) ---- */
   :root {
-    --apple-bg: #f5f5f7;
-    --apple-card: #ffffff;
-    --apple-card-solid: #ffffff;
-    --apple-kpi-bg: #ffffff;
-    --apple-well: rgba(118, 118, 128, 0.08);
-    --apple-well-hover: rgba(118, 118, 128, 0.13);
-    --apple-canvas: #fafafc;
-    --apple-border: #e4e4e9;
-    --apple-border-strong: #d4d4da;
-    --apple-text: #1d1d1f;
-    --apple-text-secondary: #6e6e73;
-    --apple-text-tertiary: #86868b;
-    --apple-blue: #0071e3;
-    --apple-blue-hover: #0077ed;
-    --apple-blue-tint: rgba(0, 113, 227, 0.08);
-    --apple-amber: #c96e00;
-    --apple-amber-badge: rgba(255, 149, 0, 0.16);
-    --apple-amber-tint: rgba(255, 149, 0, 0.055);
-    --apple-red: #d70015;
-    --apple-red-badge: rgba(255, 59, 48, 0.15);
-    --apple-red-tint: rgba(255, 59, 48, 0.06);
-    --apple-green: #28cd41;
-    --apple-shadow: 0 4px 24px rgba(0, 0, 0, 0.045), 0 1px 2px rgba(0, 0, 0, 0.03);
-    --apple-segmented-bg: rgba(118, 118, 128, 0.12);
-    --apple-segmented-active: #ffffff;
-    --apple-segmented-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
+    --m-font-sans: 'Outfit', 'Onest', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+    --m-font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+    /* 5-step tonal elevation ladder — Frost */
+    --m-ground-top: #DCDFE4;
+    --m-ground-bot: #CFD3D8;
+    --m-ground: linear-gradient(180deg, var(--m-ground-top) 0%, var(--m-ground-bot) 100%);
+
+    --m-stage-top: #E6E9ED;
+    --m-stage-bot: #DDE0E5;
+    --m-stage-solid: #E2E5E9;
+    --m-stage: linear-gradient(180deg, var(--m-stage-top) 0%, var(--m-stage-bot) 100%);
+
+    --m-panel-top: #F1F3F5;
+    --m-panel-bot: #E7EAEE;
+    --m-panel-solid: #ECEEF1;
+    --m-panel: linear-gradient(180deg, var(--m-panel-top) 0%, var(--m-panel-bot) 100%);
+
+    --m-card-top: #FAFBFB;
+    --m-card-bot: #F0F2F4;
+    --m-card-solid: #F5F6F8;
+    --m-card: linear-gradient(180deg, var(--m-card-top) 0%, var(--m-card-bot) 100%);
+
+    --m-raised-top: #FFFFFF;
+    --m-raised-bot: #F2F4F6;
+    --m-raised-solid: #FFFFFF;
+    --m-raised: linear-gradient(180deg, var(--m-raised-top) 0%, var(--m-raised-bot) 100%);
+
+    --m-well: #E0E4E8;
+    --m-well-hover: #D6DBE0;
+    --m-canvas-bg: #F6F7F9;
+
+    /* Ink & machined rims */
+    --m-ink: #131416;
+    --m-ink-2: #464B53;
+    --m-ink-3: #646B74;
+    --m-ink-4: #8B929C;
+
+    --m-border-subtle: rgba(19, 20, 22, 0.085);
+    --m-border-strong: rgba(19, 20, 22, 0.16);
+    --m-rim-highlight: rgba(255, 255, 255, 0.94);
+    --m-rim-mid: rgba(255, 255, 255, 0.45);
+    --m-rim-shade: rgba(19, 20, 22, 0.12);
+    --m-rim-gradient: linear-gradient(180deg, var(--m-rim-highlight) 0%, var(--m-rim-mid) 48%, var(--m-rim-shade) 100%);
+
+    /* Tactile hardware buttons (Frost = dark machined graphite primary) */
+    --m-btn-primary-bg: linear-gradient(180deg, #3B3D42 0%, #1C1D20 55%, #111214 100%);
+    --m-btn-primary-hover: linear-gradient(180deg, #474A50 0%, #24262B 55%, #16181B 100%);
+    --m-btn-primary-ink: #FFFFFF;
+    --m-btn-primary-rim: linear-gradient(180deg, #5A5E66 0%, #111214 100%);
+
+    --m-btn-secondary-bg: linear-gradient(180deg, #FFFFFF 0%, #F1F3F5 100%);
+    --m-btn-secondary-hover: linear-gradient(180deg, #FFFFFF 0%, #E7EAEE 100%);
+    --m-btn-secondary-ink: #131416;
+
+    /* Shadows */
+    --m-shadow-shell: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 24px 48px -28px rgba(19, 20, 22, 0.22);
+    --m-shadow-card: 0 2px 4px rgba(19, 20, 22, 0.05), 0 24px 44px -34px rgba(19, 20, 22, 0.18);
+    --m-shadow-raised: 0 2px 5px rgba(19, 20, 22, 0.08), 0 12px 22px -14px rgba(19, 20, 22, 0.15);
+    --m-shadow-well: inset 0 1px 2px rgba(19, 20, 22, 0.1), inset 0 0 0 1px rgba(19, 20, 22, 0.06), 0 1px 0 rgba(255, 255, 255, 0.85);
+    --m-pattern-dot: rgba(19, 20, 22, 0.11);
+
+    /* Accent default (Lime — readable ink in Frost) */
+    --m-accent: #7FA300;
+    --m-accent-rgb: 127, 163, 0;
+    --m-accent-ink: #4A6100;
+    --m-on-accent: #FFFFFF;
+
+    /* Semantic Status */
+    --m-ember: #DC3E22;
+    --m-ember-soft: rgba(220, 62, 34, 0.11);
+    --m-ember-ink: #B42E15;
+    --m-ok: #1E8744;
+    --m-ok-soft: rgba(30, 135, 68, 0.12);
+    --m-amber-ink: #9A5500;
+    --m-amber-soft: rgba(194, 112, 0, 0.12);
+
+    /* Bridge legacy --apple-* tokens to Mullion tokens across all tabs */
+    --apple-bg: var(--m-ground-top);
+    --apple-card: var(--m-card-solid);
+    --apple-card-solid: var(--m-raised-solid);
+    --apple-kpi-bg: var(--m-panel-solid);
+    --apple-well: var(--m-well);
+    --apple-well-hover: var(--m-well-hover);
+    --apple-canvas: var(--m-canvas-bg);
+    --apple-border: var(--m-border-subtle);
+    --apple-border-strong: var(--m-border-strong);
+    --apple-text: var(--m-ink);
+    --apple-text-secondary: var(--m-ink-3);
+    --apple-text-tertiary: var(--m-ink-4);
+    --apple-blue: var(--m-accent-ink);
+    --apple-blue-hover: var(--m-accent);
+    --apple-blue-tint: rgba(var(--m-accent-rgb), 0.11);
+    --apple-amber: var(--m-amber-ink);
+    --apple-amber-badge: var(--m-amber-soft);
+    --apple-amber-tint: transparent;
+    --apple-red: var(--m-ember-ink);
+    --apple-red-badge: var(--m-ember-soft);
+    --apple-red-tint: rgba(220, 62, 34, 0.055);
+    --apple-green: var(--m-ok);
+    --apple-shadow: var(--m-shadow-card);
+    --apple-segmented-bg: var(--m-well);
+    --apple-segmented-active: var(--m-raised-solid);
+    --apple-segmented-shadow: var(--m-shadow-raised);
     color-scheme: light;
   }
 
+  /* ---- GRAPHITE THEME (Machined Dark Hardware) ---- */
   .dark {
-    --apple-bg: #0a0a0c;
-    --apple-card: #1c1c1e;
-    --apple-card-solid: #1c1c1e;
-    --apple-kpi-bg: #222226;
-    --apple-well: rgba(118, 118, 128, 0.18);
-    --apple-well-hover: rgba(118, 118, 128, 0.26);
-    --apple-canvas: #131315;
-    --apple-border: #2c2c2f;
-    --apple-border-strong: #3a3a3f;
-    --apple-text: #f5f5f7;
-    --apple-text-secondary: #98989d;
-    --apple-text-tertiary: #636366;
-    --apple-blue: #0a84ff;
-    --apple-blue-hover: #409cff;
-    --apple-blue-tint: rgba(10, 132, 255, 0.14);
-    --apple-amber: #ff9f0a;
-    --apple-amber-badge: rgba(255, 159, 10, 0.2);
-    --apple-amber-tint: rgba(255, 159, 10, 0.07);
-    --apple-red: #ff453a;
-    --apple-red-badge: rgba(255, 69, 58, 0.2);
-    --apple-red-tint: rgba(255, 69, 58, 0.08);
-    --apple-green: #30d158;
-    --apple-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.3);
-    --apple-segmented-bg: rgba(118, 118, 128, 0.24);
-    --apple-segmented-active: #3a3a3c;
-    --apple-segmented-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), 0 1px 1px rgba(0, 0, 0, 0.2);
+    --m-ground-top: #0E0F11;
+    --m-ground-bot: #090A0C;
+    --m-ground: linear-gradient(180deg, var(--m-ground-top) 0%, var(--m-ground-bot) 100%);
+
+    --m-stage-top: #141619;
+    --m-stage-bot: #101215;
+    --m-stage-solid: #121417;
+    --m-stage: linear-gradient(180deg, var(--m-stage-top) 0%, var(--m-stage-bot) 100%);
+
+    --m-panel-top: #1B1D21;
+    --m-panel-bot: #16181B;
+    --m-panel-solid: #181A1E;
+    --m-panel: linear-gradient(180deg, var(--m-panel-top) 0%, var(--m-panel-bot) 100%);
+
+    --m-card-top: #212429;
+    --m-card-bot: #1B1D21;
+    --m-card-solid: #1E2025;
+    --m-card: linear-gradient(180deg, var(--m-card-top) 0%, var(--m-card-bot) 100%);
+
+    --m-raised-top: #2E3138;
+    --m-raised-bot: #25282E;
+    --m-raised-solid: #2A2D33;
+    --m-raised: linear-gradient(180deg, var(--m-raised-top) 0%, var(--m-raised-bot) 100%);
+
+    --m-well: #101114;
+    --m-well-hover: #17191D;
+    --m-canvas-bg: #111316;
+
+    --m-ink: #F2F3F5;
+    --m-ink-2: #B9BEC6;
+    --m-ink-3: #858B96;
+    --m-ink-4: #5C626C;
+
+    --m-border-subtle: rgba(255, 255, 255, 0.075);
+    --m-border-strong: rgba(255, 255, 255, 0.15);
+    --m-rim-highlight: rgba(255, 255, 255, 0.135);
+    --m-rim-mid: rgba(255, 255, 255, 0.048);
+    --m-rim-shade: rgba(0, 0, 0, 0.52);
+    --m-rim-gradient: linear-gradient(180deg, var(--m-rim-highlight) 0%, var(--m-rim-mid) 46%, var(--m-rim-shade) 100%);
+
+    /* Tactile hardware buttons (Graphite = brushed light metal primary pill) */
+    --m-btn-primary-bg: linear-gradient(180deg, #F6F7F9 0%, #E8EAEE 54%, #D7DBE0 100%);
+    --m-btn-primary-hover: linear-gradient(180deg, #FFFFFF 0%, #EFF1F4 54%, #DFE2E7 100%);
+    --m-btn-primary-ink: #121316;
+    --m-btn-primary-rim: linear-gradient(180deg, #FFFFFF 0%, #BFC4CC 100%);
+
+    --m-btn-secondary-bg: linear-gradient(180deg, #2F333A 0%, #24272D 100%);
+    --m-btn-secondary-hover: linear-gradient(180deg, #383D45 0%, #2B2F36 100%);
+    --m-btn-secondary-ink: #ECEEF1;
+
+    --m-shadow-shell: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 28px 56px -28px rgba(0, 0, 0, 0.78);
+    --m-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.38), 0 26px 48px -36px rgba(0, 0, 0, 0.78);
+    --m-shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.45), 0 14px 26px -16px rgba(0, 0, 0, 0.7);
+    --m-shadow-well: inset 0 1px 2px rgba(0, 0, 0, 0.58), inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 0 rgba(255, 255, 255, 0.045);
+    --m-pattern-dot: rgba(255, 255, 255, 0.085);
+
+    --m-accent: #D4F54A;
+    --m-accent-rgb: 212, 245, 74;
+    --m-accent-ink: #D4F54A;
+    --m-on-accent: #121316;
+
+    --m-ember: #FF5B3D;
+    --m-ember-soft: rgba(255, 91, 61, 0.14);
+    --m-ember-ink: #FF8068;
+    --m-ok: #7AE599;
+    --m-ok-soft: rgba(122, 229, 153, 0.14);
+    --m-amber-ink: #FFC46B;
+    --m-amber-soft: rgba(255, 196, 107, 0.14);
+
+    --apple-bg: var(--m-ground-top);
+    --apple-card: var(--m-card-solid);
+    --apple-card-solid: var(--m-well);
+    --apple-kpi-bg: var(--m-panel-solid);
+    --apple-well: var(--m-well);
+    --apple-well-hover: var(--m-well-hover);
+    --apple-canvas: var(--m-canvas-bg);
+    --apple-border: var(--m-border-subtle);
+    --apple-border-strong: var(--m-border-strong);
+    --apple-text: var(--m-ink);
+    --apple-text-secondary: var(--m-ink-3);
+    --apple-text-tertiary: var(--m-ink-4);
+    --apple-blue: var(--m-accent-ink);
+    --apple-blue-hover: var(--m-accent);
+    --apple-blue-tint: rgba(var(--m-accent-rgb), 0.11);
+    --apple-amber: var(--m-amber-ink);
+    --apple-amber-badge: var(--m-amber-soft);
+    --apple-amber-tint: transparent;
+    --apple-red: var(--m-ember-ink);
+    --apple-red-badge: var(--m-ember-soft);
+    --apple-red-tint: rgba(255, 91, 61, 0.06);
+    --apple-green: var(--m-ok);
+    --apple-shadow: var(--m-shadow-card);
+    --apple-segmented-bg: var(--m-well);
+    --apple-segmented-active: var(--m-raised-solid);
+    --apple-segmented-shadow: var(--m-shadow-raised);
     color-scheme: dark;
+  }
+
+  /* ---- 4 SWAPPABLE STUDIO HARDWARE ACCENTS ---- */
+  html[data-accent='lime'].dark {
+    --m-accent: #D4F54A;
+    --m-accent-rgb: 212, 245, 74;
+    --m-accent-ink: #D4F54A;
+    --m-on-accent: #121316;
+  }
+  html[data-accent='lime']:not(.dark) {
+    --m-accent: #6E8F00;
+    --m-accent-rgb: 110, 143, 0;
+    --m-accent-ink: #4E6700;
+    --m-on-accent: #FFFFFF;
+  }
+
+  html[data-accent='ice'].dark {
+    --m-accent: #7DD3FC;
+    --m-accent-rgb: 125, 211, 252;
+    --m-accent-ink: #7DD3FC;
+    --m-on-accent: #091B26;
+  }
+  html[data-accent='ice']:not(.dark) {
+    --m-accent: #0284C7;
+    --m-accent-rgb: 2, 132, 199;
+    --m-accent-ink: #0369A1;
+    --m-on-accent: #FFFFFF;
+  }
+
+  html[data-accent='mint'].dark {
+    --m-accent: #8CEAC3;
+    --m-accent-rgb: 140, 234, 195;
+    --m-accent-ink: #8CEAC3;
+    --m-on-accent: #0E221A;
+  }
+  html[data-accent='mint']:not(.dark) {
+    --m-accent: #158057;
+    --m-accent-rgb: 21, 128, 87;
+    --m-accent-ink: #126948;
+    --m-on-accent: #FFFFFF;
+  }
+
+  html[data-accent='amber'].dark {
+    --m-accent: #FFC46B;
+    --m-accent-rgb: 255, 196, 107;
+    --m-accent-ink: #FFC46B;
+    --m-on-accent: #1F1505;
+  }
+  html[data-accent='amber']:not(.dark) {
+    --m-accent: #B46300;
+    --m-accent-rgb: 180, 99, 0;
+    --m-accent-ink: #8F4E00;
+    --m-on-accent: #FFFFFF;
   }
 
   html {
@@ -72,180 +324,250 @@
 
   @media (min-width: 1280px) {
     html {
-      font-size: clamp(15.5px, 0.92vw, 17.5px);
+      font-size: clamp(15px, 0.9vw, 17px);
     }
   }
 
   body {
-    background-color: var(--apple-bg);
-    color: var(--apple-text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    background: var(--m-ground);
+    background-attachment: fixed;
+    color: var(--m-ink);
+    font-family: var(--m-font-sans);
+    font-variant-numeric: tabular-nums;
     overflow-x: hidden;
     transition: background-color 0.25s ease, color 0.25s ease;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  input[type="number"]::-webkit-inner-spin-button,
-  input[type="number"]::-webkit-outer-spin-button {
+  .font-mono {
+    font-family: var(--m-font-mono) !important;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
-  input[type="number"] {
+  input[type='number'] {
     -moz-appearance: textfield;
   }
 }
 
-/* Карточка в стиле macOS / iPadOS */
+/* ==========================================================================
+   MULLION ELEVATION & MACHINED SURFACES
+   ========================================================================== */
+
+/* Floating Stage Shell (wraps workspace on desktop) */
+.m-stage {
+  border: 1px solid transparent;
+  background: var(--m-stage) padding-box, var(--m-rim-gradient) border-box;
+  box-shadow: var(--m-shadow-shell);
+}
+
+/* Studio Eyebrow Label */
+.m-label {
+  font-family: var(--m-font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--m-ink-3);
+}
+
+/* Hardware Keycap / Badge */
+.m-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  font-family: var(--m-font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--m-ink-2);
+  border: 1px solid var(--m-border-strong);
+  border-radius: 7px;
+  background: var(--m-raised);
+  box-shadow: 0 1px 0 var(--m-rim-shade), inset 0 1px 0 var(--m-rim-highlight);
+}
+
+/* Hardware Accent Indicator LED */
+.m-led {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--m-accent);
+  box-shadow: 0 0 10px rgba(var(--m-accent-rgb), 0.7);
+  flex-shrink: 0;
+}
+
+/* Primary Surface Card — Mullion Dual-Rim Bevel */
 .apple-card {
-  background-color: var(--apple-card);
-  border: 1px solid var(--apple-border);
-  box-shadow: var(--apple-shadow);
-  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  border: 1px solid transparent;
+  background: var(--m-card) padding-box, var(--m-rim-gradient) border-box;
+  box-shadow: var(--m-shadow-card);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Выделенные KPI-виджеты в стиле Apple Health / macOS Settings */
+/* Elevated KPI Hardware Widget */
 .apple-kpi-card {
-  background-color: var(--apple-kpi-bg);
-  border: 1px solid var(--apple-border-strong);
-  box-shadow: var(--apple-shadow);
-  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  border: 1px solid transparent;
+  background: var(--m-panel) padding-box, var(--m-rim-gradient) border-box;
+  box-shadow: var(--m-shadow-card);
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
-/* Цветная иконка-squircle в стиле macOS System Settings без внешнего свечения */
+.apple-kpi-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--m-shadow-raised);
+}
+
+/* Machined Hardware Mark */
 .apple-squircle-icon {
-  border-radius: 11px;
+  border-radius: 12px;
   color: #ffffff;
 }
 
-/* Внутренняя подложка (Grouped Inset Well) */
+/* Recessed Tactile Well (Instrument Inset) */
 .apple-well {
-  background-color: var(--apple-well);
-  border: 1px solid var(--apple-border);
+  background-color: var(--m-well);
+  border: 1px solid var(--m-border-subtle);
+  box-shadow: var(--m-shadow-well);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-/* Холст для графика */
+/* Engineering Oscilloscope / Plot Canvas with Subtle Dot-Matrix */
 .apple-canvas {
-  background-color: var(--apple-canvas);
-  border: 1px solid var(--apple-border);
+  background-color: var(--m-canvas-bg);
+  background-image: radial-gradient(var(--m-pattern-dot) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border: 1px solid var(--m-border-subtle);
+  box-shadow: var(--m-shadow-well);
   transition: background-color 0.25s ease, border-color 0.25s ease;
 }
 
-/* Фирменный Segmented Control в стиле Apple */
+/* Mullion Recessed Segmented Control */
 .apple-segmented {
-  background-color: var(--apple-segmented-bg);
+  background-color: var(--m-well);
   padding: 3px;
-  border-radius: 11px;
+  border-radius: 12px;
+  border: 1px solid var(--m-border-subtle);
+  box-shadow: var(--m-shadow-well);
 }
 
 .apple-segmented-item {
-  border-radius: 8.5px;
-  color: var(--apple-text-secondary);
+  border-radius: 9px;
+  color: var(--m-ink-3);
   font-weight: 500;
-  transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  border: 1px solid transparent;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .apple-segmented-item:hover:not(.apple-segmented-item-active) {
-  color: var(--apple-text);
+  color: var(--m-ink);
 }
 
 .apple-segmented-item-active {
-  background-color: var(--apple-segmented-active);
-  color: var(--apple-text);
-  box-shadow: var(--apple-segmented-shadow);
+  background: var(--m-raised) padding-box, var(--m-rim-gradient) border-box;
+  border: 1px solid transparent;
+  color: var(--m-ink);
+  box-shadow: var(--m-shadow-raised);
 }
 
-/* Поля ввода в стиле Apple */
+/* Recessed Precision Numeric Input */
 .apple-input {
-  background-color: var(--apple-card-solid);
-  border: 1px solid var(--apple-border-strong);
-  color: var(--apple-text);
+  background-color: var(--m-well);
+  border: 1px solid var(--m-border-strong);
+  color: var(--m-ink);
   border-radius: 10px;
+  box-shadow: var(--m-shadow-well);
   transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 .apple-input:focus {
-  border-color: var(--apple-blue);
-  box-shadow: 0 0 0 3px var(--apple-blue-tint);
+  border-color: var(--m-accent);
+  box-shadow: 0 0 0 3px rgba(var(--m-accent-rgb), 0.16), var(--m-shadow-well);
   outline: none;
 }
 
-/* Главная кнопка Apple System Blue */
+/* Mullion Tactile Inverted Primary Hardware Button */
 .apple-btn-primary {
-  background-color: var(--apple-blue);
-  color: #ffffff;
-  font-weight: 500;
+  border: 1px solid transparent;
+  background: var(--m-btn-primary-bg) padding-box, var(--m-btn-primary-rim) border-box;
+  color: var(--m-btn-primary-ink);
+  font-weight: 600;
+  letter-spacing: -0.01em;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 113, 227, 0.22);
-  transition: background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
+  box-shadow: var(--m-shadow-raised);
+  transition: background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
 }
 
 .apple-btn-primary:hover:not(:disabled) {
-  background-color: var(--apple-blue-hover);
-  box-shadow: 0 4px 14px rgba(0, 113, 227, 0.3);
+  background: var(--m-btn-primary-hover) padding-box, var(--m-btn-primary-rim) border-box;
+  transform: translateY(-0.5px);
 }
 
 .apple-btn-primary:active:not(:disabled) {
   transform: scale(0.99);
 }
 
-/* Вторичная системная кнопка Apple */
+/* Mullion Machined Secondary Hardware Button */
 .apple-btn-secondary {
-  background-color: var(--apple-well);
-  color: var(--apple-text);
-  border: 1px solid var(--apple-border);
+  border: 1px solid transparent;
+  background: var(--m-btn-secondary-bg) padding-box, var(--m-rim-gradient) border-box;
+  color: var(--m-btn-secondary-ink);
   font-weight: 500;
-  border-radius: 12px;
-  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+  border-radius: 11px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+  transition: background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
 }
 
 .apple-btn-secondary:hover:not(:disabled) {
-  background-color: var(--apple-well-hover);
-  border-color: var(--apple-border-strong);
+  background: var(--m-btn-secondary-hover) padding-box, var(--m-rim-gradient) border-box;
 }
 
 .apple-btn-secondary:active:not(:disabled) {
   transform: scale(0.99);
 }
 
-/* Ползунок в стиле iOS / macOS */
-input[type="range"].apple-range {
+/* Mullion Hardware Slider */
+input[type='range'].apple-range {
   -webkit-appearance: none;
   appearance: none;
-  height: 5px;
+  height: 6px;
   border-radius: 999px;
-  background: var(--apple-segmented-bg);
+  background: var(--m-well);
+  box-shadow: var(--m-shadow-well);
 }
 
-input[type="range"].apple-range::-webkit-slider-thumb {
+input[type='range'].apple-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: #ffffff;
-  border: 0.5px solid rgba(0, 0, 0, 0.15);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0, 0, 0, 0.15);
+  background: var(--m-btn-primary-bg);
+  border: 1.5px solid var(--m-accent);
+  box-shadow: var(--m-shadow-raised);
   cursor: pointer;
   transition: transform 0.15s ease;
 }
 
-input[type="range"].apple-range::-webkit-slider-thumb:hover {
-  transform: scale(1.06);
+input[type='range'].apple-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
 }
 
-/* Аккуратный горизонтальный и вертикальный скроллбар в стиле macOS */
+/* Refined Thin Scrollbar */
 .apple-scroll {
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: var(--apple-border-strong) transparent;
+  scrollbar-color: var(--m-border-strong) transparent;
 }
 
 .apple-scroll::-webkit-scrollbar {
-  height: 8px;
-  width: 8px;
+  height: 6px;
+  width: 6px;
 }
 
 .apple-scroll::-webkit-scrollbar-track {
@@ -253,6 +575,6 @@ input[type="range"].apple-range::-webkit-slider-thumb:hover {
 }
 
 .apple-scroll::-webkit-scrollbar-thumb {
-  background-color: var(--apple-border-strong);
+  background-color: var(--m-border-strong);
   border-radius: 999px;
 }

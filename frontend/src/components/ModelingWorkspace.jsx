@@ -127,6 +127,12 @@ function BolideChart({ plotPoints, strategy, theme }) {
         preserveAspectRatio="xMidYMid meet"
         className="w-full max-h-[260px] 2xl:max-h-[300px] h-auto block"
       >
+        <defs>
+          <linearGradient id="m-bolide-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--m-accent)" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="var(--m-accent)" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
         {[0, 0.25, 0.5, 0.75, 1].map((t) => {
           const yPos = padT + t * innerH;
           const val = maxY - t * (maxY - minY);
@@ -140,8 +146,10 @@ function BolideChart({ plotPoints, strategy, theme }) {
           );
         })}
         <line x1={padL} y1={yZero} x2={W - padR} y2={yZero} stroke={axisText} strokeOpacity="0.45" />
-        <path d={areaD} fill="var(--apple-blue)" fillOpacity="0.14" />
-        <path d={pathD} fill="none" stroke="var(--apple-blue)" strokeWidth="2.4" strokeLinecap="round" />
+        <path d={areaD} fill="url(#m-bolide-grad)" />
+        <path d={pathD} fill="none" stroke="var(--m-accent-ink)" strokeWidth="2.5" strokeLinecap="round" />
+        <circle cx={mapX(plotPoints[0].x)} cy={mapY(plotPoints[0].y)} r="3.5" fill="var(--m-accent)" />
+        <circle cx={mapX(plotPoints[plotPoints.length - 1].x)} cy={mapY(plotPoints[plotPoints.length - 1].y)} r="3.5" fill="var(--m-accent)" />
         <text x={padL} y={H - 8} fontSize="10" fill={axisText} className="font-mono">
           {minX.toFixed(4)}
         </text>
@@ -201,6 +209,13 @@ function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
         preserveAspectRatio="xMidYMid meet"
         className="w-full max-h-[260px] 2xl:max-h-[300px] h-auto block"
       >
+        <defs>
+          <linearGradient id="m-catenary-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--m-accent)" stopOpacity="0.22" />
+            <stop offset="50%" stopColor="var(--m-accent)" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="var(--m-accent)" stopOpacity="0.22" />
+          </linearGradient>
+        </defs>
         {[-1, -0.5, 0, 0.5, 1].map((k) => {
           const val = k * (maxY / 1.15);
           const yPos = mapY(val);
@@ -213,7 +228,7 @@ function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
             </g>
           );
         })}
-        <path d={solidPath} fill="var(--apple-blue)" fillOpacity="0.14" />
+        <path d={solidPath} fill="url(#m-catenary-grad)" />
         {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
           const idx = Math.min(profilePoints.length - 1, Math.round(frac * (profilePoints.length - 1)));
           const pt = profilePoints[idx];
@@ -227,15 +242,15 @@ function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
               rx={Math.min(10, ry * 0.22)}
               ry={ry}
               fill="none"
-              stroke="var(--apple-blue)"
-              strokeOpacity="0.4"
+              stroke="var(--m-accent-ink)"
+              strokeOpacity="0.42"
               strokeWidth="1.2"
               strokeDasharray={frac === 0 || frac === 1 ? undefined : '3 3'}
             />
           );
         })}
-        <path d={upperPath} fill="none" stroke="var(--apple-blue)" strokeWidth="2.5" strokeLinecap="round" />
-        <path d={lowerCurve} fill="none" stroke="var(--apple-blue)" strokeWidth="1.8" strokeOpacity="0.7" strokeDasharray="5 3" />
+        <path d={upperPath} fill="none" stroke="var(--m-accent-ink)" strokeWidth="2.5" strokeLinecap="round" />
+        <path d={lowerCurve} fill="none" stroke="var(--m-accent-ink)" strokeWidth="1.7" strokeOpacity="0.65" strokeDasharray="5 3" />
         <line x1={padL} y1={yAxis0} x2={W - padR} y2={yAxis0} stroke={axisText} strokeWidth="1.2" strokeDasharray="6 4" />
         <text x={padL} y={H - 8} fontSize="10" fill={axisText} className="font-mono">
           x = 0
@@ -760,35 +775,39 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                         style={
                           active
                             ? {
-                                backgroundColor: 'var(--apple-blue-tint)',
-                                borderColor: 'var(--apple-blue)',
+                                background: 'var(--m-raised)',
+                                borderColor: 'rgba(var(--m-accent-rgb), 0.55)',
+                                boxShadow: 'var(--m-shadow-raised)',
                               }
                             : {
-                                backgroundColor: 'var(--apple-well)',
-                                borderColor: 'var(--apple-border)',
+                                backgroundColor: 'var(--m-well)',
+                                borderColor: 'var(--m-border-subtle)',
                               }
                         }
-                        className="w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors cursor-pointer"
+                        className="w-full text-left px-3.5 py-2.5 rounded-xl border transition-all cursor-pointer"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span
-                            className="text-xs sm:text-sm font-medium truncate"
-                            style={{ color: active ? 'var(--apple-blue)' : 'var(--apple-text)' }}
-                          >
-                            {st.name}
+                          <span className="flex items-center gap-2 min-w-0">
+                            {active && <span className="m-led" />}
+                            <span
+                              className="text-xs sm:text-sm font-medium truncate"
+                              style={{ color: active ? 'var(--m-ink)' : 'var(--m-ink-2)' }}
+                            >
+                              {st.name}
+                            </span>
                           </span>
                           <span
                             className="text-[11px] font-mono px-2 py-0.5 rounded-md shrink-0 font-medium"
                             style={
                               active
-                                ? { backgroundColor: 'var(--apple-blue)', color: '#ffffff' }
-                                : { backgroundColor: 'var(--apple-segmented-bg)', color: 'var(--apple-text-secondary)' }
+                                ? { backgroundColor: 'var(--m-accent)', color: 'var(--m-on-accent)' }
+                                : { backgroundColor: 'var(--m-panel-solid)', color: 'var(--m-ink-3)', border: '1px solid var(--m-border-subtle)' }
                             }
                           >
                             {st.badge}
                           </span>
                         </div>
-                        <div className="text-[11px] mt-1 truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+                        <div className="text-[11px] mt-1 truncate" style={{ color: 'var(--m-ink-3)' }}>
                           {st.renderDesc()}
                         </div>
                       </button>
@@ -1047,53 +1066,60 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
 
         {/* Правая колонка результатов (8/12 на lg, 9/12 на 2xl) */}
         <div className="lg:col-span-8 2xl:col-span-9 space-y-5 sm:space-y-6 min-w-0">
-          {/* Карточки KPI */}
+          {/* Карточки KPI (Mullion Hardware Widgets — без искажения регистра мат. символов) */}
           {subTask === 'bolide' && bolideData && (
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
               <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
-                <div className="text-[11px] uppercase tracking-wider font-medium truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Эталон (<Sym base="t" sub="точн" />)
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
+                  <span className="m-label truncate">Эталон</span>
+                  <span className="m-kbd shrink-0"><Sym base="t" sub="точн" /></span>
                 </div>
-                <div className="text-lg sm:text-xl font-semibold font-mono mt-1.5 tabular-nums truncate">
+                <div className="text-lg sm:text-xl font-semibold font-mono mt-2 tabular-nums truncate">
                   {bolideData.exact.hours.toFixed(4)} ч
                 </div>
-                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--m-ink-3)' }}>
                   ≈ {bolideData.exact.days.toFixed(3)} сут
                 </div>
               </div>
 
               <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
-                <div className="text-[11px] uppercase tracking-wider font-medium truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Симпсон (<V>n</V> = {simpsonRow?.n})
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span className="m-led" />
+                    <span className="m-label truncate">Симпсон</span>
+                  </span>
+                  <span className="m-kbd shrink-0"><V>n</V> = {simpsonRow?.n}</span>
                 </div>
-                <div className="text-lg sm:text-xl font-semibold font-mono mt-1.5 tabular-nums truncate" style={{ color: 'var(--apple-blue)' }}>
+                <div className="text-lg sm:text-xl font-semibold font-mono mt-2 tabular-nums truncate" style={{ color: 'var(--m-accent-ink)' }}>
                   {simpsonRow?.result != null ? `${simpsonRow.result.toFixed(4)} ч` : '—'}
                 </div>
-                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--m-ink-3)' }}>
                   δ = {simpsonRow?.rel_error != null ? `${simpsonRow.rel_error.toFixed(4)}%` : '—'}
                 </div>
               </div>
 
               <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
-                <div className="text-[11px] uppercase tracking-wider font-medium truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Удвоение (δ<V>S</V> ≤ ε)
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
+                  <span className="m-label truncate">Удвоение</span>
+                  <span className="m-kbd shrink-0">δ<V>S</V> ≤ ε</span>
                 </div>
-                <div className="text-lg sm:text-xl font-semibold font-mono mt-1.5 tabular-nums truncate">
+                <div className="text-lg sm:text-xl font-semibold font-mono mt-2 tabular-nums truncate">
                   <V>N</V> = {doublingRow?.n ?? '—'}
                 </div>
-                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--m-ink-3)' }}>
                   {doublingRow?.result != null ? `${doublingRow.result.toFixed(4)} ч` : '—'}
                 </div>
               </div>
 
               <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
-                <div className="text-[11px] uppercase tracking-wider font-medium truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Аналит. часть (<Sym base="t" sub="ан" />)
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
+                  <span className="m-label truncate">Аналит. часть</span>
+                  <span className="m-kbd shrink-0"><Sym base="t" sub="ан" /></span>
                 </div>
-                <div className="text-lg sm:text-xl font-semibold font-mono mt-1.5 tabular-nums truncate">
+                <div className="text-lg sm:text-xl font-semibold font-mono mt-2 tabular-nums truncate">
                   {bolideData.exact.analytical_part_hours.toFixed(2)} ч
                 </div>
-                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--m-ink-3)' }}>
                   <Sym base="φ" sub="1" uprightBase /> = {bolideData.params.phi1_deg.toFixed(2)}°
                 </div>
               </div>
@@ -1103,49 +1129,56 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
           {subTask === 'catenary' && catData && (
             <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
               <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
-                <div className="text-[11px] uppercase tracking-wider font-medium truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Точный объём (<Sym base="V" sub="точн" />)
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
+                  <span className="m-label truncate">Точный объём</span>
+                  <span className="m-kbd shrink-0"><Sym base="V" sub="точн" /></span>
                 </div>
-                <div className="text-lg sm:text-xl font-semibold font-mono mt-1.5 tabular-nums truncate">
+                <div className="text-lg sm:text-xl font-semibold font-mono mt-2 tabular-nums truncate">
                   {catData.exact.volume.toFixed(6)}
                 </div>
-                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--m-ink-3)' }}>
                   SymPy: {catData.exact.sympy_volume.toFixed(6)}
                 </div>
               </div>
 
               <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
-                <div className="text-[11px] uppercase tracking-wider font-medium truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Симпсон (<V>n</V> = {simpsonRow?.n})
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <span className="m-led" />
+                    <span className="m-label truncate">Симпсон</span>
+                  </span>
+                  <span className="m-kbd shrink-0"><V>n</V> = {simpsonRow?.n}</span>
                 </div>
-                <div className="text-lg sm:text-xl font-semibold font-mono mt-1.5 tabular-nums truncate" style={{ color: 'var(--apple-blue)' }}>
+                <div className="text-lg sm:text-xl font-semibold font-mono mt-2 tabular-nums truncate" style={{ color: 'var(--m-accent-ink)' }}>
                   {simpsonRow?.result != null ? simpsonRow.result.toFixed(6) : '—'}
                 </div>
-                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--m-ink-3)' }}>
                   δ = {simpsonRow?.rel_error != null ? `${simpsonRow.rel_error.toFixed(6)}%` : '—'}
                 </div>
               </div>
 
               <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
-                <div className="text-[11px] uppercase tracking-wider font-medium truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Удвоение (Симпсон)
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
+                  <span className="m-label truncate">Удвоение</span>
+                  <span className="m-kbd shrink-0">δ<V>S</V> ≤ ε</span>
                 </div>
-                <div className="text-lg sm:text-xl font-semibold font-mono mt-1.5 tabular-nums truncate">
+                <div className="text-lg sm:text-xl font-semibold font-mono mt-2 tabular-nums truncate">
                   <V>N</V> = {catData.doubling_simpson.final_n}
                 </div>
-                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--m-ink-3)' }}>
                   <V>V</V> = {catData.doubling_simpson.final_value.toFixed(6)}
                 </div>
               </div>
 
               <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
-                <div className="text-[11px] uppercase tracking-wider font-medium truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Радиусы <V>y</V>(<V>x</V>)
+                <div className="flex items-center justify-between gap-1.5 min-w-0">
+                  <span className="m-label truncate">Радиусы</span>
+                  <span className="m-kbd shrink-0"><V>y</V>(<V>x</V>)</span>
                 </div>
-                <div className="text-lg sm:text-xl font-semibold font-mono mt-1.5 tabular-nums truncate">
+                <div className="text-lg sm:text-xl font-semibold font-mono mt-2 tabular-nums truncate">
                   {catData.params.y_at_0.toFixed(2)} → {catData.params.y_at_b.toFixed(2)}
                 </div>
-                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+                <div className="text-xs mt-1 font-mono truncate" style={{ color: 'var(--m-ink-3)' }}>
                   <V>a</V> = {catData.params.a_param}, <V>b</V> = {catData.params.b_limit}
                 </div>
               </div>
@@ -1233,12 +1266,17 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                   </thead>
                   <tbody className="tabular-nums">
                     {activeMethods.map((m) => {
-                      const meta = getStatusMeta(statusMap[m.id] || 'medium');
+                      const status = statusMap[m.id] || 'medium';
+                      const meta = getStatusMeta(status);
                       return (
                         <tr
                           key={m.id}
-                          className="border-b last:border-b-0"
-                          style={{ borderColor: 'var(--apple-border)', backgroundColor: meta.rowBg }}
+                          className="border-b last:border-b-0 transition-colors"
+                          style={{
+                            borderColor: 'var(--m-border-subtle)',
+                            backgroundColor: meta.rowBg,
+                            boxShadow: status === 'best' ? 'inset 3px 0 0 var(--m-accent)' : 'none',
+                          }}
                         >
                           <td className="px-4 py-2.5">
                             <div className="font-medium leading-snug">{m.methodName}</div>

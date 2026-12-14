@@ -458,29 +458,29 @@ export function getStatusMeta(status) {
   if (status === 'best') {
     return {
       label: 'Лучший',
-      rowBg: 'var(--apple-blue-tint)',
+      rowBg: 'rgba(var(--m-accent-rgb), 0.08)',
       badgeStyle: {
-        backgroundColor: 'var(--apple-blue)',
-        color: '#ffffff',
+        backgroundColor: 'var(--m-accent)',
+        color: 'var(--m-on-accent)',
       },
     };
   }
   if (status === 'worst') {
     return {
       label: 'Худший',
-      rowBg: 'var(--apple-red-tint)',
+      rowBg: 'transparent',
       badgeStyle: {
-        backgroundColor: 'var(--apple-red-badge)',
-        color: 'var(--apple-red)',
+        backgroundColor: 'var(--m-ember-soft)',
+        color: 'var(--m-ember-ink)',
       },
     };
   }
   return {
     label: 'Средний',
-    rowBg: 'var(--apple-amber-tint)',
+    rowBg: 'transparent',
     badgeStyle: {
-      backgroundColor: 'var(--apple-amber-badge)',
-      color: 'var(--apple-amber)',
+      backgroundColor: 'var(--m-well)',
+      color: 'var(--m-ink-2)',
     },
   };
 }

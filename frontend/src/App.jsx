@@ -15,6 +15,13 @@ const METHODS_CONST = {
   4: 'Параболы (Симпсон)',
 };
 
+const ACCENTS = [
+  { id: 'lime', label: 'Lime', swatch: '#D4F54A' },
+  { id: 'ice', label: 'Ice', swatch: '#7DD3FC' },
+  { id: 'mint', label: 'Mint', swatch: '#8CEAC3' },
+  { id: 'amber', label: 'Amber', swatch: '#FFC46B' },
+];
+
 export default function App() {
   const [theme, setTheme] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -22,6 +29,14 @@ export default function App() {
       if (saved === 'light' || saved === 'dark') return saved;
     }
     return 'dark';
+  });
+
+  const [accent, setAccent] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('mullion-accent');
+      if (['lime', 'ice', 'mint', 'amber'].includes(saved)) return saved;
+    }
+    return 'lime';
   });
 
   useEffect(() => {
@@ -33,6 +48,11 @@ export default function App() {
     }
     localStorage.setItem('apple-ui-theme', theme);
   }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.dataset.accent = accent;
+    localStorage.setItem('mullion-accent', accent);
+  }, [accent]);
 
   const [appMode, setAppMode] = useState('modeling'); // 'modeling' | 'integral' | 'ode' | 'slae'
   const [odeMethod, setOdeMethod] = useState('euler'); // 'euler' | 'rk4'
@@ -176,21 +196,35 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full flex flex-col py-4 sm:py-6 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-[1760px] mx-auto flex-1 flex flex-col space-y-5 sm:space-y-6">
-        <header className="apple-card rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen w-full flex flex-col py-3 sm:py-5 px-3 sm:px-5 lg:px-7">
+      <div className="w-full max-w-[1760px] mx-auto flex-1 flex flex-col m-stage rounded-[26px] p-3.5 sm:p-5 lg:p-6 space-y-5">
+        <header className="apple-card rounded-2xl px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-serif italic text-white shrink-0 shadow-sm"
+              className="w-10 h-10 rounded-xl flex items-center justify-center relative shrink-0"
               style={{
-                background: 'linear-gradient(180deg, #2997ff 0%, #0071e3 100%)',
+                background: 'linear-gradient(180deg, #2D3037 0%, #17191D 100%)',
+                border: '1px solid rgba(255,255,255,0.12)',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16), 0 6px 14px -8px rgba(0,0,0,0.7)',
               }}
             >
-              {appMode === 'modeling' ? 'М1' : appMode === 'ode' ? "y'" : appMode === 'slae' ? 'Ax' : '∫'}
+              <span
+                className="text-base font-mono font-semibold tracking-tight"
+                style={{ color: '#F2F3F5' }}
+              >
+                {appMode === 'modeling' ? 'M1' : appMode === 'ode' ? "y'" : appMode === 'slae' ? 'Ax' : '∫'}
+              </span>
+              <span
+                className="w-1.5 h-1.5 rounded-full absolute top-1.5 right-1.5"
+                style={{
+                  backgroundColor: 'var(--m-accent)',
+                  boxShadow: '0 0 8px rgba(var(--m-accent-rgb), 0.85)',
+                }}
+              />
             </div>
 
             <div className="min-w-0">
-              <h1 className="text-base sm:text-lg font-semibold tracking-tight truncate">
+              <h1 className="text-base sm:text-lg font-semibold tracking-tight truncate leading-tight">
                 {appMode === 'modeling'
                   ? 'Моделирование (ЛР №1)'
                   : appMode === 'ode'
@@ -199,8 +233,8 @@ export default function App() {
                   ? 'СЛАУ методом Гаусса'
                   : 'Численное интегрирование'}
               </h1>
-              <p className="text-xs truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                Аналитика и численное моделирование • SymPy
+              <p className="m-label truncate mt-0.5">
+                Numerical Studio • SymPy Engine
               </p>
             </div>
           </div>
@@ -226,46 +260,50 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAppMode('modeling')}
-                className={`h-full px-3 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
+                className={`h-full px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap leading-none ${
                   appMode === 'modeling'
                     ? 'apple-segmented-item apple-segmented-item-active'
                     : 'apple-segmented-item'
                 }`}
               >
-                ЛР №1
+                {appMode === 'modeling' && <span className="m-led" />}
+                <span>ЛР №1</span>
               </button>
               <button
                 type="button"
                 onClick={() => setAppMode('integral')}
-                className={`h-full px-3 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
+                className={`h-full px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap leading-none ${
                   appMode === 'integral'
                     ? 'apple-segmented-item apple-segmented-item-active'
                     : 'apple-segmented-item'
                 }`}
               >
-                Интегралы
+                {appMode === 'integral' && <span className="m-led" />}
+                <span>Интегралы</span>
               </button>
               <button
                 type="button"
                 onClick={() => setAppMode('ode')}
-                className={`h-full px-3 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
+                className={`h-full px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap leading-none ${
                   appMode === 'ode'
                     ? 'apple-segmented-item apple-segmented-item-active'
                     : 'apple-segmented-item'
                 }`}
               >
-                ОДУ
+                {appMode === 'ode' && <span className="m-led" />}
+                <span>ОДУ</span>
               </button>
               <button
                 type="button"
                 onClick={() => setAppMode('slae')}
-                className={`h-full px-3 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
+                className={`h-full px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer whitespace-nowrap leading-none ${
                   appMode === 'slae'
                     ? 'apple-segmented-item apple-segmented-item-active'
                     : 'apple-segmented-item'
                 }`}
               >
-                СЛАУ
+                {appMode === 'slae' && <span className="m-led" />}
+                <span>СЛАУ</span>
               </button>
             </div>
 
@@ -296,11 +334,40 @@ export default function App() {
               </div>
             )}
 
+            {/* 4-цветный студийный акцент (Mullion Hardware Swatches) */}
+            <div
+              className="apple-segmented hidden md:flex items-center gap-1 px-2 shrink-0 h-[2.25rem]"
+              role="group"
+              aria-label="Акцент интерфейса"
+            >
+              {ACCENTS.map((ac) => {
+                const active = accent === ac.id;
+                return (
+                  <button
+                    key={ac.id}
+                    type="button"
+                    title={`Акцент: ${ac.label}`}
+                    onClick={() => setAccent(ac.id)}
+                    className="w-5 h-5 rounded-full flex items-center justify-center cursor-pointer transition-transform hover:scale-110"
+                    style={{
+                      backgroundColor: active ? 'rgba(255,255,255,0.12)' : 'transparent',
+                      boxShadow: active ? `0 0 0 1.5px ${ac.swatch}` : 'none',
+                    }}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full block"
+                      style={{ backgroundColor: ac.swatch }}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="apple-segmented flex items-center shrink-0 h-[2.25rem]" role="group" aria-label="Тема оформления">
               <button
                 type="button"
                 onClick={() => setTheme('light')}
-                title="Светлая тема"
+                title="Frost (Светлая алюминиевая)"
                 className={`h-full px-2.5 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer leading-none ${
                   theme === 'light'
                     ? 'apple-segmented-item apple-segmented-item-active'
@@ -311,12 +378,12 @@ export default function App() {
                   <circle cx="8" cy="8" r="3" />
                   <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" strokeLinecap="round" />
                 </svg>
-                <span className="hidden 2xl:inline">Светлая</span>
+                <span className="hidden 2xl:inline">Frost</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTheme('dark')}
-                title="Тёмная тема"
+                title="Graphite (Тёмная графитовая)"
                 className={`h-full px-2.5 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer leading-none ${
                   theme === 'dark'
                     ? 'apple-segmented-item apple-segmented-item-active'
@@ -326,7 +393,7 @@ export default function App() {
                 <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path d="M13.2 10.2A5.8 5.8 0 015.8 2.8a5.8 5.8 0 107.4 7.4z" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span className="hidden 2xl:inline">Тёмная</span>
+                <span className="hidden 2xl:inline">Graphite</span>
               </button>
             </div>
           </div>
