@@ -96,13 +96,14 @@ export default function BolideFlightSim({ bolideData, theme = 'dark' }) {
 
   // Геометрия SVG-трека
   const W = 760;
-  const H = 136;
+  const H = 148;
   const earthX = 76;
   const earthR = 26;
   const trackStartX = earthX + earthR + 10;
-  const trackEndX = W - 56;
-  const trackY = 66;
+  const trackEndX = W - 62;
+  const trackY = 82;
   const bolideX = trackStartX + telemetry.posFrac * (trackEndX - trackStartX);
+  const speedPillDx = Math.max(0, trackStartX + 31 - bolideX);
   const speedRatio = Math.min(1, telemetry.vKmS / (telemetry.vMaxKmS || 11.1));
   const trailLen = 14 + speedRatio * 96;
   const isDark = theme === 'dark';
@@ -223,10 +224,10 @@ export default function BolideFlightSim({ bolideData, theme = 'dark' }) {
           />
           <text
             x={trackEndX}
-            y={trackY - 18}
+            y="22"
             textAnchor="middle"
             fontSize="9.5"
-            fill={isDark ? '#B9BEC6' : '#464B53'}
+            fill={isDark ? '#9EA4AE' : '#464B53'}
             className="font-mono"
           >
             Старт R (v=0)
@@ -273,16 +274,29 @@ export default function BolideFlightSim({ bolideData, theme = 'dark' }) {
               stroke={isDark ? '#111316' : '#ffffff'}
               strokeWidth="1.8"
             />
-            <text
-              y="-15"
-              textAnchor="middle"
-              fontSize="10"
-              fontWeight="600"
-              fill="var(--m-accent-ink)"
-              className="font-mono"
-            >
-              {telemetry.vKmS.toFixed(2)} км/с
-            </text>
+            <g transform={`translate(${speedPillDx.toFixed(2)}, 0)`}>
+              <rect
+                x="-39"
+                y="-36"
+                width="78"
+                height="18"
+                rx="5"
+                fill={isDark ? 'rgba(17,19,22,0.9)' : 'rgba(255,255,255,0.94)'}
+                stroke="var(--m-accent)"
+                strokeOpacity="0.4"
+                strokeWidth="1"
+              />
+              <text
+                y="-23.5"
+                textAnchor="middle"
+                fontSize="10"
+                fontWeight="600"
+                fill="var(--m-accent-ink)"
+                className="font-mono"
+              >
+                {telemetry.vKmS.toFixed(2)} км/с
+              </text>
+            </g>
           </g>
         </svg>
       </div>
