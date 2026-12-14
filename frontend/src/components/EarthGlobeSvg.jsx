@@ -387,7 +387,6 @@ export default function EarthGlobeSvg({
   }, [rotDeg, cloudRotDeg, cx, cy, r]);
 
   const clipId = `earth-clip-${uid}`;
-  const atmoId = `earth-atmo-${uid}`;
   const oceanId = `earth-ocean-${uid}`;
   const landId = `earth-land-${uid}`;
   const shadeId = `earth-shade-${uid}`;
@@ -400,13 +399,6 @@ export default function EarthGlobeSvg({
         <clipPath id={clipId}>
           <circle cx={cx} cy={cy} r={r} />
         </clipPath>
-
-        {/* Внешнее релеевское свечение атмосферы */}
-        <radialGradient id={atmoId} cx="44%" cy="44%" r="56%">
-          <stop offset="58%" stopColor="#38BDF8" stopOpacity="0.42" />
-          <stop offset="78%" stopColor="#0EA5E9" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="#0284C7" stopOpacity="0" />
-        </radialGradient>
 
         {/* Океан с объёмным бликом от Солнца */}
         <radialGradient id={oceanId} cx="32%" cy="30%" r="74%">
@@ -443,9 +435,6 @@ export default function EarthGlobeSvg({
           <feGaussianBlur stdDeviation="0.85" />
         </filter>
       </defs>
-
-      {/* Внешняя корона атмосферы */}
-      <circle cx={cx} cy={cy} r={r + 12} fill={`url(#${atmoId})`} />
 
       {/* Сфера планеты внутри clipPath */}
       <g clipPath={`url(#${clipId})`}>
