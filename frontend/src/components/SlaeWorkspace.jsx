@@ -8,8 +8,10 @@ import {
   computeStatusMap,
   computeSummaryStats,
   exportRowsToCsv,
+  copyMarkdownTable,
 } from '../api';
-import { SciNum } from './MathDisplay';
+import { SciNum, V } from './MathDisplay';
+import SlidingSegmented from './SlidingSegmented';
 
 const WILSON_A = [
   [5, 7, 6, 5],
@@ -123,6 +125,9 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
   const [isStagesExpanded, setIsStagesExpanded] = useState(false);
   const [isPerturbExpanded, setIsPerturbExpanded] = useState(false);
   const [isJournalExpanded, setIsJournalExpanded] = useState(false);
+  const [calcTick, setCalcTick] = useState(0);
+  const [mdCopiedPerturb, setMdCopiedPerturb] = useState(false);
+  const [mdCopiedJournal, setMdCopiedJournal] = useState(false);
 
   useEffect(() => {
     if (!isStagesExpanded && !isPerturbExpanded && !isJournalExpanded) return undefined;
@@ -201,6 +206,8 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
     exactLabel: `X* = ${formatVecShort(data.x_exact, 4)}`,
     residualStr: data.max_residual.toExponential(3),
     absErr: data.max_abs_err.toExponential(3),
+    rawResidual: data.max_residual,
+    rawMaxAbsErr: data.max_abs_err,
     rawAbsErr: data.max_abs_err + data.max_residual,
     divInfo: `${data.stats.forward_divisions} + ${data.stats.backward_divisions} = ${data.stats.total_divisions} дел.`,
   });
@@ -219,6 +226,7 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
     try {
       const data = await solveSlae({ a: useA, b: useB, method: activeMethod });
       setCurrentSolution(data);
+      setCalcTick((t) => t + 1);
       if (recordHistory) {
         setHistory((prev) => [buildHistoryRow(data), ...prev]);
       }
@@ -237,6 +245,7 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
       const activeItem =
         data.items.find((item) => item.method === slaeMethod) || data.items[0];
       setCurrentSolution(activeItem);
+      setCalcTick((t) => t + 1);
       const rows = data.items.map((item, idx) => ({
         ...buildHistoryRow(item),
         id: Date.now() + idx + Math.random(),
@@ -365,6 +374,39 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
       r.mode === 'base' ? '—' : `x${r.amplification.toFixed(1)}`,
     ]);
     exportRowsToCsv('slae_wilson_perturbations', headers, rows);
+  };
+
+  const handleCopyJournalMD = async () => {
+    if (history.length === 0) return;
+    const headers = ['Оценка', 'Метод Гаусса', 'Столбец B', 'Решение X', 'Деления', '‖r‖', 'max |Δx|'];
+    const rows = history.map((r) => {
+      const meta = getStatusMeta(historyStatusMap[r.id]);
+      return [meta.label, r.methodName, r.bLabel, r.xLabel, r.divInfo, r.residualStr, r.absErr];
+    });
+    const ok = await copyMarkdownTable(headers, rows);
+    if (ok) {
+      setMdCopiedJournal(true);
+      setTimeout(() => setMdCopiedJournal(false), 1800);
+    }
+  };
+
+  const handleCopyPerturbMD = async () => {
+    if (!perturbationData || !perturbationData.rows) return;
+    const headers = ['Вариант B', 'Столбец B', 'x₁', 'x₂', 'x₃', 'x₄', 'max |Δx|', 'δB (%)', 'δX (%)', 'δX/δB'];
+    const rows = filteredPerturbRows.map((r) => [
+      r.label,
+      `(${r.b.join('; ')})`,
+      ...(r.x || []).map((v) => Number(v).toFixed(4)),
+      r.mode === 'base' ? '0.0000' : r.max_dx.toFixed(4),
+      r.mode === 'base' ? '0.000%' : `${r.rel_db_pct.toFixed(4)}%`,
+      r.mode === 'base' ? '0.000%' : `${r.rel_dx_pct.toFixed(2)}%`,
+      r.mode === 'base' ? '—' : `×${r.amplification.toFixed(1)}`,
+    ]);
+    const ok = await copyMarkdownTable(headers, rows);
+    if (ok) {
+      setMdCopiedPerturb(true);
+      setTimeout(() => setMdCopiedPerturb(false), 1800);
+    }
   };
 
   // Отрисовка расширенной матрицы (A | B) для этапов 1 и 2
@@ -733,7 +775,7 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
           inModal ? 'flex-1' : 'h-60'
         }`}
       >
-        <table className="w-full min-w-[54rem] text-xs font-mono text-left border-collapse tabular-nums">
+        <table className="w-full min-w-[46rem] text-xs font-mono text-left border-collapse tabular-nums">
           <thead
             className="sticky top-0 z-10 border-b m-glass-thead"
             style={{
@@ -742,16 +784,16 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
             }}
           >
             <tr>
-              <th className="px-4 py-3 whitespace-nowrap">Вариант столбца B</th>
-              <th className="px-3 py-3 whitespace-nowrap">Столбец B</th>
-              <th className="px-3 py-3 whitespace-nowrap">x₁</th>
-              <th className="px-3 py-3 whitespace-nowrap">x₂</th>
-              <th className="px-3 py-3 whitespace-nowrap">x₃</th>
-              <th className="px-3 py-3 whitespace-nowrap">x₄</th>
-              <th className="px-3 py-3 whitespace-nowrap">Макс. |Δxᵢ|</th>
-              <th className="px-3 py-3 whitespace-nowrap">Отн. δB (%)</th>
-              <th className="px-3 py-3 whitespace-nowrap">Отн. δX (%)</th>
-              <th className="px-3 py-3 whitespace-nowrap">Усиление δX/δB</th>
+              <th className="px-3.5 py-3 whitespace-nowrap">Вариант B</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">Столбец B</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">x₁</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">x₂</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">x₃</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">x₄</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">max |Δxᵢ|</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">δB (%)</th>
+              <th className="px-2.5 py-3 whitespace-nowrap">δX (%)</th>
+              <th className="px-3 py-3 whitespace-nowrap">δX / δB</th>
             </tr>
           </thead>
           <tbody>
@@ -766,11 +808,11 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                     backgroundColor: isBase ? 'var(--apple-blue-tint)' : 'transparent',
                   }}
                 >
-                  <td className="px-4 py-2.5 font-sans font-medium whitespace-nowrap">
+                  <td className="px-3.5 py-2.5 font-sans font-medium whitespace-nowrap">
                     {row.label}
                   </td>
                   <td
-                    className="px-3 py-2.5 whitespace-nowrap"
+                    className="px-2.5 py-2.5 whitespace-nowrap"
                     style={{ color: 'var(--apple-text-secondary)' }}
                   >
                     ({row.b.join('; ')})
@@ -778,7 +820,7 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                   {row.x.map((xv, i) => (
                     <td
                       key={i}
-                      className="px-3 py-2.5 font-semibold whitespace-nowrap"
+                      className="px-2.5 py-2.5 font-semibold whitespace-nowrap"
                       style={{
                         color: isBase
                           ? 'var(--apple-blue)'
@@ -790,17 +832,17 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                       {xv.toFixed(4)}
                     </td>
                   ))}
-                  <td className="px-3 py-2.5 font-semibold whitespace-nowrap">
+                  <td className="px-2.5 py-2.5 font-semibold whitespace-nowrap">
                     {isBase ? '0.0000' : row.max_dx.toFixed(4)}
                   </td>
                   <td
-                    className="px-3 py-2.5 whitespace-nowrap"
+                    className="px-2.5 py-2.5 whitespace-nowrap"
                     style={{ color: 'var(--apple-text-secondary)' }}
                   >
                     {isBase ? '0.000%' : `${row.rel_db_pct.toFixed(4)}%`}
                   </td>
                   <td
-                    className="px-3 py-2.5 font-semibold whitespace-nowrap"
+                    className="px-2.5 py-2.5 font-semibold whitespace-nowrap"
                     style={{
                       color: isBase
                         ? 'var(--apple-blue)'
@@ -897,14 +939,14 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                   {hRow.divInfo}
                 </td>
                 <td className="px-4 py-3.5 font-mono text-xs whitespace-nowrap">
-                  {hRow.residualStr}
+                  <SciNum value={hRow.rawResidual ?? Number(hRow.residualStr)} digits={2} />
                 </td>
                 <td className="px-4 py-3.5 font-mono text-xs whitespace-nowrap">
                   <span
                     className="px-2.5 py-1 rounded-lg font-medium inline-block whitespace-nowrap"
                     style={meta.badgeStyle}
                   >
-                    {hRow.absErr}
+                    <SciNum value={hRow.rawMaxAbsErr ?? Number(hRow.absErr)} digits={2} />
                   </span>
                 </td>
                 <td className="px-4 py-3.5 text-right whitespace-nowrap">
@@ -929,46 +971,37 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
   );
 
   return (
-    <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-      {/* Левая панель управления СЛАУ (в едином ритме с Menu.jsx) */}
-      <div className="lg:col-span-4 lg:sticky lg:top-[5.25rem]">
+    <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start m-fade-in">
+      {/* Левая панель управления СЛАУ (в едином ритме с ModelingWorkspace и Menu.jsx) */}
+      <div className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
         <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5">
           {/* 1. Заголовок и выбор размерности */}
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div>
               <h2 className="text-base font-semibold tracking-tight">Решение СЛАУ (A·X = B)</h2>
               <p className="text-xs mt-0.5" style={{ color: 'var(--apple-text-secondary)' }}>
                 Расширенная матрица и метод исключения
               </p>
             </div>
-            <div className="apple-segmented flex items-center text-xs shrink-0">
-              {[2, 3, 4, 5].map((nVal) => (
-                <button
-                  key={nVal}
-                  type="button"
-                  onClick={() => handleChangeDimension(nVal)}
-                  className={`px-2 py-1 cursor-pointer font-mono ${
-                    dim === nVal
-                      ? 'apple-segmented-item apple-segmented-item-active'
-                      : 'apple-segmented-item'
-                  }`}
-                >
-                  {nVal}×{nVal}
-                </button>
-              ))}
-            </div>
+            <SlidingSegmented
+              size="sm"
+              ariaLabel="Размерность матрицы СЛАУ"
+              value={dim}
+              onChange={(val) => handleChangeDimension(Number(val))}
+              options={[2, 3, 4, 5].map((nVal) => ({
+                value: nVal,
+                label: <span className="font-mono">{nVal}×{nVal}</span>,
+              }))}
+            />
           </div>
 
           {/* 2. Матричный редактор (A | B) фиксированной высоты против скачков при смене n */}
-          <div className="apple-well rounded-2xl p-3.5 min-h-[14.75rem] flex flex-col justify-between">
-            <div className="flex items-center justify-between text-xs mb-2">
-              <span className="font-medium" style={{ color: 'var(--apple-text-secondary)' }}>
-                Матрица коэффициентов A и столбец B
-              </span>
-              <span className="font-mono font-medium" style={{ color: 'var(--apple-blue)' }}>
-                A ({dim}×{dim}) | B ({dim}×1)
-              </span>
+          <div className="space-y-2">
+            <div className="m-section-head">
+              <span className="m-label">01 · Расширенная матрица</span>
+              <span className="m-kbd">A ({dim}×{dim}) | B</span>
             </div>
+            <div className="apple-well rounded-2xl p-3.5 min-h-[14rem] flex flex-col justify-between">
 
             <div className="overflow-x-auto apple-scroll my-auto">
               <table className="w-full border-collapse">
@@ -1025,16 +1058,14 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                 </tbody>
               </table>
             </div>
+            </div>
           </div>
 
           {/* 3. Компактная 2-колоночная сетка контрольных примеров */}
-          <div>
-            <label
-              className="block text-xs font-medium mb-2"
-              style={{ color: 'var(--apple-text-secondary)' }}
-            >
-              Контрольные примеры
-            </label>
+          <div className="space-y-2.5">
+            <div className="m-section-head">
+              <span className="m-label">02 · Контрольные примеры</span>
+            </div>
             <div className="grid grid-cols-2 gap-1.5">
               {SLAE_PRESETS.map((p) => {
                 const active = isPresetActive(p);
@@ -1067,13 +1098,10 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
           </div>
 
           {/* 4. Выбор модификации метода Гаусса */}
-          <div>
-            <label
-              className="block text-xs font-medium mb-2"
-              style={{ color: 'var(--apple-text-secondary)' }}
-            >
-              Численный метод
-            </label>
+          <div className="space-y-2.5">
+            <div className="m-section-head">
+              <span className="m-label">03 · Численный метод</span>
+            </div>
             <div className="grid grid-cols-1 gap-2">
               {SLAE_METHODS.map((m) => {
                 const active = slaeMethod === m.id;
@@ -1090,10 +1118,11 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                   >
                     <div className="min-w-0">
                       <div
-                        className="text-xs sm:text-sm font-medium truncate"
+                        className="text-xs sm:text-sm font-medium truncate flex items-center gap-1.5"
                         style={{ color: active ? 'var(--apple-blue)' : 'var(--apple-text)' }}
                       >
-                        {m.name}
+                        {active && <span className="m-led shrink-0" />}
+                        <span className="truncate">{m.name}</span>
                       </div>
                       <div
                         className="text-xs font-mono truncate mt-0.5"
@@ -1181,38 +1210,34 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
       </div>
 
       {/* Правая область: 4 KPI, 3 этапа распечатки, Таблица возмущений и Журнал */}
-      <div className="lg:col-span-8 space-y-5 sm:space-y-6 min-w-0">
-        {/* 4 карточки KPI с единым размером шрифта text-xl sm:text-2xl */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+      <div className="lg:col-span-8 2xl:col-span-9 space-y-5 sm:space-y-6 min-w-0">
+        {/* 4 карточки KPI в едином стиле Mullion Studio */}
+        <div
+          key={`slae-kpi-${calcTick}`}
+          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4"
+        >
           {/* 1. Вектор решения X */}
-          <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <span
-                className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-                style={{ color: 'var(--apple-text-secondary)' }}
-              >
-                Корни системы
+          <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="flex items-center gap-1.5 min-w-0">
+                <span className="m-led" />
+                <span className="m-label truncate">Корни системы</span>
               </span>
-              <span
-                className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-sm font-serif italic shrink-0"
-                style={{
-                  background: 'linear-gradient(180deg, #38a1ff 0%, #0071e3 100%)',
-                }}
-              >
-                X
+              <span className="m-kbd shrink-0">
+                <V>X</V>
               </span>
             </div>
-            <div className="mt-3.5">
+            <div className="mt-2.5">
               <div
-                className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate"
-                style={{ color: 'var(--apple-blue)' }}
+                className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight truncate"
+                style={{ color: 'var(--m-accent-ink)' }}
                 title={currentSolution ? formatVecShort(currentSolution.x, 6) : ''}
               >
                 {currentSolution ? formatKpiPrimaryRoot(currentSolution.x) : '—'}
               </div>
               <div
-                className="text-xs sm:text-sm font-mono mt-1 truncate"
-                style={{ color: 'var(--apple-text-secondary)' }}
+                className="text-xs font-mono mt-1 truncate"
+                style={{ color: 'var(--m-ink-3)' }}
                 title={currentSolution ? `X = ${formatVecShort(currentSolution.x, 4)}` : ''}
               >
                 {currentSolution
@@ -1223,101 +1248,69 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
           </div>
 
           {/* 2. Обусловленность cond(A) и det(A) */}
-          <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <span
-                className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-                style={{ color: 'var(--apple-text-secondary)' }}
-              >
-                Обусловленность
-              </span>
-              <span
-                className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-xs font-mono font-semibold shrink-0"
-                style={{
-                  background: 'linear-gradient(180deg, #a970ff 0%, #7d3aed 100%)',
-                }}
-              >
-                κ
-              </span>
+          <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="m-label truncate">Обусловленность</span>
+              <span className="m-kbd shrink-0">κ(A)</span>
             </div>
-            <div className="mt-3.5">
-              <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate">
+            <div className="mt-2.5">
+              <div className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight truncate">
                 {currentSolution ? `cond = ${currentSolution.cond_inf.toFixed(0)}` : '—'}
               </div>
               <div
-                className="text-xs sm:text-sm font-mono mt-1 truncate"
-                style={{ color: 'var(--apple-text-secondary)' }}
+                className="text-xs font-mono mt-1 truncate"
+                style={{ color: 'var(--m-ink-3)' }}
               >
                 {currentSolution
-                  ? `det(A) = ${currentSolution.det.toFixed(2)} (${
-                      currentSolution.cond_inf > 500 ? 'плохо обусл.' : 'хорошо обусл.'
-                    })`
+                  ? `det = ${currentSolution.det.toFixed(2)} · ${
+                      currentSolution.cond_inf > 500 ? 'плохо обусл.' : 'хор. обусл.'
+                    }`
                   : 'Определитель и норма'}
               </div>
             </div>
           </div>
 
           {/* 3. Максимальная невязка ||B - A*X|| */}
-          <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <span
-                className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-                style={{ color: 'var(--apple-text-secondary)' }}
-              >
-                Невязка ‖r‖
-              </span>
-              <span
-                className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-xs font-mono font-semibold shrink-0"
-                style={{
-                  background: 'linear-gradient(180deg, #34d058 0%, #248a3d 100%)',
-                }}
-              >
-                Δ
-              </span>
+          <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="m-label truncate">Невязка</span>
+              <span className="m-kbd shrink-0">‖r‖</span>
             </div>
-            <div className="mt-3.5">
-              <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate">
-                {currentSolution ? currentSolution.max_residual.toExponential(3) : '—'}
+            <div className="mt-2.5">
+              <div className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight whitespace-nowrap">
+                {currentSolution ? <SciNum value={currentSolution.max_residual} digits={2} /> : '—'}
               </div>
               <div
-                className="text-xs sm:text-sm font-mono mt-1 truncate"
-                style={{ color: 'var(--apple-text-secondary)' }}
+                className="text-xs font-mono mt-1 truncate"
+                style={{ color: 'var(--m-ink-3)' }}
               >
-                {currentSolution
-                  ? `|X − X*| = ${currentSolution.max_abs_err.toExponential(3)}`
-                  : 'r = B − A·X'}
+                {currentSolution ? (
+                  <>
+                    |X − X*| = <SciNum value={currentSolution.max_abs_err} digits={2} />
+                  </>
+                ) : (
+                  'r = B − A·X'
+                )}
               </div>
             </div>
           </div>
 
           {/* 4. Число операций деления (I этап + II этап) */}
-          <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <span
-                className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-                style={{ color: 'var(--apple-text-secondary)' }}
-              >
-                Число делений
-              </span>
-              <span
-                className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-sm font-mono font-semibold shrink-0"
-                style={{
-                  background: 'linear-gradient(180deg, #ffab2e 0%, #ef8600 100%)',
-                }}
-              >
-                ÷
-              </span>
+          <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="m-label truncate">Число делений</span>
+              <span className="m-kbd shrink-0">÷</span>
             </div>
-            <div className="mt-3.5">
-              <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate">
+            <div className="mt-2.5">
+              <div className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight truncate">
                 {currentSolution ? `${currentSolution.stats.total_divisions} дел.` : '—'}
               </div>
               <div
-                className="text-xs sm:text-sm font-mono mt-1 truncate"
-                style={{ color: 'var(--apple-text-secondary)' }}
+                className="text-xs font-mono mt-1 truncate"
+                style={{ color: 'var(--m-ink-3)' }}
               >
                 {currentSolution
-                  ? `I этап: ${currentSolution.stats.forward_divisions} • II этап: ${currentSolution.stats.backward_divisions}`
+                  ? `I этап: ${currentSolution.stats.forward_divisions} · II: ${currentSolution.stats.backward_divisions}`
                   : 'Баланс прямого/обратного хода'}
               </div>
             </div>
@@ -1337,27 +1330,18 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="apple-segmented flex items-center text-xs">
-                {[
-                  { id: 'all', label: 'Все 3 этапа' },
-                  { id: 'initial', label: '1. Исходные' },
-                  { id: 'forward', label: '2. Прямой ход' },
-                  { id: 'backward', label: '3. Обратный ход' },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setStageTab(t.id)}
-                    className={`px-2.5 py-1 cursor-pointer whitespace-nowrap ${
-                      stageTab === t.id
-                        ? 'apple-segmented-item apple-segmented-item-active'
-                        : 'apple-segmented-item'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
+              <SlidingSegmented
+                size="sm"
+                ariaLabel="Этап алгоритма Гаусса"
+                value={stageTab}
+                onChange={setStageTab}
+                options={[
+                  { value: 'all', label: 'Все 3 этапа' },
+                  { value: 'initial', label: '1. Исходные' },
+                  { value: 'forward', label: '2. Прямой ход' },
+                  { value: 'backward', label: '3. Обратный ход' },
+                ]}
+              />
 
               <button
                 type="button"
@@ -1396,27 +1380,28 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="apple-segmented flex items-center text-xs">
-                {[
-                  { id: 'first_element', label: 'b₁ + Δb (23.1...)' },
-                  { id: 'alternating_all', label: 'Знакоперем. ±Δb' },
-                  { id: 'uniform_all', label: 'Все +Δb' },
-                  { id: 'all', label: 'Все (10)' },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setPerturbationFilter(tab.id)}
-                    className={`px-2.5 py-1 cursor-pointer whitespace-nowrap ${
-                      perturbationFilter === tab.id
-                        ? 'apple-segmented-item apple-segmented-item-active'
-                        : 'apple-segmented-item'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+              <SlidingSegmented
+                size="sm"
+                ariaLabel="Фильтр возмущений столбца B"
+                value={perturbationFilter}
+                onChange={setPerturbationFilter}
+                options={[
+                  { value: 'first_element', label: 'b₁ + Δb (23.1...)' },
+                  { value: 'alternating_all', label: 'Знакоперем. ±Δb' },
+                  { value: 'uniform_all', label: 'Все +Δb' },
+                  { value: 'all', label: 'Все (10)' },
+                ]}
+              />
+
+              <button
+                type="button"
+                onClick={handleCopyPerturbMD}
+                disabled={!perturbationData}
+                className="apple-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer shrink-0 disabled:opacity-40"
+                style={mdCopiedPerturb ? { color: 'var(--m-accent-ink)', borderColor: 'var(--m-accent)' } : undefined}
+              >
+                <span>{mdCopiedPerturb ? 'Скопировано ✓' : 'Копировать MD'}</span>
+              </button>
 
               <button
                 type="button"
@@ -1507,6 +1492,15 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
                   />
                 </svg>
                 <span>На весь экран</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyJournalMD}
+                disabled={history.length === 0}
+                className="apple-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                style={mdCopiedJournal ? { color: 'var(--m-accent-ink)', borderColor: 'var(--m-accent)' } : undefined}
+              >
+                <span>{mdCopiedJournal ? 'Скопировано ✓' : 'Копировать MD'}</span>
               </button>
               <button
                 type="button"

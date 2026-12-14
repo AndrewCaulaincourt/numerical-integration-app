@@ -566,3 +566,28 @@ export function exportRowsToCsv(filenamePrefix, headers, rowsData) {
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
 }
+
+export async function copyMarkdownTable(headers, rowsData) {
+  if (!rowsData || rowsData.length === 0) return false;
+  const esc = (v) => String(v ?? '—').replace(/\|/g, '\\|');
+  const lines = [
+    `| ${headers.map(esc).join(' | ')} |`,
+    `| ${headers.map(() => '---').join(' | ')} |`,
+    ...rowsData.map((r) => `| ${r.map(esc).join(' | ')} |`),
+  ];
+  const md = lines.join('\n');
+  try {
+    await navigator.clipboard.writeText(md);
+    return true;
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = md;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }
+}

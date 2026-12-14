@@ -9,6 +9,7 @@ import SlaeWorkspace from './components/SlaeWorkspace';
 import ModelingWorkspace from './components/ModelingWorkspace';
 import StudioHeader from './components/StudioHeader';
 import CommandPalette from './components/CommandPalette';
+import SlidingSegmented from './components/SlidingSegmented';
 
 const METHODS_CONST = {
   1: 'Левые прямоугольники',
@@ -235,7 +236,7 @@ export default function App() {
           <ModelingWorkspace theme={theme} onOpenInIntegrator={handleOpenInIntegrator} />
         </div>
 
-        <div className={appMode === 'integral' ? 'block space-y-5 sm:space-y-6' : 'hidden'}>
+        <div className={appMode === 'integral' ? 'block space-y-5 sm:space-y-6 m-fade-in' : 'hidden'}>
           {/* Подшапка режима «Интегралы» — выбор постоянного/переменного шага живёт здесь, не сдвигая верхнюю панель */}
           <div className="apple-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -246,30 +247,15 @@ export default function App() {
                 Квадратурные формулы Ньютона — Котеса • Правило Рунге и локально-адаптивный шаг
               </p>
             </div>
-            <div className="apple-segmented flex items-center shrink-0">
-              <button
-                type="button"
-                onClick={() => setAlgo('const')}
-                className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap leading-none ${
-                  algo === 'const'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                Постоянный шаг
-              </button>
-              <button
-                type="button"
-                onClick={() => setAlgo('var')}
-                className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap leading-none ${
-                  algo === 'var'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                Переменный шаг
-              </button>
-            </div>
+            <SlidingSegmented
+              ariaLabel="Режим шага интегрирования"
+              value={algo}
+              onChange={setAlgo}
+              options={[
+                { value: 'const', label: 'Постоянный шаг' },
+                { value: 'var', label: 'Переменный шаг' },
+              ]}
+            />
           </div>
 
           <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">

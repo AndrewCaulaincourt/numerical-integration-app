@@ -92,7 +92,11 @@ export default function Menu({
         </div>
 
         {/* Математическая запись интеграла */}
-        <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="space-y-2.5">
+          <div className="m-section-head">
+            <span className="m-label">01 · Интеграл и пределы</span>
+          </div>
+          <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center gap-3.5">
             {/* Знак интеграла с компактными математическими подписями пределов */}
             <div className="flex flex-col items-center select-none shrink-0 min-w-[3.25rem]">
@@ -148,47 +152,41 @@ export default function Menu({
             className="grid grid-cols-2 gap-3 pt-3.5 border-t"
             style={{ borderColor: 'var(--apple-border)' }}
           >
-            <div>
-              <label
-                className="block text-xs font-medium uppercase tracking-wider mb-1.5"
-                style={{ color: 'var(--apple-text-secondary)' }}
-              >
-                Нижний предел (a)
-              </label>
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-1 mb-1.5">
+                <label className="m-label truncate">Нижний</label>
+                <span className="m-kbd">a</span>
+              </div>
               <input
                 type="number"
                 step="any"
                 value={a}
                 onChange={(e) => setA(e.target.value)}
-                className="w-full apple-input px-3 py-2 text-sm font-mono tabular-nums"
+                className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
               />
             </div>
-            <div>
-              <label
-                className="block text-xs font-medium uppercase tracking-wider mb-1.5"
-                style={{ color: 'var(--apple-text-secondary)' }}
-              >
-                Верхний предел (b)
-              </label>
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-1 mb-1.5">
+                <label className="m-label truncate">Верхний</label>
+                <span className="m-kbd">b</span>
+              </div>
               <input
                 type="number"
                 step="any"
                 value={b}
                 onChange={(e) => setB(e.target.value)}
-                className="w-full apple-input px-3 py-2 text-sm font-mono tabular-nums"
+                className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
               />
             </div>
           </div>
         </div>
+        </div>
 
         {/* Быстрые пресеты функций */}
-        <div>
-          <label
-            className="block text-xs font-medium mb-2"
-            style={{ color: 'var(--apple-text-secondary)' }}
-          >
-            Готовые функции
-          </label>
+        <div className="space-y-2.5">
+          <div className="m-section-head">
+            <span className="m-label">02 · Готовые функции</span>
+          </div>
           <div className="grid grid-cols-3 gap-2">
             {PRESETS.map((p) => {
               const active = func === p.func && Number(a) === p.a && Number(b) === p.b;
@@ -223,13 +221,10 @@ export default function Menu({
         <div className="min-h-[25.25rem] flex flex-col justify-between">
           {algo === 'const' ? (
             <div className="space-y-5">
-              <div>
-                <label
-                  className="block text-xs font-medium mb-2"
-                  style={{ color: 'var(--apple-text-secondary)' }}
-                >
-                  Численный метод
-                </label>
+              <div className="space-y-2.5">
+                <div className="m-section-head">
+                  <span className="m-label">03 · Численный метод и сетка</span>
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
                   {CONST_METHODS.map((m) => {
                     const selected = Number(method) === m.id;
@@ -253,10 +248,11 @@ export default function Menu({
                       >
                         <div className="min-w-0">
                           <div
-                            className="text-sm font-medium truncate"
+                            className="text-sm font-medium truncate flex items-center gap-1.5"
                             style={{ color: selected ? 'var(--apple-blue)' : 'var(--apple-text)' }}
                           >
-                            {m.name}
+                            {selected && <span className="m-led shrink-0" />}
+                            <span className="truncate">{m.name}</span>
                           </div>
                           <div
                             className="text-xs font-mono truncate mt-0.5"
@@ -364,13 +360,10 @@ export default function Menu({
           ) : (
             <div className="space-y-5 flex-1 flex flex-col justify-between">
               <div className="space-y-5">
-                <div>
-                  <label
-                    className="block text-xs font-medium mb-2"
-                    style={{ color: 'var(--apple-text-secondary)' }}
-                  >
-                    Алгоритм контроля шага
-                  </label>
+                <div className="space-y-2.5">
+                  <div className="m-section-head">
+                    <span className="m-label">03 · Алгоритм контроля шага</span>
+                  </div>
                   <div className="grid grid-cols-1 gap-2.5">
                     {VAR_METHODS.map((m) => {
                       const selected = Number(varAlgo) === m.id;
@@ -394,10 +387,11 @@ export default function Menu({
                         >
                           <div className="min-w-0">
                             <div
-                              className="text-sm font-medium"
+                              className="text-sm font-medium flex items-center gap-1.5"
                               style={{ color: selected ? 'var(--apple-blue)' : 'var(--apple-text)' }}
                             >
-                              {m.name}
+                              {selected && <span className="m-led shrink-0" />}
+                              <span className="truncate">{m.name}</span>
                             </div>
                             <div
                               className="text-xs mt-0.5"

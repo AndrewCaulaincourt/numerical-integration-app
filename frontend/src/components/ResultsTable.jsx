@@ -6,10 +6,13 @@ import {
   computeStatusMap,
   computeSummaryStats,
   exportRowsToCsv,
+  copyMarkdownTable,
 } from '../api';
+import { SciNum } from './MathDisplay';
 
 export default function ResultsTable({ results, onClear, onRemoveRow }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [mdCopied, setMdCopied] = useState(false);
 
   // Закрытие полноэкранного режима по клавише Escape и блокировка прокрутки фона
   useEffect(() => {
@@ -83,6 +86,31 @@ export default function ResultsTable({ results, onClear, onRemoveRow }) {
       ];
     });
     exportRowsToCsv('numerical_integration', headers, rows);
+  };
+
+  const handleCopyMD = async () => {
+    if (results.length === 0) return;
+    const headers = ['Оценка', 'Метод', 'Алгоритм', 'f(x)', 'Отрезок', 'Шаг', 'Вычисленное', 'Точное', 'Абс. Δ', 'Отн. δ'];
+    const rows = results.map((r) => {
+      const meta = getStatusMeta(statusMap[r.id]);
+      return [
+        meta.label,
+        r.methodName,
+        r.algo,
+        formatMathFormula(r.func),
+        `[${r.a}; ${r.b}]`,
+        r.step,
+        r.calcVal,
+        r.exactVal,
+        r.absErr,
+        r.relErr,
+      ];
+    });
+    const ok = await copyMarkdownTable(headers, rows);
+    if (ok) {
+      setMdCopied(true);
+      setTimeout(() => setMdCopied(false), 1800);
+    }
   };
 
   // Единый рендер таблицы с гарантированным горизонтальным скроллом без переноса строк
@@ -167,7 +195,7 @@ export default function ResultsTable({ results, onClear, onRemoveRow }) {
                   className="px-4 py-3.5 font-mono text-xs whitespace-nowrap"
                   style={{ color: 'var(--apple-text-secondary)' }}
                 >
-                  {row.absErr}
+                  <SciNum value={row.rawAbsErr} digits={2} />
                 </td>
                 <td className="px-4 py-3.5 font-mono text-xs whitespace-nowrap">
                   <span
@@ -254,6 +282,15 @@ export default function ResultsTable({ results, onClear, onRemoveRow }) {
                 />
               </svg>
               <span>На весь экран</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleCopyMD}
+              disabled={results.length === 0}
+              className="apple-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              style={mdCopied ? { color: 'var(--m-accent-ink)', borderColor: 'var(--m-accent)' } : undefined}
+            >
+              <span>{mdCopied ? 'Скопировано ✓' : 'Копировать MD'}</span>
             </button>
             <button
               type="button"
@@ -382,6 +419,14 @@ export default function ResultsTable({ results, onClear, onRemoveRow }) {
                 <div className="flex items-center gap-2 shrink-0 ml-auto">
                   {results.length > 0 && (
                     <>
+                      <button
+                        type="button"
+                        onClick={handleCopyMD}
+                        className="apple-btn-secondary px-3.5 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        style={mdCopied ? { color: 'var(--m-accent-ink)', borderColor: 'var(--m-accent)' } : undefined}
+                      >
+                        <span>{mdCopied ? 'Скопировано ✓' : 'Копировать MD'}</span>
+                      </button>
                       <button
                         type="button"
                         onClick={handleExportCSV}

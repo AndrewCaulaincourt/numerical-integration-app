@@ -5,6 +5,7 @@ import {
   getStatusMeta,
   computeStatusMap,
   exportRowsToCsv,
+  copyMarkdownTable,
 } from '../api';
 import {
   Frac,
@@ -17,6 +18,7 @@ import {
   SciNum,
   FormulaBox,
 } from './MathDisplay';
+import SlidingSegmented from './SlidingSegmented';
 
 const BOLIDE_STRATEGIES = [
   {
@@ -71,23 +73,34 @@ const CATENARY_PRESETS = [
   { label: 'a = 0.5, b = 1', a: 0.5, b: 1 },
 ];
 
-function BolideChart({ plotPoints, strategy, theme }) {
+function BolideChart({ plotPoints, strategy, rKm, theme }) {
+  const [hoverIdx, setHoverIdx] = useState(null);
+  const [showSingularity, setShowSingularity] = useState(false);
+
   if (!plotPoints || plotPoints.length < 2) return null;
   const W = 720;
-  const H = 225;
+  const H = 235;
   const padL = 56;
   const padR = 20;
-  const padT = 16;
+  const padT = 18;
   const padB = 32;
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
+
+  const canOverlaySingularity = strategy === 'regularization_1' || strategy === 'regularization_0';
+  const overlayOn = canOverlaySingularity && showSingularity;
 
   const xs = plotPoints.map((p) => p.x);
   const ys = plotPoints.map((p) => p.y);
   const minX = Math.min(...xs);
   const maxX = Math.max(...xs);
-  const rawMinY = Math.min(...ys, 0);
-  const rawMaxY = Math.max(...ys, 0);
+
+  const rawCap = 160;
+  const yPool = overlayOn
+    ? [...ys, ...plotPoints.map((p) => Math.min(p.y_raw, rawCap)), 0]
+    : [...ys, 0];
+  const rawMinY = Math.min(...yPool);
+  const rawMaxY = Math.max(...yPool);
   const spanY = rawMaxY - rawMinY || 1;
   const minY = rawMinY - spanY * 0.08;
   const maxY = rawMaxY + spanY * 0.08;
@@ -101,31 +114,89 @@ function BolideChart({ plotPoints, strategy, theme }) {
   const yZero = mapY(0);
   const areaD = `${pathD} L ${mapX(maxX).toFixed(2)} ${yZero.toFixed(2)} L ${mapX(minX).toFixed(2)} ${yZero.toFixed(2)} Z`;
 
-  const gridStroke = theme === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
-  const axisText = theme === 'dark' ? '#98989d' : '#6e6e73';
+  const singularD = overlayOn
+    ? plotPoints
+        .map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${mapX(p.u_raw).toFixed(2)} ${mapY(Math.min(p.y_raw, rawCap)).toFixed(2)}`)
+        .join(' ')
+    : '';
+
+  const gridStroke = theme === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(19,20,22,0.07)';
+  const axisText = theme === 'dark' ? '#858B96' : '#646B74';
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = ((e.clientX - rect.left) / rect.width) * W;
+    const t = Math.max(0, Math.min(1, (relX - padL) / innerW));
+    const idx = Math.round(t * (plotPoints.length - 1));
+    setHoverIdx(idx);
+  };
+
+  const hovered = hoverIdx != null ? plotPoints[hoverIdx] : null;
 
   return (
     <div className="apple-canvas rounded-2xl p-4 h-full flex flex-col justify-between">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="text-xs font-medium" style={{ color: 'var(--apple-text-secondary)' }}>
-          Подынтегральная функция (
-          {strategy === 'substitution' ? (
-            <>по φ</>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span className="text-xs font-medium" style={{ color: 'var(--m-ink-2)' }}>
+          {hovered ? (
+            <span className="font-mono text-[11px] flex items-center gap-2">
+              <span style={{ color: 'var(--m-accent-ink)' }}>
+                {strategy === 'substitution'
+                  ? `φ = ${hovered.x.toFixed(4)} рад (${((hovered.x * 180) / Math.PI).toFixed(1)}°)`
+                  : `u = ${hovered.x.toFixed(4)} (r = ${Math.round(hovered.x * (rKm || 384342)).toLocaleString('ru-RU')} км)`}
+              </span>
+              <span style={{ color: 'var(--m-ink-3)' }}>•</span>
+              <span>f = {hovered.y.toFixed(3)} ч/ед.</span>
+            </span>
           ) : (
             <>
-              по <V>u</V> = <V>r</V>/<V>R</V>
+              Подынтегральная функция (
+              {strategy === 'substitution' ? (
+                <>по φ</>
+              ) : (
+                <>
+                  по <V>u</V> = <V>r</V>/<V>R</V>
+                </>
+              )}
+              , ч/ед.)
             </>
           )}
-          , ч/ед.)
         </span>
-        <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--apple-blue)' }}>
-          [{minX.toFixed(4)}; {maxX.toFixed(4)}]
-        </span>
+
+        <div className="flex items-center gap-2">
+          {canOverlaySingularity && (
+            <button
+              type="button"
+              onClick={() => setShowSingularity((v) => !v)}
+              className="px-2 py-0.5 rounded-lg text-[11px] font-mono border cursor-pointer transition-colors"
+              style={
+                overlayOn
+                  ? {
+                      backgroundColor: 'var(--m-ember-soft)',
+                      borderColor: 'var(--m-ember)',
+                      color: 'var(--m-ember-ink)',
+                    }
+                  : {
+                      backgroundColor: 'var(--m-well)',
+                      borderColor: 'var(--m-border-subtle)',
+                      color: 'var(--m-ink-3)',
+                    }
+              }
+            >
+              {overlayOn ? '− Скрыть особенность' : '+ Показать 1/√(1−u)'}
+            </button>
+          )}
+          <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--m-accent-ink)' }}>
+            [{minX.toFixed(4)}; {maxX.toFixed(4)}]
+          </span>
+        </div>
       </div>
+
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMid meet"
-        className="w-full max-h-[260px] 2xl:max-h-[300px] h-auto block"
+        className="w-full max-h-[260px] 2xl:max-h-[300px] h-auto block cursor-crosshair"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setHoverIdx(null)}
       >
         <defs>
           <linearGradient id="m-bolide-grad" x1="0" y1="0" x2="0" y2="1">
@@ -147,9 +218,55 @@ function BolideChart({ plotPoints, strategy, theme }) {
         })}
         <line x1={padL} y1={yZero} x2={W - padR} y2={yZero} stroke={axisText} strokeOpacity="0.45" />
         <path d={areaD} fill="url(#m-bolide-grad)" />
+        {overlayOn && (
+          <path
+            d={singularD}
+            fill="none"
+            stroke="var(--m-ember)"
+            strokeWidth="1.8"
+            strokeDasharray="5 4"
+            strokeOpacity="0.85"
+          />
+        )}
         <path d={pathD} fill="none" stroke="var(--m-accent-ink)" strokeWidth="2.5" strokeLinecap="round" />
         <circle cx={mapX(plotPoints[0].x)} cy={mapY(plotPoints[0].y)} r="3.5" fill="var(--m-accent)" />
         <circle cx={mapX(plotPoints[plotPoints.length - 1].x)} cy={mapY(plotPoints[plotPoints.length - 1].y)} r="3.5" fill="var(--m-accent)" />
+
+        {/* Интерактивное перекрестие (crosshair) */}
+        {hovered && (
+          <g>
+            <line
+              x1={mapX(hovered.x)}
+              y1={padT}
+              x2={mapX(hovered.x)}
+              y2={H - padB}
+              stroke="var(--m-accent)"
+              strokeWidth="1"
+              strokeDasharray="3 3"
+              strokeOpacity="0.7"
+            />
+            <line
+              x1={padL}
+              y1={mapY(hovered.y)}
+              x2={W - padR}
+              y2={mapY(hovered.y)}
+              stroke="var(--m-accent)"
+              strokeWidth="1"
+              strokeDasharray="3 3"
+              strokeOpacity="0.4"
+            />
+            <circle cx={mapX(hovered.x)} cy={mapY(hovered.y)} r="8" fill="var(--m-accent)" fillOpacity="0.2" />
+            <circle
+              cx={mapX(hovered.x)}
+              cy={mapY(hovered.y)}
+              r="4.2"
+              fill="var(--m-accent)"
+              stroke={theme === 'dark' ? '#111316' : '#ffffff'}
+              strokeWidth="1.8"
+            />
+          </g>
+        )}
+
         <text x={padL} y={H - 8} fontSize="10" fill={axisText} className="font-mono">
           {minX.toFixed(4)}
         </text>
@@ -162,12 +279,14 @@ function BolideChart({ plotPoints, strategy, theme }) {
 }
 
 function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
+  const [hoverIdx, setHoverIdx] = useState(null);
+
   if (!profilePoints || profilePoints.length < 2) return null;
   const W = 720;
-  const H = 230;
+  const H = 235;
   const padL = 52;
   const padR = 24;
-  const padT = 16;
+  const padT = 18;
   const padB = 32;
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
@@ -190,30 +309,54 @@ function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
     .map((p, i) => `${i === 0 ? 'M' : 'L'} ${mapX(p.x).toFixed(2)} ${mapY(-p.y).toFixed(2)}`)
     .join(' ');
 
-  const gridStroke = theme === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.07)';
-  const axisText = theme === 'dark' ? '#98989d' : '#6e6e73';
+  const gridStroke = theme === 'dark' ? 'rgba(255,255,255,0.07)' : 'rgba(19,20,22,0.07)';
+  const axisText = theme === 'dark' ? '#858B96' : '#646B74';
   const yAxis0 = mapY(0);
+
+  const handleMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const relX = ((e.clientX - rect.left) / rect.width) * W;
+    const t = Math.max(0, Math.min(1, (relX - padL) / innerW));
+    setHoverIdx(Math.round(t * (profilePoints.length - 1)));
+  };
+
+  const hovered = hoverIdx != null ? profilePoints[hoverIdx] : null;
 
   return (
     <div className="apple-canvas rounded-2xl p-4 h-full flex flex-col justify-between">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="text-xs font-medium" style={{ color: 'var(--apple-text-secondary)' }}>
-          Профиль тела вращения вокруг оси <V>Ox</V>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <span className="text-xs font-medium" style={{ color: 'var(--m-ink-2)' }}>
+          {hovered ? (
+            <span className="font-mono text-[11px] flex items-center gap-2">
+              <span style={{ color: 'var(--m-accent-ink)' }}>x = {hovered.x.toFixed(3)}</span>
+              <span>• y(x) = {hovered.y.toFixed(4)}</span>
+              <span>• Q(x) = πy² = {hovered.area.toFixed(4)}</span>
+            </span>
+          ) : (
+            <>
+              Профиль тела вращения вокруг оси <V>Ox</V> (наведите для сечения)
+            </>
+          )}
         </span>
-        <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--apple-blue)' }}>
+        <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--m-accent-ink)' }}>
           <V>a</V> = {aParam}, <V>x</V> ∈ [0; {bLimit}]
         </span>
       </div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         preserveAspectRatio="xMidYMid meet"
-        className="w-full max-h-[260px] 2xl:max-h-[300px] h-auto block"
+        className="w-full max-h-[260px] 2xl:max-h-[300px] h-auto block cursor-crosshair"
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setHoverIdx(null)}
       >
         <defs>
-          <linearGradient id="m-catenary-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--m-accent)" stopOpacity="0.22" />
-            <stop offset="50%" stopColor="var(--m-accent)" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="var(--m-accent)" stopOpacity="0.22" />
+          {/* Объёмная 3D-подсветка тела вращения со световым бликом */}
+          <linearGradient id="m-catenary-vol" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="var(--m-accent)" stopOpacity="0.28" />
+            <stop offset="28%" stopColor="#ffffff" stopOpacity={theme === 'dark' ? '0.16' : '0.45'} />
+            <stop offset="52%" stopColor="var(--m-accent)" stopOpacity="0.06" />
+            <stop offset="82%" stopColor="var(--m-accent)" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="var(--m-accent)" stopOpacity="0.32" />
           </linearGradient>
         </defs>
         {[-1, -0.5, 0, 0.5, 1].map((k) => {
@@ -228,7 +371,7 @@ function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
             </g>
           );
         })}
-        <path d={solidPath} fill="url(#m-catenary-grad)" />
+        <path d={solidPath} fill="url(#m-catenary-vol)" />
         {[0, 0.25, 0.5, 0.75, 1].map((frac) => {
           const idx = Math.min(profilePoints.length - 1, Math.round(frac * (profilePoints.length - 1)));
           const pt = profilePoints[idx];
@@ -239,19 +382,50 @@ function CatenarySolidChart({ profilePoints, aParam, bLimit, theme }) {
               key={frac}
               cx={cx}
               cy={yAxis0}
-              rx={Math.min(10, ry * 0.22)}
+              rx={Math.min(11, ry * 0.22)}
               ry={ry}
               fill="none"
               stroke="var(--m-accent-ink)"
-              strokeOpacity="0.42"
-              strokeWidth="1.2"
+              strokeOpacity="0.35"
+              strokeWidth="1.15"
               strokeDasharray={frac === 0 || frac === 1 ? undefined : '3 3'}
             />
           );
         })}
         <path d={upperPath} fill="none" stroke="var(--m-accent-ink)" strokeWidth="2.5" strokeLinecap="round" />
-        <path d={lowerCurve} fill="none" stroke="var(--m-accent-ink)" strokeWidth="1.7" strokeOpacity="0.65" strokeDasharray="5 3" />
-        <line x1={padL} y1={yAxis0} x2={W - padR} y2={yAxis0} stroke={axisText} strokeWidth="1.2" strokeDasharray="6 4" />
+        <path d={lowerCurve} fill="none" stroke="var(--m-accent-ink)" strokeWidth="1.7" strokeOpacity="0.6" strokeDasharray="5 3" />
+        <line x1={padL} y1={yAxis0} x2={W - padR} y2={yAxis0} stroke={axisText} strokeWidth="1.1" strokeDasharray="6 4" />
+
+        {/* Живой поперечный диск сечения под курсором */}
+        {hovered && (() => {
+          const cx = mapX(hovered.x);
+          const ry = Math.abs(mapY(hovered.y) - yAxis0);
+          const rx = Math.min(13, ry * 0.24);
+          return (
+            <g>
+              <ellipse
+                cx={cx}
+                cy={yAxis0}
+                rx={rx}
+                ry={ry}
+                fill="var(--m-accent)"
+                fillOpacity="0.22"
+                stroke="var(--m-accent)"
+                strokeWidth="2"
+              />
+              <line x1={cx} y1={yAxis0} x2={cx} y2={mapY(hovered.y)} stroke="var(--m-accent)" strokeWidth="1.5" />
+              <circle
+                cx={cx}
+                cy={mapY(hovered.y)}
+                r="4"
+                fill="var(--m-accent)"
+                stroke={theme === 'dark' ? '#111316' : '#ffffff'}
+                strokeWidth="1.6"
+              />
+            </g>
+          );
+        })()}
+
         <text x={padL} y={H - 8} fontSize="10" fill={axisText} className="font-mono">
           x = 0
         </text>
@@ -268,8 +442,8 @@ function BolideActiveFormulaCard({ bolideData }) {
   return (
     <div className="apple-well rounded-2xl p-4 h-full flex flex-col justify-between gap-3">
       <div>
-        <div className="text-xs font-semibold tracking-tight">Рабочая математическая модель</div>
-        <p className="text-[11px] mt-0.5" style={{ color: 'var(--apple-text-secondary)' }}>
+        <div className="m-label">Рабочая математическая модель</div>
+        <p className="text-xs mt-1 font-medium" style={{ color: 'var(--m-ink-2)' }}>
           {bolideData.params.strategy_title}
         </p>
       </div>
@@ -303,7 +477,7 @@ function BolideActiveFormulaCard({ bolideData }) {
                 <V>du</V>
               </span>
             </div>
-            <div className="text-xs flex items-center whitespace-nowrap" style={{ color: 'var(--apple-text-secondary)' }}>
+            <div className="text-xs flex items-center whitespace-nowrap" style={{ color: 'var(--m-ink-3)' }}>
               <Sym base="t" sub="ан,1" />
               <span className="mx-1">=</span>
               <Sym base="K" sub="t" />
@@ -349,7 +523,7 @@ function BolideActiveFormulaCard({ bolideData }) {
                 <V>du</V>
               </span>
             </div>
-            <div className="text-xs flex items-center whitespace-nowrap" style={{ color: 'var(--apple-text-secondary)' }}>
+            <div className="text-xs flex items-center whitespace-nowrap" style={{ color: 'var(--m-ink-3)' }}>
               <Sym base="t" sub="ан,0" />
               <span className="mx-1">= 2</span>
               <Sym base="K" sub="t" />
@@ -388,7 +562,7 @@ function BolideActiveFormulaCard({ bolideData }) {
                 <sup className="text-[0.72em]">2</sup>φ <V>d</V>φ
               </span>
             </div>
-            <div className="text-xs flex items-center whitespace-nowrap" style={{ color: 'var(--apple-text-secondary)' }}>
+            <div className="text-xs flex items-center whitespace-nowrap" style={{ color: 'var(--m-ink-3)' }}>
               <Sym base="φ" sub="1" uprightBase />
               <span className="mx-1">=</span>
               <Op>arcsin</Op>
@@ -403,7 +577,7 @@ function BolideActiveFormulaCard({ bolideData }) {
 
       <div
         className="text-[11px] flex flex-wrap items-center justify-between gap-2 pt-2 border-t font-serif"
-        style={{ borderColor: 'var(--apple-border)', color: 'var(--apple-text-secondary)' }}
+        style={{ borderColor: 'var(--m-border-subtle)', color: 'var(--m-ink-3)' }}
       >
         <span>
           <Sym base="K" sub="t" /> = <Frac compact num={<V>R</V>} den={<Sym base="r" sub="зем" />} />
@@ -424,9 +598,9 @@ function CatenaryActiveFormulaCard({ catData }) {
   return (
     <div className="apple-well rounded-2xl p-4 h-full flex flex-col justify-between gap-3">
       <div>
-        <div className="text-xs font-semibold tracking-tight">Аналитическая модель объёма вращения</div>
-        <p className="text-[11px] mt-0.5" style={{ color: 'var(--apple-text-secondary)' }}>
-          Гладкий интеграл без особенностей (проверяется символьно в SymPy)
+        <div className="m-label">Аналитическая модель вращения</div>
+        <p className="text-xs mt-1 font-medium" style={{ color: 'var(--m-ink-2)' }}>
+          Гладкий интеграл без особенностей (символьная проверка SymPy)
         </p>
       </div>
 
@@ -483,7 +657,7 @@ function CatenaryActiveFormulaCard({ catData }) {
 
       <div
         className="text-[11px] flex flex-wrap items-center justify-between gap-2 pt-2 border-t font-mono"
-        style={{ borderColor: 'var(--apple-border)', color: 'var(--apple-text-secondary)' }}
+        style={{ borderColor: 'var(--m-border-subtle)', color: 'var(--m-ink-3)' }}
       >
         <span>
           y(0) = {catData.params.y_at_0.toFixed(4)} → y({catData.params.b_limit}) = {catData.params.y_at_b.toFixed(4)}
@@ -514,6 +688,8 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [calcTick, setCalcTick] = useState(0);
+  const [copiedMd, setCopiedMd] = useState(false);
 
   const runBolide = useCallback(async () => {
     setLoading(true);
@@ -529,6 +705,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
         cutoff_rel: cutoffRel,
       });
       setBolideData(res);
+      setCalcTick((t) => t + 1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -547,6 +724,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
         eps: catEps,
       });
       setCatData(res);
+      setCalcTick((t) => t + 1);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -574,8 +752,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
     (r) => (r.rel_error != null && r.rel_error < 0.05 ? 'best' : 'medium')
   );
 
-  const handleExportMethodsCsv = () => {
-    if (!activeMethods.length) return;
+  const buildTableExport = () => {
     const unit = subTask === 'bolide' ? 'ч' : 'ед.^3';
     const headers = ['Алгоритм', 'Метод', 'Шаг / n', `Значение (${unit})`, `Эталон (${unit})`, 'Абс. погр.', 'Отн. погр. (%)'];
     const rows = activeMethods.map((m) => [
@@ -587,54 +764,59 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
       m.abs_error != null ? m.abs_error.toExponential(4) : '—',
       m.rel_error != null ? m.rel_error.toFixed(6) : '—',
     ]);
+    return { headers, rows };
+  };
+
+  const handleExportMethodsCsv = () => {
+    if (!activeMethods.length) return;
+    const { headers, rows } = buildTableExport();
     exportRowsToCsv(`lab1_${subTask}_methods`, headers, rows);
+  };
+
+  const handleCopyMarkdown = async () => {
+    if (!activeMethods.length) return;
+    const { headers, rows } = buildTableExport();
+    const ok = await copyMarkdownTable(headers, rows);
+    if (ok) {
+      setCopiedMd(true);
+      setTimeout(() => setCopiedMd(false), 1800);
+    }
   };
 
   const simpsonRow = activeMethods.find((m) => m.id === 'simpson');
   const doublingRow = activeMethods.find((m) => m.id === 'doubling_simpson');
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      {/* Переключатель задач ЛР №1 */}
+    <div className="space-y-5 sm:space-y-6 m-fade-in">
+      {/* Переключатель задач ЛР №1 со скользящей плашкой */}
       <div className="apple-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm sm:text-base font-semibold tracking-tight truncate">
             Лабораторная работа №1 — Численное интегрирование в моделировании
           </h2>
-          <p className="text-xs mt-0.5 truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+          <p className="text-xs mt-0.5 truncate" style={{ color: 'var(--m-ink-3)' }}>
             Задача 1 (интеграл с особенностью) • Задача 2 (объём тела вращения цепной линии)
           </p>
         </div>
-        <div className="apple-segmented flex items-center shrink-0">
-          <button
-            type="button"
-            onClick={() => setSubTask('bolide')}
-            className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap leading-none ${
-              subTask === 'bolide' ? 'apple-segmented-item apple-segmented-item-active' : 'apple-segmented-item'
-            }`}
-          >
-            Задача 1: Полёт болида
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubTask('catenary')}
-            className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap leading-none ${
-              subTask === 'catenary' ? 'apple-segmented-item apple-segmented-item-active' : 'apple-segmented-item'
-            }`}
-          >
-            Задача 2: Объём тела вращения
-          </button>
-        </div>
+        <SlidingSegmented
+          ariaLabel="Выбор задачи ЛР №1"
+          value={subTask}
+          onChange={setSubTask}
+          options={[
+            { value: 'bolide', label: 'Задача 1: Полёт болида' },
+            { value: 'catenary', label: 'Задача 2: Объём тела вращения' },
+          ]}
+        />
       </div>
 
-      <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <div key={subTask} className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start m-fade-in">
         {/* Левая панель параметров (4/12 на lg, 3/12 на 2xl) */}
         <section className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem] apple-card rounded-2xl p-5 space-y-5 min-w-0 overflow-hidden">
           {subTask === 'bolide' ? (
             <>
               <div>
                 <h3 className="text-base font-semibold tracking-tight">Задача 1: Падение тела на Землю</h3>
-                <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--apple-text-secondary)' }}>
+                <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--m-ink-3)' }}>
                   Падение с расстояния <V>R</V> = 60,27·<Sym base="r" sub="зем" /> при ускорении{' '}
                   <V>k</V>/<V>r</V>
                   <sup>2</sup>. В точке <V>r</V> = <V>R</V> интеграл имеет особенность.
@@ -667,62 +849,69 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </span>
               </FormulaBox>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="min-w-0">
-                  <label className="block text-xs font-medium mb-1" style={{ color: 'var(--apple-text-secondary)' }}>
-                    <Sym base="r" sub="земли" /> (км)
-                  </label>
-                  <input
-                    type="number"
-                    step="1"
-                    value={rEarthKm}
-                    onChange={(e) => setREarthKm(e.target.value)}
-                    className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
-                  />
+              {/* Секция 01 */}
+              <div className="space-y-3">
+                <div className="m-section-head">
+                  <span className="m-label">01 · Физические параметры</span>
                 </div>
-                <div className="min-w-0">
-                  <label className="block text-xs font-medium mb-1" style={{ color: 'var(--apple-text-secondary)' }}>
-                    <V>R</V> / <Sym base="r" sub="земли" />
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={rRatio}
-                    onChange={(e) => setRRatio(e.target.value)}
-                    className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <label className="block text-xs font-medium mb-1" style={{ color: 'var(--apple-text-secondary)' }}>
-                    <V>g</V> (м/с²)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={gVal}
-                    onChange={(e) => setGVal(e.target.value)}
-                    className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <label className="block text-xs font-medium mb-1" style={{ color: 'var(--apple-text-secondary)' }}>
-                    Разбиений <V>n</V>
-                  </label>
-                  <input
-                    type="number"
-                    min="2"
-                    step="2"
-                    value={bolideN}
-                    onChange={(e) => setBolideN(e.target.value)}
-                    className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
-                  />
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="min-w-0">
+                    <label className="block text-xs font-medium mb-1" style={{ color: 'var(--m-ink-3)' }}>
+                      <Sym base="r" sub="земли" /> (км)
+                    </label>
+                    <input
+                      type="number"
+                      step="1"
+                      value={rEarthKm}
+                      onChange={(e) => setREarthKm(e.target.value)}
+                      className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <label className="block text-xs font-medium mb-1" style={{ color: 'var(--m-ink-3)' }}>
+                      <V>R</V> / <Sym base="r" sub="земли" />
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={rRatio}
+                      onChange={(e) => setRRatio(e.target.value)}
+                      className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <label className="block text-xs font-medium mb-1" style={{ color: 'var(--m-ink-3)' }}>
+                      <V>g</V> (м/с²)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={gVal}
+                      onChange={(e) => setGVal(e.target.value)}
+                      className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <label className="block text-xs font-medium mb-1" style={{ color: 'var(--m-ink-3)' }}>
+                      Разбиений <V>n</V>
+                    </label>
+                    <input
+                      type="number"
+                      min="2"
+                      step="2"
+                      value={bolideN}
+                      onChange={(e) => setBolideN(e.target.value)}
+                      className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="block text-xs font-medium" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Точность удвоения сетки ε (δ<V>S</V> ≤ ε)
-                </label>
+              {/* Секция 02 */}
+              <div className="space-y-2.5">
+                <div className="m-section-head">
+                  <span className="m-label">02 · Точность удвоения</span>
+                </div>
                 <input
                   type="number"
                   step="0.0001"
@@ -746,9 +935,9 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                                 color: 'var(--apple-blue)',
                               }
                             : {
-                                backgroundColor: 'var(--apple-well)',
-                                borderColor: 'var(--apple-border)',
-                                color: 'var(--apple-text-secondary)',
+                                backgroundColor: 'var(--m-well)',
+                                borderColor: 'var(--m-border-subtle)',
+                                color: 'var(--m-ink-3)',
                               }
                         }
                         className="px-2 py-1.5 rounded-xl text-xs font-mono border font-medium cursor-pointer transition-colors"
@@ -760,10 +949,11 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <label className="block text-xs font-medium" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Обработка особенности в точке <V>r</V> = <V>R</V>
-                </label>
+              {/* Секция 03 */}
+              <div className="space-y-2.5">
+                <div className="m-section-head">
+                  <span className="m-label">03 · Обработка особенности</span>
+                </div>
                 <div className="space-y-2">
                   {BOLIDE_STRATEGIES.map((st) => {
                     const active = strategy === st.id;
@@ -818,7 +1008,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
 
               {strategy === 'cutoff' && (
                 <div className="space-y-2">
-                  <label className="block text-xs font-medium" style={{ color: 'var(--apple-text-secondary)' }}>
+                  <label className="block text-xs font-medium" style={{ color: 'var(--m-ink-3)' }}>
                     Относительное отсечение δ (предел 1 − δ)
                   </label>
                   <input
@@ -848,9 +1038,9 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                                   color: 'var(--apple-blue)',
                                 }
                               : {
-                                  backgroundColor: 'var(--apple-well)',
-                                  borderColor: 'var(--apple-border)',
-                                  color: 'var(--apple-text-secondary)',
+                                  backgroundColor: 'var(--m-well)',
+                                  borderColor: 'var(--m-border-subtle)',
+                                  color: 'var(--m-ink-3)',
                                 }
                           }
                           className="px-2 py-1.5 rounded-xl text-xs font-mono border font-medium cursor-pointer transition-colors"
@@ -864,7 +1054,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
               )}
 
               {error && (
-                <div className="rounded-xl p-3 text-xs" style={{ backgroundColor: 'var(--apple-red-tint)', color: 'var(--apple-red)' }}>
+                <div className="rounded-xl p-3 text-xs" style={{ backgroundColor: 'var(--m-ember-soft)', color: 'var(--m-ember-ink)' }}>
                   {error}
                 </div>
               )}
@@ -901,7 +1091,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
             <>
               <div>
                 <h3 className="text-base font-semibold tracking-tight">Задача 2: Объём тела вращения</h3>
-                <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--apple-text-secondary)' }}>
+                <p className="text-xs mt-1 leading-relaxed" style={{ color: 'var(--m-ink-3)' }}>
                   Вращение цепной линии вокруг оси <V>Ox</V> на [0; <V>b</V>]. Параметры <V>a</V> и <V>b</V> можно задать произвольно.
                 </p>
               </div>
@@ -936,10 +1126,10 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </div>
               </FormulaBox>
 
-              <div>
-                <span className="block text-xs font-medium mb-2" style={{ color: 'var(--apple-text-secondary)' }}>
-                  Быстрые наборы (<V>a</V>, <V>b</V>)
-                </span>
+              <div className="space-y-2.5">
+                <div className="m-section-head">
+                  <span className="m-label">01 · Наборы параметров</span>
+                </div>
                 <div className="grid grid-cols-2 gap-2">
                   {CATENARY_PRESETS.map((p) => {
                     const active = Number(catA) === p.a && Number(catB) === p.b;
@@ -959,9 +1149,9 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                                 color: 'var(--apple-blue)',
                               }
                             : {
-                                backgroundColor: 'var(--apple-well)',
-                                borderColor: 'var(--apple-border)',
-                                color: 'var(--apple-text-secondary)',
+                                backgroundColor: 'var(--m-well)',
+                                borderColor: 'var(--m-border-subtle)',
+                                color: 'var(--m-ink-3)',
                               }
                         }
                         className="px-3 py-2 rounded-xl text-xs font-mono border font-medium cursor-pointer transition-colors truncate"
@@ -973,62 +1163,67 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="min-w-0">
-                  <label className="block text-xs font-medium mb-1" style={{ color: 'var(--apple-text-secondary)' }}>
-                    Параметр <V>a</V> (&gt; 0)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0.05"
-                    value={catA}
-                    onChange={(e) => setCatA(e.target.value)}
-                    className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
-                  />
+              <div className="space-y-3">
+                <div className="m-section-head">
+                  <span className="m-label">02 · Геометрия и сетка</span>
                 </div>
-                <div className="min-w-0">
-                  <label className="block text-xs font-medium mb-1" style={{ color: 'var(--apple-text-secondary)' }}>
-                    Предел <V>b</V> (&gt; 0)
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0.05"
-                    value={catB}
-                    onChange={(e) => setCatB(e.target.value)}
-                    className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <label className="block text-xs font-medium mb-1" style={{ color: 'var(--apple-text-secondary)' }}>
-                    Разбиений <V>n</V>
-                  </label>
-                  <input
-                    type="number"
-                    min="2"
-                    step="2"
-                    value={catN}
-                    onChange={(e) => setCatN(e.target.value)}
-                    className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <label className="block text-xs font-medium mb-1" style={{ color: 'var(--apple-text-secondary)' }}>
-                    Точность ε
-                  </label>
-                  <input
-                    type="number"
-                    step="0.0001"
-                    value={catEps}
-                    onChange={(e) => setCatEps(e.target.value)}
-                    className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
-                  />
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="min-w-0">
+                    <label className="block text-xs font-medium mb-1" style={{ color: 'var(--m-ink-3)' }}>
+                      Параметр <V>a</V> (&gt; 0)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0.05"
+                      value={catA}
+                      onChange={(e) => setCatA(e.target.value)}
+                      className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <label className="block text-xs font-medium mb-1" style={{ color: 'var(--m-ink-3)' }}>
+                      Предел <V>b</V> (&gt; 0)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0.05"
+                      value={catB}
+                      onChange={(e) => setCatB(e.target.value)}
+                      className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <label className="block text-xs font-medium mb-1" style={{ color: 'var(--m-ink-3)' }}>
+                      Разбиений <V>n</V>
+                    </label>
+                    <input
+                      type="number"
+                      min="2"
+                      step="2"
+                      value={catN}
+                      onChange={(e) => setCatN(e.target.value)}
+                      className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <label className="block text-xs font-medium mb-1" style={{ color: 'var(--m-ink-3)' }}>
+                      Точность ε
+                    </label>
+                    <input
+                      type="number"
+                      step="0.0001"
+                      value={catEps}
+                      onChange={(e) => setCatEps(e.target.value)}
+                      className="w-full min-w-0 apple-input px-3 py-2 text-sm font-mono tabular-nums"
+                    />
+                  </div>
                 </div>
               </div>
 
               {error && (
-                <div className="rounded-xl p-3 text-xs" style={{ backgroundColor: 'var(--apple-red-tint)', color: 'var(--apple-red)' }}>
+                <div className="rounded-xl p-3 text-xs" style={{ backgroundColor: 'var(--m-ember-soft)', color: 'var(--m-ember-ink)' }}>
                   {error}
                 </div>
               )}
@@ -1066,10 +1261,10 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
 
         {/* Правая колонка результатов (8/12 на lg, 9/12 на 2xl) */}
         <div className="lg:col-span-8 2xl:col-span-9 space-y-5 sm:space-y-6 min-w-0">
-          {/* Карточки KPI (Mullion Hardware Widgets — без искажения регистра мат. символов) */}
+          {/* Карточки KPI с мягким импульсом обновления */}
           {subTask === 'bolide' && bolideData && (
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
-              <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
+            <div key={`kpi-b-${calcTick}`} className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+              <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
                 <div className="flex items-center justify-between gap-1.5 min-w-0">
                   <span className="m-label truncate">Эталон</span>
                   <span className="m-kbd shrink-0"><Sym base="t" sub="точн" /></span>
@@ -1082,7 +1277,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </div>
               </div>
 
-              <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
+              <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
                 <div className="flex items-center justify-between gap-1.5 min-w-0">
                   <span className="flex items-center gap-1.5 min-w-0">
                     <span className="m-led" />
@@ -1098,7 +1293,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </div>
               </div>
 
-              <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
+              <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
                 <div className="flex items-center justify-between gap-1.5 min-w-0">
                   <span className="m-label truncate">Удвоение</span>
                   <span className="m-kbd shrink-0">δ<V>S</V> ≤ ε</span>
@@ -1111,7 +1306,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </div>
               </div>
 
-              <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
+              <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
                 <div className="flex items-center justify-between gap-1.5 min-w-0">
                   <span className="m-label truncate">Аналит. часть</span>
                   <span className="m-kbd shrink-0"><Sym base="t" sub="ан" /></span>
@@ -1127,8 +1322,8 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
           )}
 
           {subTask === 'catenary' && catData && (
-            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
-              <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
+            <div key={`kpi-c-${calcTick}`} className="grid grid-cols-2 xl:grid-cols-4 gap-3.5">
+              <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
                 <div className="flex items-center justify-between gap-1.5 min-w-0">
                   <span className="m-label truncate">Точный объём</span>
                   <span className="m-kbd shrink-0"><Sym base="V" sub="точн" /></span>
@@ -1141,7 +1336,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </div>
               </div>
 
-              <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
+              <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
                 <div className="flex items-center justify-between gap-1.5 min-w-0">
                   <span className="flex items-center gap-1.5 min-w-0">
                     <span className="m-led" />
@@ -1157,7 +1352,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </div>
               </div>
 
-              <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
+              <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
                 <div className="flex items-center justify-between gap-1.5 min-w-0">
                   <span className="m-label truncate">Удвоение</span>
                   <span className="m-kbd shrink-0">δ<V>S</V> ≤ ε</span>
@@ -1170,7 +1365,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </div>
               </div>
 
-              <div className="apple-kpi-card rounded-2xl p-4 flex flex-col justify-between min-w-0">
+              <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
                 <div className="flex items-center justify-between gap-1.5 min-w-0">
                   <span className="m-label truncate">Радиусы</span>
                   <span className="m-kbd shrink-0"><V>y</V>(<V>x</V>)</span>
@@ -1192,6 +1387,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 <BolideChart
                   plotPoints={bolideData.plot_points}
                   strategy={bolideData.params.strategy}
+                  rKm={bolideData.params.R_km}
                   theme={theme}
                 />
               </div>
@@ -1221,26 +1417,36 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
           {activeData && (
             <section className="apple-card rounded-2xl overflow-hidden">
               <div
-                className="px-5 py-4 border-b flex items-start justify-between gap-3"
-                style={{ borderColor: 'var(--apple-border)' }}
+                className="px-5 py-4 border-b flex flex-wrap items-start justify-between gap-3"
+                style={{ borderColor: 'var(--m-border-subtle)' }}
               >
                 <div className="min-w-0">
                   <h3 className="text-sm sm:text-base font-semibold tracking-tight">
                     Сравнение численных методов
                   </h3>
-                  <p className="text-xs mt-0.5 truncate" style={{ color: 'var(--apple-text-secondary)' }}>
+                  <p className="text-xs mt-0.5 truncate" style={{ color: 'var(--m-ink-3)' }}>
                     {subTask === 'bolide'
                       ? bolideData.params.strategy_title
                       : `Цепная линия: a = ${catData.params.a_param}, b = ${catData.params.b_limit}`}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleExportMethodsCsv}
-                  className="apple-btn-secondary px-3 py-1.5 text-xs cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  Экспорт CSV
-                </button>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCopyMarkdown}
+                    className="apple-btn-secondary px-3 py-1.5 text-xs cursor-pointer whitespace-nowrap"
+                    style={copiedMd ? { color: 'var(--m-accent-ink)' } : undefined}
+                  >
+                    {copiedMd ? 'Скопировано ✓' : 'Копировать MD'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleExportMethodsCsv}
+                    className="apple-btn-secondary px-3 py-1.5 text-xs cursor-pointer whitespace-nowrap"
+                  >
+                    Экспорт CSV
+                  </button>
+                </div>
               </div>
 
               <div className="overflow-x-auto apple-scroll">
@@ -1249,9 +1455,9 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                     <tr
                       className="border-b text-left text-xs"
                       style={{
-                        borderColor: 'var(--apple-border)',
+                        borderColor: 'var(--m-border-subtle)',
                         backgroundColor: 'var(--apple-kpi-bg)',
-                        color: 'var(--apple-text-secondary)',
+                        color: 'var(--m-ink-3)',
                       }}
                     >
                       <th className="px-4 py-2.5 font-medium whitespace-nowrap">Метод / Алгоритм</th>
@@ -1280,7 +1486,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                         >
                           <td className="px-4 py-2.5">
                             <div className="font-medium leading-snug">{m.methodName}</div>
-                            <div className="text-[11px]" style={{ color: 'var(--apple-text-secondary)' }}>
+                            <div className="text-[11px]" style={{ color: 'var(--m-ink-3)' }}>
                               {m.algo}
                             </div>
                           </td>
@@ -1311,11 +1517,11 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
           {/* Таблица 2 (только для Задачи 1): Сравнение стратегий обработки особенности */}
           {subTask === 'bolide' && bolideData?.strategy_comparison && (
             <section className="apple-card rounded-2xl overflow-hidden">
-              <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--apple-border)' }}>
+              <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--m-border-subtle)' }}>
                 <h3 className="text-sm sm:text-base font-semibold tracking-tight">
                   Сравнение способов обработки особенности в точке <V>r</V> = <V>R</V>
                 </h3>
-                <p className="text-xs mt-0.5" style={{ color: 'var(--apple-text-secondary)' }}>
+                <p className="text-xs mt-0.5" style={{ color: 'var(--m-ink-3)' }}>
                   Формула Симпсона: регуляризация против отсечения особенности и тригонометрической замены
                 </p>
               </div>
@@ -1325,9 +1531,9 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                     <tr
                       className="border-b text-left text-xs"
                       style={{
-                        borderColor: 'var(--apple-border)',
+                        borderColor: 'var(--m-border-subtle)',
                         backgroundColor: 'var(--apple-kpi-bg)',
-                        color: 'var(--apple-text-secondary)',
+                        color: 'var(--m-ink-3)',
                       }}
                     >
                       <th className="px-4 py-2.5 font-medium">Способ</th>
@@ -1342,7 +1548,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                   </thead>
                   <tbody>
                     {bolideData.strategy_comparison.map((sc) => (
-                      <tr key={sc.id} className="border-b last:border-b-0" style={{ borderColor: 'var(--apple-border)' }}>
+                      <tr key={sc.id} className="border-b last:border-b-0" style={{ borderColor: 'var(--m-border-subtle)' }}>
                         <td className="px-4 py-2.5 font-medium">{sc.label}</td>
                         <td className="px-3 py-2.5 font-mono text-right whitespace-nowrap">{sc.value_at_n.toFixed(4)}</td>
                         <td className="px-3 py-2.5 font-mono text-right whitespace-nowrap">{sc.rel_error_at_n.toFixed(4)}%</td>
@@ -1362,13 +1568,13 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
             <section className="apple-card rounded-2xl overflow-hidden">
               <div
                 className="px-5 py-4 border-b flex flex-wrap items-center justify-between gap-3"
-                style={{ borderColor: 'var(--apple-border)' }}
+                style={{ borderColor: 'var(--m-border-subtle)' }}
               >
                 <div>
                   <h3 className="text-sm sm:text-base font-semibold tracking-tight">
                     Контроль точности методом удвоения сетки — Симпсон (ε = {activeData.doubling_simpson.eps})
                   </h3>
-                  <p className="text-xs mt-0.5" style={{ color: 'var(--apple-text-secondary)' }}>
+                  <p className="text-xs mt-0.5" style={{ color: 'var(--m-ink-3)' }}>
                     Практический критерий остановки по лекции
                   </p>
                 </div>
@@ -1396,9 +1602,9 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                     <tr
                       className="border-b text-left text-xs"
                       style={{
-                        borderColor: 'var(--apple-border)',
+                        borderColor: 'var(--m-border-subtle)',
                         backgroundColor: 'var(--apple-kpi-bg)',
-                        color: 'var(--apple-text-secondary)',
+                        color: 'var(--m-ink-3)',
                       }}
                     >
                       <th className="px-4 py-2.5 font-medium whitespace-nowrap"><V>N</V></th>
@@ -1413,7 +1619,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                   </thead>
                   <tbody>
                     {activeData.doubling_simpson.rows.map((row) => (
-                      <tr key={row.n} className="border-b last:border-b-0" style={{ borderColor: 'var(--apple-border)' }}>
+                      <tr key={row.n} className="border-b last:border-b-0" style={{ borderColor: 'var(--m-border-subtle)' }}>
                         <td className="px-4 py-2.5 font-mono">{row.n}</td>
                         <td className="px-3 py-2.5 font-mono text-right whitespace-nowrap">
                           <SciNum value={row.h} digits={3} />

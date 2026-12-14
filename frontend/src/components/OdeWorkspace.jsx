@@ -10,7 +10,10 @@ import {
   computeStatusMap,
   computeSummaryStats,
   exportRowsToCsv,
+  copyMarkdownTable,
 } from '../api';
+import { SciNum, V } from './MathDisplay';
+import SlidingSegmented from './SlidingSegmented';
 
 const PRESETS_ODE1 = [
   {
@@ -160,6 +163,9 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
   const [sysComp, setSysComp] = useState('x'); // 'x' | 'y' | 'z' для графика системы 3-х ОДУ
   const [isJournalExpanded, setIsJournalExpanded] = useState(false);
   const [isNodesExpanded, setIsNodesExpanded] = useState(false);
+  const [calcTick, setCalcTick] = useState(0);
+  const [mdCopiedJournal, setMdCopiedJournal] = useState(false);
+  const [mdCopiedNodes, setMdCopiedNodes] = useState(false);
 
   useEffect(() => {
     if (!isJournalExpanded && !isNodesExpanded) return undefined;
@@ -258,6 +264,55 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
       ];
     });
     exportRowsToCsv('ode_calculations', headers, rows);
+  };
+
+  const handleCopyJournalMD = async () => {
+    if (history.length === 0) return;
+    const headers = ['Оценка', 'Тип задачи', 'Метод', 'Уравнение', 'Сетка', 'Численное в b', 'Эталон в b', 'Макс. |Δ|'];
+    const rows = history.map((r) => {
+      const meta = getStatusMeta(historyStatusMap[r.id]);
+      return [meta.label, r.typeLabel, r.methodName, r.equation, r.stepInfo, r.endVal, r.exactVal, r.absErr];
+    });
+    const ok = await copyMarkdownTable(headers, rows);
+    if (ok) {
+      setMdCopiedJournal(true);
+      setTimeout(() => setMdCopiedJournal(false), 1800);
+    }
+  };
+
+  const handleCopyNodesMD = async () => {
+    if (!currentSolution || !currentSolution.nodes) return;
+    const isSys = currentSolution.problem_type === 'system3';
+    const headers = isSys
+      ? ['i', 'tᵢ', 'xᵢ', 'yᵢ', 'zᵢ', 'Эталон', '|Δᵢ|']
+      : ['i', 'xᵢ', 'yᵢ (h)', 'yᵢ (h/2)', 'yᵢ (Эйлер)', 'yᵢ (РК4)', 'Эталон', '|Δᵢ|'];
+    const rows = currentSolution.nodes.slice(0, 100).map((node) =>
+      isSys
+        ? [
+            node.i,
+            (node.t ?? 0).toFixed(4),
+            node.x.toFixed(6),
+            node.y.toFixed(6),
+            node.z.toFixed(6),
+            node.x_exact.toFixed(6),
+            node.abs_err.toExponential(3),
+          ]
+        : [
+            node.i,
+            node.x.toFixed(4),
+            node.y.toFixed(6),
+            node.y_half !== undefined ? node.y_half.toFixed(6) : '—',
+            node.y_euler.toFixed(6),
+            node.y_rk4.toFixed(6),
+            node.y_exact.toFixed(6),
+            node.abs_err.toExponential(3),
+          ]
+    );
+    const ok = await copyMarkdownTable(headers, rows);
+    if (ok) {
+      setMdCopiedNodes(true);
+      setTimeout(() => setMdCopiedNodes(false), 1800);
+    }
   };
 
   const buildHistoryRow = (data) => {
@@ -362,6 +417,7 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
         });
       }
       setCurrentSolution(data);
+      setCalcTick((t) => t + 1);
       if (recordHistory) {
         setHistory((prev) => [buildHistoryRow(data), ...prev]);
       }
@@ -390,6 +446,7 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
       }
       const shown = odeMethod === 'euler' ? resEuler : resRk4;
       setCurrentSolution(shown);
+      setCalcTick((t) => t + 1);
       setHistory((prev) => [buildHistoryRow(resRk4), buildHistoryRow(resEuler), ...prev]);
     } catch (err) {
       setError(err.message);
@@ -735,10 +792,12 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
                       className="px-4 py-2.5 whitespace-nowrap"
                       style={{ color: 'var(--apple-text-secondary)' }}
                     >
-                      {node.runge_err !== undefined ? node.runge_err.toExponential(3) : '—'}
+                      {node.runge_err !== undefined ? <SciNum value={node.runge_err} digits={2} /> : '—'}
                     </td>
                   )}
-                  <td className="px-4 py-2.5 whitespace-nowrap">{node.abs_err.toExponential(3)}</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap">
+                    <SciNum value={node.abs_err} digits={2} />
+                  </td>
                 </tr>
               );
             })}
@@ -831,7 +890,7 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
                     className="px-2.5 py-1 rounded-lg font-medium inline-block whitespace-nowrap"
                     style={meta.badgeStyle}
                   >
-                    {hRow.absErr}
+                    <SciNum value={hRow.rawAbsErr} digits={2} />
                   </span>
                 </td>
                 <td className="px-4 py-3.5 text-right whitespace-nowrap">
@@ -856,8 +915,8 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
   );
 
   return (
-    <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-      <div className="lg:col-span-4 lg:sticky lg:top-[5.25rem]">
+    <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start m-fade-in">
+      <div className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
         <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-semibold tracking-tight">Задача Коши для ОДУ</h2>
@@ -866,34 +925,23 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
             </p>
           </div>
 
-          <div className="apple-segmented grid grid-cols-3 gap-1">
-            {[
-              { id: 'ode1', label: 'ОДУ 1-го пор.' },
-              { id: 'ode2', label: 'ОДУ 2-го пор.' },
-              { id: 'system3', label: 'Система 3-х' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setProblemType(tab.id)}
-                className={`px-2 py-2 text-xs cursor-pointer ${
-                  problemType === tab.id
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <SlidingSegmented
+            size="sm"
+            fullWidth
+            ariaLabel="Класс задачи Коши"
+            value={problemType}
+            onChange={setProblemType}
+            options={[
+              { value: 'ode1', label: 'ОДУ 1-го пор.' },
+              { value: 'ode2', label: 'ОДУ 2-го пор.' },
+              { value: 'system3', label: 'Система 3-х' },
+            ]}
+          />
 
-          <div>
-            <label
-              className="block text-xs font-medium mb-2"
-              style={{ color: 'var(--apple-text-secondary)' }}
-            >
-              Численный метод
-            </label>
+          <div className="space-y-2.5">
+            <div className="m-section-head">
+              <span className="m-label">01 · Численный метод</span>
+            </div>
             <div className="grid grid-cols-1 gap-2">
               {[
                 {
@@ -923,10 +971,11 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
                   >
                     <div className="min-w-0">
                       <div
-                        className="text-xs sm:text-sm font-medium truncate"
+                        className="text-xs sm:text-sm font-medium truncate flex items-center gap-1.5"
                         style={{ color: active ? 'var(--apple-blue)' : 'var(--apple-text)' }}
                       >
-                        {m.name}
+                        {active && <span className="m-led shrink-0" />}
+                        <span className="truncate">{m.name}</span>
                       </div>
                       <div
                         className="text-xs font-mono truncate mt-0.5"
@@ -951,10 +1000,10 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
           </div>
 
           <div className="min-h-[32.25rem] flex flex-col justify-between gap-4">
-            <div>
-              <label className="block text-xs font-medium mb-2" style={{ color: 'var(--apple-text-secondary)' }}>
-                Контрольные примеры
-              </label>
+            <div className="space-y-2.5">
+              <div className="m-section-head">
+                <span className="m-label">02 · Контрольные примеры</span>
+              </div>
               <div className="grid grid-cols-1 gap-1.5">
                 {activePresets.map((p) => {
                   const active = isPresetActive(p);
@@ -992,7 +1041,10 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
               </div>
             </div>
 
-            <div>
+            <div className="space-y-2.5">
+              <div className="m-section-head">
+                <span className="m-label">03 · Уравнение и начальные условия</span>
+              </div>
               {problemType === 'ode1' && (
                 <div className="space-y-3">
                   <div>
@@ -1174,31 +1226,27 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
         </section>
       </div>
 
-      <div className="lg:col-span-8 space-y-5 sm:space-y-6 min-w-0">
-        {/* 4 карточки KPI в едином стиле с VisualCard */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
+      <div className="lg:col-span-8 2xl:col-span-9 space-y-5 sm:space-y-6 min-w-0">
+        {/* 4 карточки KPI в едином стиле Mullion Studio */}
+        <div
+          key={`ode-kpi-${calcTick}`}
+          className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4"
+        >
           {/* 1. Численное решение в конце отрезка */}
-          <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <span
-                className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-                style={{ color: 'var(--apple-text-secondary)' }}
-              >
-                Численное в b
+          <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="flex items-center gap-1.5 min-w-0">
+                <span className="m-led" />
+                <span className="m-label truncate">Численное в b</span>
               </span>
-              <span
-                className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-sm font-serif italic shrink-0"
-                style={{
-                  background: 'linear-gradient(180deg, #38a1ff 0%, #0071e3 100%)',
-                }}
-              >
-                y
+              <span className="m-kbd shrink-0">
+                <V>{currentSolution?.problem_type === 'system3' ? sysComp : 'y'}</V>(<V>b</V>)
               </span>
             </div>
-            <div className="mt-3.5">
+            <div className="mt-2.5">
               <div
-                className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate"
-                style={{ color: 'var(--apple-blue)' }}
+                className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight truncate"
+                style={{ color: 'var(--m-accent-ink)' }}
               >
                 {currentSolution
                   ? (currentSolution.problem_type === 'system3'
@@ -1208,8 +1256,8 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
                   : '—'}
               </div>
               <div
-                className="text-xs sm:text-sm mt-1 truncate"
-                style={{ color: 'var(--apple-text-secondary)' }}
+                className="text-xs mt-1 truncate"
+                style={{ color: 'var(--m-ink-3)' }}
               >
                 {currentSolution ? currentSolution.method_name : 'Выберите параметры'}
               </div>
@@ -1217,25 +1265,15 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
           </div>
 
           {/* 2. Эталонное / точное значение */}
-          <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <span
-                className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-                style={{ color: 'var(--apple-text-secondary)' }}
-              >
-                Эталон (SymPy)
-              </span>
-              <span
-                className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-xs sm:text-sm font-serif italic shrink-0"
-                style={{
-                  background: 'linear-gradient(180deg, #a970ff 0%, #7d3aed 100%)',
-                }}
-              >
-                y*
+          <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="m-label truncate">Эталон (SymPy)</span>
+              <span className="m-kbd shrink-0">
+                <V>{currentSolution?.problem_type === 'system3' ? sysComp : 'y'}</V>*
               </span>
             </div>
-            <div className="mt-3.5">
-              <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate">
+            <div className="mt-2.5">
+              <div className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight truncate">
                 {currentSolution
                   ? (currentSolution.problem_type === 'system3'
                       ? currentSolution[`${sysComp}_end_exact`]
@@ -1244,9 +1282,9 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
                   : '—'}
               </div>
               <div
-                className="text-xs sm:text-sm mt-1 font-mono truncate"
+                className="text-xs mt-1 font-mono truncate"
                 title={currentSolution?.exact_formula || ''}
-                style={{ color: 'var(--apple-text-secondary)' }}
+                style={{ color: 'var(--m-ink-3)' }}
               >
                 {currentSolution
                   ? currentSolution.exact_formula &&
@@ -1260,63 +1298,45 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
           </div>
 
           {/* 3. Максимальная абсолютная погрешность */}
-          <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <span
-                className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-                style={{ color: 'var(--apple-text-secondary)' }}
-              >
-                Макс. погр. |Δ|
-              </span>
-              <span
-                className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-xs sm:text-sm font-mono font-semibold shrink-0"
-                style={{
-                  background: 'linear-gradient(180deg, #34d058 0%, #248a3d 100%)',
-                }}
-              >
-                Δ
-              </span>
+          <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="m-label truncate">Макс. погр.</span>
+              <span className="m-kbd shrink-0">|Δ|</span>
             </div>
-            <div className="mt-3.5">
-              <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate">
-                {currentSolution ? currentSolution.max_abs_err.toExponential(4) : '—'}
+            <div className="mt-2.5">
+              <div className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight whitespace-nowrap">
+                {currentSolution ? <SciNum value={currentSolution.max_abs_err} digits={2} /> : '—'}
               </div>
               <div
-                className="text-xs sm:text-sm font-mono mt-1 truncate"
-                style={{ color: 'var(--apple-text-secondary)' }}
+                className="text-xs font-mono mt-1 truncate"
+                style={{ color: 'var(--m-ink-3)' }}
               >
-                {currentSolution?.max_runge_err !== undefined
-                  ? `Рунге: ${currentSolution.max_runge_err.toExponential(3)}`
-                  : 'По всем узлам сетки'}
+                {currentSolution?.max_runge_err !== undefined ? (
+                  <>
+                    Рунге: <SciNum value={currentSolution.max_runge_err} digits={2} />
+                  </>
+                ) : (
+                  'По всем узлам сетки'
+                )}
               </div>
             </div>
           </div>
 
           {/* 4. Параметры сетки (h и n) */}
-          <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-            <div className="flex items-center justify-between gap-2 min-w-0">
-              <span
-                className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-                style={{ color: 'var(--apple-text-secondary)' }}
-              >
-                Шаг сетки h
-              </span>
-              <span
-                className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-xs sm:text-sm font-mono font-semibold shrink-0"
-                style={{
-                  background: 'linear-gradient(180deg, #ffab2e 0%, #ef8600 100%)',
-                }}
-              >
-                h
+          <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+            <div className="flex items-center justify-between gap-1.5 min-w-0">
+              <span className="m-label truncate">Шаг сетки</span>
+              <span className="m-kbd shrink-0">
+                <V>h</V>, <V>n</V>
               </span>
             </div>
-            <div className="mt-3.5">
-              <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate">
+            <div className="mt-2.5">
+              <div className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight truncate">
                 {currentSolution ? currentSolution.h.toFixed(5) : '—'}
               </div>
               <div
-                className="text-xs sm:text-sm font-mono mt-1 truncate"
-                style={{ color: 'var(--apple-text-secondary)' }}
+                className="text-xs font-mono mt-1 truncate"
+                style={{ color: 'var(--m-ink-3)' }}
               >
                 {currentSolution ? `Разбиений n = ${currentSolution.n}` : 'Равномерная сетка'}
               </div>
@@ -1354,26 +1374,17 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
 
             <div className="flex flex-wrap items-center gap-3">
               {problemType === 'system3' && (
-                <div className="apple-segmented flex items-center text-xs">
-                  {[
-                    { id: 'x', label: 'x(t)' },
-                    { id: 'y', label: 'y(t)' },
-                    { id: 'z', label: 'z(t)' },
-                  ].map((c) => (
-                    <button
-                      key={c.id}
-                      type="button"
-                      onClick={() => setSysComp(c.id)}
-                      className={`px-2.5 py-1 cursor-pointer ${
-                        sysComp === c.id
-                          ? 'apple-segmented-item apple-segmented-item-active'
-                          : 'apple-segmented-item'
-                      }`}
-                    >
-                      {c.label}
-                    </button>
-                  ))}
-                </div>
+                <SlidingSegmented
+                  size="sm"
+                  ariaLabel="Компонента системы ОДУ"
+                  value={sysComp}
+                  onChange={setSysComp}
+                  options={[
+                    { value: 'x', label: 'x(t)' },
+                    { value: 'y', label: 'y(t)' },
+                    { value: 'z', label: 'z(t)' },
+                  ]}
+                />
               )}
 
               <div className="flex items-center gap-3 text-xs">
@@ -1548,6 +1559,15 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
               </span>
               <button
                 type="button"
+                onClick={handleCopyNodesMD}
+                disabled={!currentSolution}
+                className="apple-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                style={mdCopiedNodes ? { color: 'var(--m-accent-ink)', borderColor: 'var(--m-accent)' } : undefined}
+              >
+                <span>{mdCopiedNodes ? 'Скопировано ✓' : 'Копировать MD'}</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setIsNodesExpanded(true)}
                 disabled={!currentSolution}
                 className="apple-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
@@ -1627,6 +1647,15 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
                   />
                 </svg>
                 <span>На весь экран</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleCopyJournalMD}
+                disabled={history.length === 0}
+                className="apple-btn-secondary px-3 py-1.5 text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                style={mdCopiedJournal ? { color: 'var(--m-accent-ink)', borderColor: 'var(--m-accent)' } : undefined}
+              >
+                <span>{mdCopiedJournal ? 'Скопировано ✓' : 'Копировать MD'}</span>
               </button>
               <button
                 type="button"

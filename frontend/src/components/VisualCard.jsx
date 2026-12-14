@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { createMathEvaluator, formatMathFormula } from '../api';
+import { SciNum, V } from './MathDisplay';
 
 const METHOD_LABELS = {
   1: 'Левые прямоугольники',
@@ -319,129 +320,91 @@ export default function VisualCard({
 
   return (
     <div className="space-y-5 sm:space-y-6">
-      {/* 4 выделенных KPI-виджета в стиле Apple Health / macOS Settings */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4">
-        {/* 1. Численный результат — Apple System Blue */}
-        <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-          <div className="flex items-center justify-between gap-2 min-w-0">
-            <span
-              className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-              style={{ color: 'var(--apple-text-secondary)' }}
-            >
-              Результат I
+      {/* 4 KPI-виджета в едином стиле Mullion Studio */}
+      <div
+        key={`int-kpi-${latestResult?.id ?? 'idle'}`}
+        className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5 sm:gap-4"
+      >
+        {/* 1. Численный результат I */}
+        <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
+            <span className="flex items-center gap-1.5 min-w-0">
+              <span className="m-led" />
+              <span className="m-label truncate">Результат</span>
             </span>
-            <span
-              className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-sm sm:text-base font-serif italic shrink-0"
-              style={{
-                background: 'linear-gradient(180deg, #38a1ff 0%, #0071e3 100%)',
-              }}
-            >
-              ∫
+            <span className="m-kbd shrink-0">
+              ∫ <V>f</V>(<V>x</V>)
             </span>
           </div>
-          <div className="mt-3.5">
+          <div className="mt-2.5">
             <div
-              className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate"
-              style={{ color: 'var(--apple-blue)' }}
+              className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight truncate"
+              style={{ color: 'var(--m-accent-ink)' }}
             >
               {latestResult ? latestResult.calcVal : '—'}
             </div>
             <div
-              className="text-xs sm:text-sm mt-1 truncate"
-              style={{ color: 'var(--apple-text-secondary)' }}
+              className="text-xs mt-1 truncate"
+              style={{ color: 'var(--m-ink-3)' }}
             >
               {latestResult ? latestResult.methodName : 'Ожидание расчёта'}
             </div>
           </div>
         </div>
 
-        {/* 2. Точное (SymPy) — Apple System Indigo */}
-        <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-          <div className="flex items-center justify-between gap-2 min-w-0">
-            <span
-              className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-              style={{ color: 'var(--apple-text-secondary)' }}
-            >
-              Точное (SymPy)
-            </span>
-            <span
-              className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-sm sm:text-base font-mono font-semibold shrink-0"
-              style={{
-                background: 'linear-gradient(180deg, #7d7aff 0%, #5856d6 100%)',
-              }}
-            >
-              =
+        {/* 2. Точное (SymPy) */}
+        <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
+            <span className="m-label truncate">Точное (SymPy)</span>
+            <span className="m-kbd shrink-0">
+              <V>I</V>*
             </span>
           </div>
-          <div className="mt-3.5">
-            <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate">
+          <div className="mt-2.5">
+            <div className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight truncate">
               {latestResult ? latestResult.exactVal : '—'}
             </div>
             <div
-              className="text-xs sm:text-sm mt-1 truncate"
-              style={{ color: 'var(--apple-text-secondary)' }}
+              className="text-xs font-mono mt-1 truncate"
+              style={{ color: 'var(--m-ink-3)' }}
             >
               Пределы [{latestResult ? `${latestResult.a}; ${latestResult.b}` : `${a}; ${b}`}]
             </div>
           </div>
         </div>
 
-        {/* 3. Абс. погрешность — Apple System Green */}
-        <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-          <div className="flex items-center justify-between gap-2 min-w-0">
-            <span
-              className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-              style={{ color: 'var(--apple-text-secondary)' }}
-            >
-              Абс. погр. |Δ|
-            </span>
-            <span
-              className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-xs sm:text-sm font-mono font-semibold shrink-0"
-              style={{
-                background: 'linear-gradient(180deg, #34d058 0%, #248a3d 100%)',
-              }}
-            >
-              Δ
-            </span>
+        {/* 3. Абс. погрешность */}
+        <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
+            <span className="m-label truncate">Абс. погр.</span>
+            <span className="m-kbd shrink-0">|Δ|</span>
           </div>
-          <div className="mt-3.5">
-            <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate">
-              {latestResult ? latestResult.absErr : '—'}
+          <div className="mt-2.5">
+            <div className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight whitespace-nowrap">
+              {latestResult ? <SciNum value={latestResult.rawAbsErr} digits={2} /> : '—'}
             </div>
             <div
-              className="text-xs sm:text-sm font-mono mt-1 truncate"
-              style={{ color: 'var(--apple-text-secondary)' }}
+              className="text-xs font-mono mt-1 truncate"
+              style={{ color: 'var(--m-ink-3)' }}
             >
               {latestResult ? latestResult.step : `n = ${n}`}
             </div>
           </div>
         </div>
 
-        {/* 4. Отн. погрешность — Apple System Orange */}
-        <div className="apple-kpi-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between min-w-0">
-          <div className="flex items-center justify-between gap-2 min-w-0">
-            <span
-              className="text-xs sm:text-sm font-medium leading-tight min-w-0 whitespace-nowrap"
-              style={{ color: 'var(--apple-text-secondary)' }}
-            >
-              Отн. погр. δ
-            </span>
-            <span
-              className="apple-squircle-icon w-8 h-8 flex items-center justify-center text-xs sm:text-sm font-mono font-semibold shrink-0"
-              style={{
-                background: 'linear-gradient(180deg, #ffab2e 0%, #ef8600 100%)',
-              }}
-            >
-              %
-            </span>
+        {/* 4. Отн. погрешность */}
+        <div className="apple-kpi-card m-kpi-flash rounded-2xl p-4 flex flex-col justify-between min-w-0">
+          <div className="flex items-center justify-between gap-1.5 min-w-0">
+            <span className="m-label truncate">Отн. погр.</span>
+            <span className="m-kbd shrink-0">δ, %</span>
           </div>
-          <div className="mt-3.5">
-            <div className="text-xl sm:text-2xl font-mono font-semibold tabular-nums tracking-tight truncate">
+          <div className="mt-2.5">
+            <div className="text-lg sm:text-xl font-mono font-semibold tabular-nums tracking-tight truncate">
               {latestResult ? latestResult.relErr : '—'}
             </div>
             <div
-              className="text-xs sm:text-sm mt-1 truncate"
-              style={{ color: 'var(--apple-text-secondary)' }}
+              className="text-xs mt-1 truncate"
+              style={{ color: 'var(--m-ink-3)' }}
             >
               {latestResult ? latestResult.algo : 'Точность модели'}
             </div>
