@@ -248,3 +248,53 @@ export function playCopy() {
     // Ignore
   }
 }
+
+/**
+ * Мягкий нисходящий сброс («смахивание») для кнопок «Очистить» и удаления строк.
+ */
+export function playClear() {
+  if (!enabled || !userInteracted) return;
+  const nowMs = performance.now();
+  lastTickAt = nowMs;
+
+  const ctx = getContext();
+  if (!ctx) return;
+
+  try {
+    const t = ctx.currentTime;
+
+    // 1. Сухой нисходящий импульс сброса
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(520, t);
+    osc.frequency.exponentialRampToValueAtTime(190, t + 0.055);
+
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(0.038, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.062);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.068);
+
+    // 2. Тихий завершающий «хвостик» подтверждения очистки
+    const tail = ctx.createOscillator();
+    const tailGain = ctx.createGain();
+    tail.type = 'sine';
+    tail.frequency.setValueAtTime(310, t + 0.036);
+    tail.frequency.exponentialRampToValueAtTime(140, t + 0.088);
+
+    tailGain.gain.setValueAtTime(0.0001, t + 0.036);
+    tailGain.gain.linearRampToValueAtTime(0.024, t + 0.044);
+    tailGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.095);
+
+    tail.connect(tailGain);
+    tailGain.connect(ctx.destination);
+    tail.start(t + 0.036);
+    tail.stop(t + 0.1);
+  } catch {
+    // Ignore
+  }
+}

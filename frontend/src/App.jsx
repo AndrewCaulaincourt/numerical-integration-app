@@ -16,6 +16,7 @@ import {
   setSoundEnabled as persistSoundEnabled,
   playTick,
   playComputeStart,
+  playClear,
 } from './utils/studioAudio';
 
 const METHODS_CONST = {
@@ -81,19 +82,24 @@ export default function App() {
   useEffect(() => initSpotlightTracker(), []);
 
   // Глобальный тактильный отклик для аппаратных кнопок и карточек выбора
+  // Используем capture-фазу (true), чтобы звук успевал сработать до того,
+  // как React очистит список и выставит disabled на кнопке «Очистить» или размонтирует «✕».
   useEffect(() => {
     const onButtonClick = (e) => {
       const btn = e.target?.closest?.('button');
       if (!btn || btn.disabled) return;
       if (btn.getAttribute('role') === 'switch' || btn.getAttribute('role') === 'tab') return;
-      if (btn.classList.contains('apple-btn-primary')) {
+      const label = btn.textContent?.trim();
+      if (label === 'Очистить' || btn.title === 'Удалить строку') {
+        playClear();
+      } else if (btn.classList.contains('apple-btn-primary')) {
         playComputeStart();
       } else {
         playTick();
       }
     };
-    document.addEventListener('click', onButtonClick);
-    return () => document.removeEventListener('click', onButtonClick);
+    document.addEventListener('click', onButtonClick, true);
+    return () => document.removeEventListener('click', onButtonClick, true);
   }, []);
 
   const [appMode, setAppMode] = useState('modeling'); // 'modeling' | 'integral' | 'ode' | 'slae'
