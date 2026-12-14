@@ -765,6 +765,15 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm">
                     <div className="p-3 rounded-xl border" style={{ borderColor: 'var(--apple-border)', backgroundColor: 'var(--apple-card)' }}>
+                      <span className="font-mono font-semibold" style={{ color: 'var(--apple-blue)' }}>Болид (φ)</span> на <code className="font-mono">[0.1292; π/2]</code> — Задача 1 ЛР №1 после тригонометрической замены <code className="font-mono">r = R·sin²φ</code>.
+                    </div>
+                    <div className="p-3 rounded-xl border" style={{ borderColor: 'var(--apple-border)', backgroundColor: 'var(--apple-card)' }}>
+                      <span className="font-mono font-semibold" style={{ color: 'var(--apple-blue)' }}>Болид (рег.)</span> на <code className="font-mono">[0.0166; 1]</code> — регулярная часть интеграла болида после регуляризации 1-го порядка.
+                    </div>
+                    <div className="p-3 rounded-xl border" style={{ borderColor: 'var(--apple-border)', backgroundColor: 'var(--apple-card)' }}>
+                      <span className="font-mono font-semibold" style={{ color: 'var(--apple-blue)' }}>Цепная (a=1)</span> на <code className="font-mono">[0; 1]</code> — Задача 2 ЛР №1: объём тела вращения <code className="font-mono">π·ch²(x)</code>.
+                    </div>
+                    <div className="p-3 rounded-xl border" style={{ borderColor: 'var(--apple-border)', backgroundColor: 'var(--apple-card)' }}>
                       <span className="font-mono font-semibold" style={{ color: 'var(--apple-blue)' }}>sin(x) + 2</span> на <code className="font-mono">[0; 3.14]</code> — гладкая положительная тригонометрическая полуволна.
                     </div>
                     <div className="p-3 rounded-xl border" style={{ borderColor: 'var(--apple-border)', backgroundColor: 'var(--apple-card)' }}>
@@ -1249,6 +1258,9 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                         <li><i>Мин. абс. погрешность (Δ)</i> — минимальное достигнутое абсолютное отклонение в выборке.</li>
                         <li><i>Макс. абс. погрешность (Δ)</i> — максимальное абсолютное отклонение и название метода, давшего его.</li>
                       </ul>
+                    </li>
+                    <li>
+                      <b style={{ color: 'var(--apple-text)' }}>Кнопка «Копировать MD»</b> — копирует таблицу журнала в буфер обмена в формате Markdown с подтверждением <code className="font-mono">Скопировано ✓</code> и звуковым откликом.
                     </li>
                     <li>
                       <b style={{ color: 'var(--apple-text)' }}>Кнопка «CSV» / «Скачать CSV»</b> — экспортирует весь журнал в табличный файл <code className="font-mono">numerical_integration_YYYY-MM-DD.csv</code> в кодировке <code className="font-mono">UTF-8 с BOM (\uFEFF)</code> с разделителем точка с запятой (<code className="font-mono">;</code>) для прямого открытия в Excel / Numbers. Выгружаются все 11 столбцов: <i>Оценка, Функция, Предел A, Предел B, Алгоритм, Метод, Шаг / Точность, Вычисленное, Точное, Абс. погрешность, Отн. погрешность (%)</i>.
@@ -1805,7 +1817,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                       <b>Сводная полоса «Лучший результат»:</b> постоянно отображает наиболее точный метод и сетку, минимальную достигнутую погрешность <code className="font-mono">Мин. абс. погр. |Δ|</code> и максимальную погрешность <code className="font-mono">Макс. абс. погр. |Δ|</code>.
                     </li>
                     <li>
-                      <b>Кнопки «На весь экран», «CSV» и «Очистить»:</b> позволяют развернуть журнал в большое модальное окно (<code className="font-mono">max-w-[1720px]</code>), выгрузить все эксперименты в файл <code className="font-mono">ode_calculations_YYYY-MM-DD.csv</code> (<code className="font-mono">UTF-8 с BOM</code> для Excel / Numbers) или очистить историю.
+                      <b>Кнопки «Копировать MD», «На весь экран», «CSV» и «Очистить»:</b> позволяют в один клик скопировать таблицу узлов или журнал в Markdown (для вставки в отчёт), развернуть таблицу в модальное окно (<code className="font-mono">max-w-[1720px]</code>), выгрузить эксперименты в <code className="font-mono">ode_calculations_YYYY-MM-DD.csv</code> (<code className="font-mono">UTF-8 с BOM</code>) или очистить историю. Все малые погрешности выводятся в типографической научной нотации (<code className="font-mono">5.31·10⁻²</code>).
                     </li>
                   </ul>
                 </div>
@@ -1900,6 +1912,18 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                       Одновременно с численным решением в числах с плавающей точкой сервер вычисляет точное решение в рациональных дробях через <code className="font-mono">sympy.Matrix.LUsolve</code>, находит точный определитель <code className="font-mono">det(A)</code>, обратную матрицу <code className="font-mono">A<sup>−1</sup></code> и число обусловленности <code className="font-mono">cond<sub>∞</sub>(A) = ‖A‖<sub>∞</sub> · ‖A<sup>−1</sup>‖<sub>∞</sub></code>.
                     </p>
                   </div>
+                </div>
+
+                <div className="apple-well rounded-2xl p-5 space-y-2.5 text-xs sm:text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="m-ch-tag">MAT-01 · HEATMAP PLAYER</span>
+                    <h4 className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Тепловая карта матрицы и пошаговый плеер Гаусса
+                    </h4>
+                  </div>
+                  <p style={{ color: 'var(--apple-text-secondary)' }}>
+                    Над текстовым протоколом расположен визуализатор расширенной матрицы <code className="font-mono">(A | B)</code> с кнопками плеера <code className="font-mono">⏮ / ◀ Шаг / ▶ Авто / Шаг ▶ / ⏭</code>: подсвечивается ведущий элемент (<b>PIVOT</b>), цветами кодируются знаки (<code className="font-mono">+</code> синий, <code className="font-mono">−</code> красный) и амплитуды коэффициентов, а обнулённые поддиагональные ячейки (<code className="font-mono">0.000</code>) наглядно показывают ход триангуляции / диагонализации.
+                  </p>
                 </div>
               </div>
             )}
