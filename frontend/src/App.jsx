@@ -230,7 +230,7 @@ export default function App() {
         />
 
         {/* Основная рабочая сцена (отделена от верхней панели) */}
-        <div className="flex-1 flex flex-col m-stage rounded-[28px] p-3.5 sm:p-5 lg:p-6 space-y-5">
+        <div className="flex-1 flex flex-col m-stage rounded-[28px] p-3.5 sm:p-5 lg:p-6">
         <div className={appMode === 'modeling' ? 'block' : 'hidden'}>
           <ModelingWorkspace theme={theme} onOpenInIntegrator={handleOpenInIntegrator} />
         </div>
