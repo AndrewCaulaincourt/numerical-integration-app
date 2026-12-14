@@ -1,13 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import SlidingSegmented from './SlidingSegmented';
+import { Frac, Integral, Sqrt, Delim, V, Op, Sym, FormulaBox } from './MathDisplay';
+
+const MODELING_SECTIONS = [
+  { id: 'mod-overview', title: '1. Обзор ЛР №1 и модели', short: 'Задачи болида и цепной линии, SymPy + mpmath' },
+  { id: 'mod-bolide', title: '2. Задача 1: Полёт болида', short: 'Особенность r = R и 4 стратегии регуляризации' },
+  { id: 'mod-catenary', title: '3. Задача 2: Цепная линия и 3D', short: 'Объём тела вращения и 3D-катеноид в 360°' },
+  { id: 'mod-labs', title: '4. Симуляция (SIM-01) и Log-Log', short: 'Физика падения и порядок точности p' },
+  { id: 'mod-workflow', title: '5. Удвоение сетки, мост и экспорт', short: 'Правило δS ≤ ε, перенос в Интегралы, MD / CSV' },
+  { id: 'mod-backend', title: '6. Реализация (modeling_engine)', short: 'Python-движок, mpmath и REST API' },
+];
 
 const INTEGRAL_SECTIONS = [
-  { id: 'overview', title: '1. Обзор системы', short: 'Архитектура и возможности' },
-  { id: 'syntax', title: '2. Блок «Параметры расчёта» и синтаксис', short: 'Все поля, пресеты, ползунки, n, h, ε' },
+  { id: 'overview', title: '1. Обзор системы', short: 'Архитектура, SymPy и Log-Log сходимость' },
+  { id: 'syntax', title: '2. Блок «Параметры расчёта» и синтаксис', short: 'Все поля, 9 пресетов, ползунки, n, h, ε' },
   { id: 'const-methods', title: '3. Методы с постоянным шагом', short: '5 классических формул' },
   { id: 'var-methods', title: '4. Алгоритмы с переменным шагом', short: 'Двойной пересчёт и адаптивный' },
   { id: 'metrics', title: '5. Выводимые числа и погрешности', short: 'Карточки KPI, Δ, δ, SymPy' },
-  { id: 'journal', title: '6. График и Журнал вычислений', short: 'Визуализация, оценки, CSV' },
+  { id: 'journal', title: '6. График, Log-Log и Журнал', short: 'CH-03, CH-05, оценки, MD и CSV' },
   { id: 'backend', title: '7. Программная реализация (Backend / API)', short: 'Функции Python и эндпоинты' },
 ];
 
@@ -17,36 +28,61 @@ const ODE_SECTIONS = [
   { id: 'ode-methods', title: '3. Методы с постоянным шагом', short: 'Методы Эйлера O(h) и Рунге — Кутта O(h⁴)' },
   { id: 'ode-higher', title: '4. ОДУ 2-го порядка и системы ОДУ', short: 'Сведение к системе и автоподбор шага' },
   { id: 'ode-metrics', title: '5. Выводимые числа и погрешности', short: 'Карточки KPI, Δ, правило Рунге, SymPy' },
-  { id: 'ode-journal', title: '6. График и Журнал расчётов ОДУ', short: 'Интегральные кривые, узлы, оценки, CSV' },
+  { id: 'ode-journal', title: '6. График и Журнал расчётов ОДУ', short: 'CH-04, узлы, оценки, MD и CSV' },
   { id: 'ode-backend', title: '7. Программная реализация (Backend / API)', short: 'Функции Python и эндпоинты ОДУ' },
 ];
 
 const SLAE_SECTIONS = [
-  { id: 'slae-overview', title: '1. Обзор системы (СЛАУ)', short: 'Постановка задачи A·X = B и 3 этапа' },
-  { id: 'slae-syntax', title: '2. Панель управления и пресеты', short: 'Размерность, матрица Уилсона, возмущения B' },
+  { id: 'slae-overview', title: '1. Обзор СЛАУ и Heatmap-плеер', short: 'A·X = B, 3 этапа и MAT-01 плеер Гаусса' },
+  { id: 'slae-syntax', title: '2. Панель управления и пресеты', short: 'Размерность 2×2..5×5, Уилсон, возмущения B' },
   { id: 'slae-methods', title: '3. Схемы метода Гаусса', short: 'Последовательное (ãᵢᵢ=1) и оптимальное (ãᵢᵢ≠1)' },
   { id: 'slae-jordan', title: '4. Метод Гаусса — Жордана', short: 'Приведение к диагональной матрице diag[ãᵢᵢ]' },
   { id: 'slae-metrics', title: '5. Выводимые числа и обусловленность', short: 'Карточки KPI, cond(A), det(A), невязка r' },
-  { id: 'slae-perturbation', title: '6. Исследование возмущений столбца B', short: 'Матрица Уилсона, Δb = 0.1; 0.01; 0.001' },
+  { id: 'slae-perturbation', title: '6. Исследование возмущений столбца B', short: 'Матрица Уилсона, Δb = 0.1; 0.01; 0.001, MD/CSV' },
   { id: 'slae-backend', title: '7. Программная реализация (Backend / API)', short: 'Функции Python и эндпоинты СЛАУ' },
 ];
 
-export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
+const STUDIO_SECTIONS = [
+  { id: 'studio-nav', title: '1. Командная палитра (⌘K) и клавиши', short: 'Быстрая навигация 1–4, ⌘K, ?, Esc' },
+  { id: 'studio-theme', title: '2. Оформление: Graphite, Frost и сетка', short: '4 акцента, визиры фона и Spotlight-блик' },
+  { id: 'studio-scope', title: '3. Осциллографные графики и лазер', short: 'Каналы CH-01..05, угловые визиры, Scanline' },
+  { id: 'studio-audio', title: '4. Тактильный звук и экспорт MD/CSV', short: 'Web Audio синтезатор и таблицы для отчётов' },
+];
+
+export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
   const [docsModeOverride, setDocsModeOverride] = useState(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
-  const docsMode =
-    docsModeOverride || (appMode === 'ode' ? 'ode' : appMode === 'slae' ? 'slae' : 'integral');
+  const defaultDocsMode =
+    appMode === 'modeling'
+      ? 'modeling'
+      : appMode === 'ode'
+      ? 'ode'
+      : appMode === 'slae'
+      ? 'slae'
+      : 'integral';
+
+  const docsMode = docsModeOverride || defaultDocsMode;
   const activeSections =
-    docsMode === 'ode'
+    docsMode === 'modeling'
+      ? MODELING_SECTIONS
+      : docsMode === 'ode'
       ? ODE_SECTIONS
       : docsMode === 'slae'
       ? SLAE_SECTIONS
+      : docsMode === 'studio'
+      ? STUDIO_SECTIONS
       : INTEGRAL_SECTIONS;
   const activeTab = activeSections[activeIdx]?.id || activeSections[0].id;
 
+  const handleSelectDocsMode = (nextMode) => {
+    setDocsModeOverride(nextMode);
+    setActiveIdx(0);
+  };
+
   const handleClose = () => {
     setDocsModeOverride(null);
+    setActiveIdx(0);
     onClose();
   };
 
@@ -56,6 +92,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         setDocsModeOverride(null);
+        setActiveIdx(0);
         onClose();
       }
     };
@@ -76,7 +113,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 lg:p-10"
       style={{
-        backgroundColor: 'rgba(0, 0, 0, 0.55)',
+        backgroundColor: 'rgba(0, 0, 0, 0.6)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
       }}
@@ -89,69 +126,62 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Справочная документация комплекса"
-        className="apple-kpi-card rounded-2xl w-full max-w-[1480px] h-[88vh] flex flex-col"
+        aria-label="Справочная документация Numerical Studio"
+        className="apple-kpi-card rounded-2xl w-full max-w-[1480px] h-[88vh] flex flex-col overflow-hidden"
       >
-        {/* Шапка окна документации (в точности как в исходной вёрстке + 2 кнопки переключения) */}
+        {/* Шапка окна документации в стиле Mullion Studio v2.0 */}
         <div
-          className="px-5 sm:px-7 py-4 border-b flex items-center justify-between gap-4 shrink-0"
+          className="px-5 sm:px-7 py-4 border-b flex flex-wrap items-center justify-between gap-3 shrink-0"
           style={{ borderColor: 'var(--apple-border)' }}
         >
           <div className="flex items-center gap-3 min-w-0">
-            <span
-              className="apple-squircle-icon w-9 h-9 flex items-center justify-center text-base font-semibold shrink-0"
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center relative shrink-0 select-none"
               style={{
-                background: 'linear-gradient(180deg, #38a1ff 0%, #0071e3 100%)',
+                background: 'linear-gradient(180deg, #2F333B 0%, #15171B 100%)',
+                border: '1px solid rgba(255,255,255,0.14)',
+                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 18px -8px rgba(0,0,0,0.75)',
               }}
             >
-              ?
-            </span>
+              <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="#F2F3F5" strokeWidth="1.5">
+                <path
+                  d="M2.5 3.5A1.5 1.5 0 0 1 4 2h3a1 1 0 0 1 1 1v10.5a.5.5 0 0 1-.8.4A2.99 2.99 0 0 0 5.4 13H3.5a1 1 0 0 1-1-1V3.5Zm11 0A1.5 1.5 0 0 0 12 2H9a1 1 0 0 0-1 1v10.5a.5.5 0 0 0 .8.4a2.99 2.99 0 0 1 1.8-.9h1.9a1 1 0 0 0 1-1V3.5Z"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span
+                className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full"
+                style={{ backgroundColor: 'var(--m-accent)', boxShadow: '0 0 8px var(--m-accent)' }}
+              />
+            </div>
             <div className="min-w-0">
-              <h2 className="text-lg font-semibold tracking-tight truncate">
-                Документация и математический справочник
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base sm:text-lg font-semibold tracking-tight truncate">
+                  Справочник Numerical Studio
+                </h2>
+                <span className="m-ch-tag hidden sm:inline-flex">DOCS · v2.0</span>
+              </div>
               <p className="text-xs truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                Полное описание алгоритмов, формул, параметров ввода и выводимых показателей
+                Теория, формулы, интерактивные лаборатории и управление студией
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div className="apple-segmented flex items-center shrink-0">
-              <button
-                type="button"
-                onClick={() => setDocsModeOverride('integral')}
-                className={`px-3.5 py-1.5 text-xs cursor-pointer whitespace-nowrap ${
-                  docsMode === 'integral'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                Интегралы
-              </button>
-              <button
-                type="button"
-                onClick={() => setDocsModeOverride('ode')}
-                className={`px-3.5 py-1.5 text-xs cursor-pointer whitespace-nowrap ${
-                  docsMode === 'ode'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                ОДУ
-              </button>
-              <button
-                type="button"
-                onClick={() => setDocsModeOverride('slae')}
-                className={`px-3.5 py-1.5 text-xs cursor-pointer whitespace-nowrap ${
-                  docsMode === 'slae'
-                    ? 'apple-segmented-item apple-segmented-item-active'
-                    : 'apple-segmented-item'
-                }`}
-              >
-                СЛАУ
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <SlidingSegmented
+              size="sm"
+              ariaLabel="Раздел документации"
+              value={docsMode}
+              onChange={handleSelectDocsMode}
+              options={[
+                { value: 'modeling', label: 'ЛР №1' },
+                { value: 'integral', label: 'Интегралы' },
+                { value: 'ode', label: 'ОДУ' },
+                { value: 'slae', label: 'СЛАУ' },
+                { value: 'studio', label: 'Студия v2.0' },
+              ]}
+            />
 
             <button
               type="button"
@@ -202,7 +232,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
                     className="text-xs mt-0.5 hidden lg:block"
                     style={{
                       color: active ? 'var(--m-on-accent)' : 'var(--apple-text-secondary)',
-                      opacity: active ? 0.78 : 1,
+                      opacity: active ? 0.82 : 1,
                     }}
                   >
                     {sec.short}
@@ -212,8 +242,425 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
             })}
           </aside>
 
-          {/* Контент выбранного раздела */}
-          <div className="flex-1 overflow-y-auto apple-scroll m-scroll-fade-y px-5 sm:px-8 pt-6 pb-10 space-y-6 text-sm leading-relaxed">
+          {/* Контент выбранного раздела с мягким размытием сверху и снизу */}
+          <div className="relative flex-1 overflow-y-auto apple-scroll m-scroll-fade-y px-5 sm:px-8 text-sm leading-relaxed">
+            <div className="m-scroll-blur-top" aria-hidden="true" />
+            <div className="pt-5 pb-12 space-y-6">
+
+            {/* ==================== РАЗДЕЛЫ ЛР №1 (МОДЕЛИРОВАНИЕ) ==================== */}
+            {activeTab === 'mod-overview' && (
+              <div className="space-y-5 m-fade-in">
+                <div>
+                  <span className="m-ch-tag mb-2">ЛР №1 · МОДЕЛИРОВАНИЕ</span>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    1. Обзор модуля «Лабораторная работа №1»
+                  </h3>
+                  <p className="mt-2" style={{ color: 'var(--apple-text-secondary)' }}>
+                    Модуль решает две классические задачи компьютерного моделирования с использованием численного интегрирования, контроля точности удвоением сетки (<code className="font-mono">δS ≤ ε</code>), аналитической проверки и интерактивной визуализации.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="apple-well rounded-2xl p-4 space-y-2">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Задача 1: «Полёт болида» (несобственный интеграл)
+                    </div>
+                    <p className="text-xs" style={{ color: 'var(--apple-text-secondary)' }}>
+                      Расчёт времени падения тела на Землю с расстояния орбиты Луны (<code className="font-mono">R = 60,27·r_зем</code>) при переменном ускорении <code className="font-mono">k / r²</code>. В точке старта <code className="font-mono">r = R</code> подынтегральная функция уходит в бесконечность — реализованы 4 способа обработки особенности и физическая симуляция падения.
+                    </p>
+                  </div>
+
+                  <div className="apple-well rounded-2xl p-4 space-y-2">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Задача 2: «Объём тела вращения» (цепная линия)
+                    </div>
+                    <p className="text-xs" style={{ color: 'var(--apple-text-secondary)' }}>
+                      Вычисление объёма катеноида, образованного вращением цепной линии <code className="font-mono">y(x) = a·ch(x/a)</code> вокруг оси <code className="font-mono">Ox</code> на <code className="font-mono">[0; b]</code>. Включает 2D-профиль с живым сечением <code className="font-mono">Q(x) = πy²</code> и интерактивную 3D-модель с вращением мышкой в 360°.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="apple-well rounded-2xl p-5 space-y-2.5 text-xs sm:text-sm">
+                  <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                    Двойная верификация эталона (SymPy + mpmath)
+                  </div>
+                  <p style={{ color: 'var(--apple-text-secondary)' }}>
+                    Вычислительное ядро <code className="font-mono">backend/modeling_engine.py</code> и <code className="font-mono">parser.py</code> проверяет символьные первообразные <b>SymPy</b> численным интегратором высокой точности <b>mpmath</b>, что исключает ошибки выбора ветви корня на сложных регуляризованных выражениях.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'mod-bolide' && (
+              <div className="space-y-5 m-fade-in">
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    2. Задача 1: «Полёт болида» и устранение особенности в точке r = R
+                  </h3>
+                  <p className="mt-2" style={{ color: 'var(--apple-text-secondary)' }}>
+                    Время падения из состояния покоя (<code className="font-mono">v(R) = 0</code>) описывается несобственным интегралом со слабой корневой особенностью на верхнем пределе:
+                  </p>
+                </div>
+
+                <FormulaBox className="py-4">
+                  <span className="inline-flex items-center whitespace-nowrap">
+                    <V>t</V>
+                    <span className="mx-1.5">=</span>
+                    <Integral lower={<Sym base="r" sub="зем" />} upper={<V>R</V>} />
+                    <Sqrt>
+                      <Frac
+                        num={<><V>r</V>·<V>R</V></>}
+                        den={<>2<V>g</V><Sym base="r" sub="зем" sup="2" />(<V>R</V> − <V>r</V>)</>}
+                      />
+                    </Sqrt>
+                    <span className="ml-1.5"><V>dr</V></span>
+                    <span className="mx-2">=</span>
+                    <Sym base="K" sub="t" />
+                    <span className="ml-1" />
+                    <Integral lower={<Sym base="u" sub="0" />} upper="1" />
+                    <Sqrt>
+                      <Frac num={<V>u</V>} den={<>1 − <V>u</V></>} />
+                    </Sqrt>
+                    <span className="ml-1.5"><V>du</V></span>
+                    <span className="mx-2 font-mono text-xs" style={{ color: 'var(--m-accent-ink)' }}>≈ 116.2872 ч</span>
+                  </span>
+                </FormulaBox>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      1. Регуляризация 1-го порядка (ряд Тейлора φ₁)
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Вычитается линейное разложение числителя <code className="font-mono">φ₁(u) = 1 + (u − 1)/2</code>. Особенность интегрируется аналитически (<code className="font-mono">t_ан,1 ≈ 122.8747 ч</code>), а гладкий остаток имеет производную <code className="font-mono">g₁(1) = g₁&apos;(1) = 0</code>. На <code className="font-mono">n = 16</code> Симпсон даёт ошибку всего <code className="font-mono">0.0085%</code>.
+                    </p>
+                  </div>
+
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      2. Регуляризация 0-го порядка (φ₀ = √R)
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Вычитается константа <code className="font-mono">φ₀(u) = 1</code> (<code className="font-mono">t_ан,0 ≈ 146.9619 ч</code>). Остаток ограничен в <code className="font-mono">u = 1</code>, но его производная остаётся бесконечной, поэтому точность на <code className="font-mono">n = 16</code> ниже (<code className="font-mono">0.031%</code>).
+                    </p>
+                  </div>
+
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      3. Отсечение особенности (u ≤ 1 − δ)
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Усечение верхнего предела даёт неустранимую систематическую погрешность и огромный пик на правом конце <code className="font-mono">1/√δ</code> — наглядно демонстрируется в таблице сравнения и на Log-Log графике сходимости.
+                    </p>
+                  </div>
+
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      4. Тригонометрическая замена r = R·sin²φ
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Полностью устраняет корень в знаменателе: интеграл сводится к бесконечно гладкой функции <code className="font-mono">2·K_t·sin²φ</code> на <code className="font-mono">[φ₁; π/2]</code>. Симпсон достигает точности <code className="font-mono">&lt; 0.0001%</code> уже при <code className="font-mono">n = 8</code>.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="apple-well rounded-2xl p-4 text-xs" style={{ color: 'var(--apple-text-secondary)' }}>
+                  <b style={{ color: 'var(--apple-text)' }}>Совет по графику CH-01 · INTEGRAND:</b> нажмите кнопку <code className="font-mono">+ Показать 1/√(1−u)</code> на графике, чтобы наложить оранжевую пунктирную кривую исходной особенности поверх гладкой регуляризованной функции, и наведите курсор для инспекции высоты <code className="font-mono">r</code> в км.
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'mod-catenary' && (
+              <div className="space-y-5 m-fade-in">
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    3. Задача 2: Объём тела вращения цепной линии и 3D-катеноид
+                  </h3>
+                  <p className="mt-2" style={{ color: 'var(--apple-text-secondary)' }}>
+                    Кривая <code className="font-mono">y(x) = (a/2)(e^(x/a) + e^(−x/a)) = a·ch(x/a)</code> вращается вокруг оси <code className="font-mono">Ox</code>. Интеграл объёма является гладким и не имеет особенностей:
+                  </p>
+                </div>
+
+                <FormulaBox className="py-4">
+                  <span className="inline-flex items-center whitespace-nowrap">
+                    <V>V</V>
+                    <span className="mx-1.5">= π</span>
+                    <Integral lower="0" upper={<V>b</V>} />
+                    <span>[<V>y</V>(<V>x</V>)]<sup className="text-[0.72em]">2</sup> <V>dx</V></span>
+                    <span className="mx-2">=</span>
+                    <Frac num={<>π<V>a</V><sup className="text-[0.72em]">2</sup></>} den="4" />
+                    <Delim left="(" right=")" tall>
+                      <span>
+                        2<V>b</V> + <V>a</V> <Op>sh</Op>
+                        <Delim left="(" right=")"><Frac compact num={<>2<V>b</V></>} den={<V>a</V>} /></Delim>
+                      </span>
+                    </Delim>
+                  </span>
+                </FormulaBox>
+
+                <div className="apple-well rounded-2xl p-5 space-y-3 text-xs sm:text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="m-ch-tag">3D · CATENOID</span>
+                    <h4 className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Интерактивный 3D-просмотрщик тела вращения
+                    </h4>
+                  </div>
+                  <ul className="list-disc pl-5 space-y-1.5" style={{ color: 'var(--apple-text-secondary)' }}>
+                    <li>
+                      <b style={{ color: 'var(--apple-text)' }}>Управление камерой:</b> зажмите левую кнопку мыши и вращайте катеноид в 360° (<code className="font-mono">YAW / PITCH</code>), изменяйте масштаб кнопками <code className="font-mono">+ / −</code> или двойным кликом возвращайте исходный ракурс.
+                    </li>
+                    <li>
+                      <b style={{ color: 'var(--apple-text)' }}>Режим «Поверхность»:</b> гладкая Z-сортированная 3D-поверхность с направленным освещением и бликами в цвет выбранного студийного акцента.
+                    </li>
+                    <li>
+                      <b style={{ color: 'var(--apple-text)' }}>Режим «Каркас»:</b> чертёжная сетка меридианов и параллелей (CAD Wireframe) с осью вращения <code className="font-mono">Ox</code>.
+                    </li>
+                    <li>
+                      <b style={{ color: 'var(--apple-text)' }}>Режим «Диски (n)»:</b> наглядная геометрическая сумма Римана из <code className="font-mono">n</code> цилиндрических дисков — изменяйте <code className="font-mono">n</code> в левой панели и наблюдайте, как ступенчатая фигура приближается к гладкому телу.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'mod-labs' && (
+              <div className="space-y-5 m-fade-in">
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    4. Симуляция полёта (SIM-01) и Лаборатория сходимости (CH-05)
+                  </h3>
+                </div>
+
+                <div className="apple-well rounded-2xl p-5 space-y-3 text-xs sm:text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="m-ch-tag">SIM-01 · ORBITAL FALL</span>
+                    <h4 className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Физическая симуляция падения болида
+                    </h4>
+                  </div>
+                  <p style={{ color: 'var(--apple-text-secondary)' }}>
+                    По текущему времени <code className="font-mono">t</code> численно обращается точная формула <code className="font-mono">t(u) = K_t·(√(u(1−u)) + arccos√u)</code> и вычисляются мгновенные расстояние <code className="font-mono">r(t)</code>, скорость <code className="font-mono">v(t)</code> и ускорение <code className="font-mono">g(r) = g₀(r_зем/r)²</code>.
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1" style={{ color: 'var(--apple-text-secondary)' }}>
+                    <li>Кнопка <b style={{ color: 'var(--apple-text)' }}>«Финал 96%»</b> мгновенно перематывает полёт к последним часам перед Землёй, где скорость взлетает до <code className="font-mono">11.09 км/с</code>.</li>
+                    <li>У старта (<code className="font-mono">r → R</code>) скорость <code className="font-mono">v → 0</code>, поэтому время на единицу пути <code className="font-mono">dt/dr = 1/v → ∞</code> — это и есть физическая причина особенности в интеграле.</li>
+                  </ul>
+                </div>
+
+                <div className="apple-well rounded-2xl p-5 space-y-3 text-xs sm:text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="m-ch-tag">CH-05 · LOG-LOG CONVERGENCE</span>
+                    <h4 className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Лаборатория сходимости и эмпирический порядок точности p
+                    </h4>
+                  </div>
+                  <p style={{ color: 'var(--apple-text-secondary)' }}>
+                    Автоматически выполняет серию прогонов на сетках <code className="font-mono">N ∈ {'{4, 8, 16, 32, 64, 128, 256, 512}'}</code> для 4 квадратур (левые, средние, трапеции, Симпсон), строит логарифмический график <code className="font-mono">log₁₀|Δ|</code> от <code className="font-mono">log₂ N</code> и оценивает реальный порядок точности <code className="font-mono">p = log₂(|Δ_N| / |Δ_2N|)</code>.
+                  </p>
+                  <p style={{ color: 'var(--apple-text-secondary)' }}>
+                    На гладких функциях и цепной линии Симпсон показывает <code className="font-mono">p ≈ 4.00</code>, трапеции и средние — <code className="font-mono">p ≈ 2.00</code>, левые — <code className="font-mono">p ≈ 1.00</code>. При наведении на любое <code className="font-mono">N</code> всплывает HUD со всеми погрешностями.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'mod-workflow' && (
+              <div className="space-y-5 m-fade-in">
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    5. Удвоение сетки (δS ≤ ε), перенос в «∫ Интегралы» и экспорт
+                  </h3>
+                </div>
+                <div className="space-y-3.5 text-xs sm:text-sm">
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Правило удвоения сетки по лекции (δS ≤ ε)
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Начиная с <code className="font-mono">N = 2</code>, сетка удваивается (<code className="font-mono">N → 2N</code>) до выполнения критерия относительной разности <code className="font-mono">δS = |S_2N − S_N| / |S_2N| ≤ ε</code>. Полная пошаговая трассировка выводится в таблице «Трассировка удвоения сетки».
+                    </p>
+                  </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Кнопка «Открыть в «∫ Интегралы» →»
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Переносит точную рабочую формулу текущей задачи (с учётом выбранной стратегии болида или параметров цепной линии <code className="font-mono">a, b</code>) вместе с пределами и шагом прямо в универсальный модуль «Интегралы» для дальнейшего исследования.
+                    </p>
+                  </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Копировать MD и Экспорт CSV
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Кнопка <code className="font-mono">Копировать MD</code> копирует таблицу методов в виде готовой Markdown-таблицы в буфер обмена (для отчётов и Word/Notion), а <code className="font-mono">Экспорт CSV</code> выгружает файл в UTF-8 с BOM для Excel.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'mod-backend' && (
+              <div className="space-y-5 m-fade-in">
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    6. Программная реализация модуля ЛР №1 (Backend / API)
+                  </h3>
+                </div>
+                <div className="space-y-3 text-xs sm:text-sm">
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-mono font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      1. Вычислительное ядро — backend/modeling_engine.py
+                    </div>
+                    <ul className="list-disc pl-5 space-y-1 font-mono text-xs" style={{ color: 'var(--apple-text-secondary)' }}>
+                      <li>solve_bolide(r_earth_km, r_ratio, g, n, eps, strategy, cutoff_rel) — точное решение, 9 методов, трассировка удвоения, сравнение стратегий и точки графика</li>
+                      <li>solve_catenary_volume(a_param, b_limit, n, eps) — аналитический объём, проверка SymPy, 9 методов и профиль вращения</li>
+                      <li>_doubling_accuracy_table(...) — итеративное удвоение сетки по правилу δS ≤ ε</li>
+                    </ul>
+                  </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-mono font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      2. HTTP Эндпоинты FastAPI — backend/main.py
+                    </div>
+                    <ul className="list-disc pl-5 space-y-1 font-mono text-xs" style={{ color: 'var(--apple-text-secondary)' }}>
+                      <li>GET /api/health — проверка живости сервера и движка (sympy+mpmath) для индикатора пинга в шапке</li>
+                      <li>POST /api/modeling/bolide — полный расчёт Задачи 1 («Полёт болида»)</li>
+                      <li>POST /api/modeling/catenary — полный расчёт Задачи 2 («Объём тела вращения»)</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ==================== РАЗДЕЛЫ СТУДИИ v2.0 (ИНТЕРФЕЙС) ==================== */}
+            {activeTab === 'studio-nav' && (
+              <div className="space-y-5 m-fade-in">
+                <div>
+                  <span className="m-ch-tag mb-2">MULLION STUDIO · v2.0</span>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    1. Командная палитра (⌘K) и горячие клавиши
+                  </h3>
+                  <p className="mt-2" style={{ color: 'var(--apple-text-secondary)' }}>
+                    Верхняя парящая панель <code className="font-mono">StudioHeader</code> объединяет живой индикатор API, переключение модулей со скользящей плашкой, командную палитру и настройки вида.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                  {[
+                    { key: '1 · 2 · 3 · 4', title: 'Переключение модулей', desc: 'Мгновенный переход между «ЛР №1», «Интегралы», «ОДУ» и «СЛАУ» без клика мышкой.' },
+                    { key: '⌘K / Ctrl+K', title: 'Командная палитра', desc: 'Быстрый поиск по модулям, пресетам ЛР №1, темам и студийным акцентам.' },
+                    { key: '?', title: 'Открыть Справку', desc: 'Открывает документацию ровно на том модуле, в котором вы сейчас работаете.' },
+                    { key: 'Esc', title: 'Закрыть окно', desc: 'Закрывает Справку, Командную палитру, поповер «Вид» или полноэкранную таблицу.' },
+                  ].map((item) => (
+                    <div key={item.key} className="apple-well rounded-2xl p-4 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold">{item.title}</span>
+                        <span className="m-kbd">{item.key}</span>
+                      </div>
+                      <p className="text-xs" style={{ color: 'var(--apple-text-secondary)' }}>{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'studio-theme' && (
+              <div className="space-y-5 m-fade-in">
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    2. Оформление: темы Graphite / Frost, акценты, сетка и блик
+                  </h3>
+                  <p className="mt-2" style={{ color: 'var(--apple-text-secondary)' }}>
+                    Все настройки внешнего вида собраны в поповере <b>«Вид»</b> в правом верхнем углу и сохраняются в <code className="font-mono">localStorage</code>.
+                  </p>
+                </div>
+
+                <div className="space-y-3 text-xs sm:text-sm">
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Поверхности Graphite (тёмная) и Frost (светлый алюминий) + 4 акцента
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Доступны 4 студийных акцента: <b>Lime</b> (лайм), <b>Ice</b> (ледяной циан), <b>Mint</b> (изумрудный) и <b>Amber</b> (янтарный осциллограф). Контраст текста на акцентных кнопках и бейджах подбирается автоматически (<code className="font-mono">--m-on-accent</code>).
+                    </p>
+                  </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Инженерная сетка фона и Spotlight Border Glow
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Тумблер <b>«Сетка фона»</b> включает координатную микросетку с визирными крестиками <code className="font-mono">+</code> и мягким верхним ореолом. При движении курсора по карточкам KPI и панелям их металлическая кромка плавно подсвечивается в точке указателя.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'studio-scope' && (
+              <div className="space-y-5 m-fade-in">
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    3. Осциллографные графики, визиры и Compute Scanline
+                  </h3>
+                  <p className="mt-2" style={{ color: 'var(--apple-text-secondary)' }}>
+                    Все вычислительные холсты оформлены в единой приборной системе каналов:
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                  <div className="apple-well rounded-2xl p-4 space-y-1">
+                    <span className="m-ch-tag">CH-01 · INTEGRAND</span>
+                    <p className="pt-1" style={{ color: 'var(--apple-text-secondary)' }}>Подынтегральная функция болида с перекрестием и оверлеем особенности.</p>
+                  </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1">
+                    <span className="m-ch-tag">CH-02 / 3D · CATENOID</span>
+                    <p className="pt-1" style={{ color: 'var(--apple-text-secondary)' }}>2D-сечение тела вращения и интерактивный 3D-катеноид (Surface / Wireframe / Disks).</p>
+                  </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1">
+                    <span className="m-ch-tag">CH-03 / CH-04</span>
+                    <p className="pt-1" style={{ color: 'var(--apple-text-secondary)' }}>Квадратуры определённого интеграла и интегральные кривые ОДУ (Эйлер / РК4 / SymPy).</p>
+                  </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1">
+                    <span className="m-ch-tag">CH-05 / MAT-01</span>
+                    <p className="pt-1" style={{ color: 'var(--apple-text-secondary)' }}>Log-Log лаборатория сходимости (порядок p) и тепловая карта матрицы СЛАУ с плеером Гаусса.</p>
+                  </div>
+                </div>
+
+                <div className="apple-well rounded-2xl p-4 text-xs sm:text-sm" style={{ color: 'var(--apple-text-secondary)' }}>
+                  <b style={{ color: 'var(--apple-text)' }}>Compute Scanline (1.5px):</b> при каждом запросе к вычислительному ядру по верхнему краю рабочей сцены и всех видимых осциллографов пробегает тонкий световой луч в цвет акцента.
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'studio-audio' && (
+              <div className="space-y-5 m-fade-in">
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    4. Тактильный Web Audio звук и экспорт для отчётов
+                  </h3>
+                </div>
+
+                <div className="space-y-3.5 text-xs sm:text-sm">
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Синтезатор микро-звуков (Web Audio API)
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Работает без аудиофайлов и задержек: короткий механический тик на вкладках и плашках, тумблерный щелчок на переключателях, нажатие главной кнопки расчёта, мягкая студийная квинта <code className="font-mono">D5 → A5</code> по завершении расчёта, нисходящий сброс на кнопке «Очистить» и двойной отклик при копировании. Отключается в 1 клик в поповере <b>«Вид»</b>.
+                    </p>
+                  </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Быстрый экспорт таблиц: Копировать MD и CSV
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Во всех журналах и сводных таблицах комплекса доступны кнопки <b>«Копировать MD»</b> (мгновенное копирование Markdown-таблицы с подтверждением <code className="font-mono">Скопировано ✓</code>) и <b>«CSV»</b> (выгрузка файла для Excel / LibreOffice).
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {activeTab === 'overview' && (
               <div className="space-y-5">
                 <div>
@@ -311,10 +758,10 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
                 {/* 2. Готовые функции (пресеты) */}
                 <div className="apple-well rounded-2xl p-5 space-y-3">
                   <h4 className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
-                    2. Секция «Готовые функции» (6 эталонных тестовых пресетов):
+                    2. Секция «Готовые функции» (9 эталонных тестовых пресетов, включая ЛР №1):
                   </h4>
                   <p className="text-xs sm:text-sm" style={{ color: 'var(--apple-text-secondary)' }}>
-                    Кнопки быстрого выбора автоматически подставляют как саму функцию <code className="font-mono">f(x)</code>, так и оптимальный отрезок <code className="font-mono">[a; b]</code> (активный пресет подсвечивается синей рамкой):
+                    Кнопки быстрого выбора автоматически подставляют функцию <code className="font-mono">f(x)</code> и пределы <code className="font-mono">[a; b]</code> — в верхнем ряду добавлены пресеты из ЛР №1 (<b>Болид (φ)</b>, <b>Болид (рег.)</b>, <b>Цепная (a=1)</b>):
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm">
                     <div className="p-3 rounded-xl border" style={{ borderColor: 'var(--apple-border)', backgroundColor: 'var(--apple-card)' }}>
@@ -719,6 +1166,18 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
                       <b>9. Кнопка удаления строки (<code className="font-mono">✕</code>)</b> — удаляет конкретный эксперимент из журнала, после чего ранги (<code className="font-mono">Лучший / Средний / Худший</code>) и верхние KPI-карточки мгновенно пересчитываются.
                     </div>
                   </div>
+                </div>
+
+                <div className="apple-well rounded-2xl p-5 space-y-2.5 text-xs sm:text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="m-ch-tag">CH-05 · LOG-LOG CONVERGENCE</span>
+                    <h4 className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Лаборатория сходимости и копирование в Markdown
+                    </h4>
+                  </div>
+                  <p style={{ color: 'var(--apple-text-secondary)' }}>
+                    Между графиком разбиения (<code className="font-mono">CH-03</code>) и журналом расположена Log-Log лаборатория сходимости: она автоматически строит падение ошибки <code className="font-mono">|Δ(N)|</code> на сетках <code className="font-mono">N = 4..512</code> и оценивает порядок точности <code className="font-mono">p</code> для всех 4 квадратур. В шапке журнала рядом с <code className="font-mono">CSV</code> добавлена кнопка <b>«Копировать MD»</b>.
+                  </p>
                 </div>
 
                 {/* Правила расчёта оценки */}
@@ -1646,6 +2105,17 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
                     </li>
                   </ul>
                 </div>
+                <div className="apple-well rounded-2xl p-5 space-y-2.5 text-xs sm:text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="m-ch-tag">MAT-01 · HEATMAP PLAYER</span>
+                    <h4 className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Тепловая карта матрицы и пошаговый плеер Гаусса
+                    </h4>
+                  </div>
+                  <p style={{ color: 'var(--apple-text-secondary)' }}>
+                    Над текстовым протоколом выводится интерактивная цветовая матрица <code className="font-mono">(A | B)</code> с кнопками плеера <code className="font-mono">⏮ / ◀ Шаг / ▶ Авто / Шаг ▶ / ⏭</code>: подсвечивается текущий ведущий элемент (<b>PIVOT</b>), знаки и относительные величины коэффициентов, а обнулённые поддиагональные ячейки (<code className="font-mono">0.000</code>) постепенно «гаснут» на каждом шаге.
+                  </p>
+                </div>
               </div>
             )}
 
@@ -1683,6 +2153,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'integral' }) {
                 </div>
               </div>
             )}
+            </div>
+            <div className="m-scroll-blur-bottom" aria-hidden="true" />
           </div>
         </div>
       </div>
