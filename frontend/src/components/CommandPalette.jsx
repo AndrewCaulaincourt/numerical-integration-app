@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { STUDIO_ACCENTS } from './StudioHeader';
+import { STUDIO_ACCENTS } from '../utils/studioAccents';
 
 export default function CommandPalette({
   isOpen,
@@ -131,16 +131,14 @@ export default function CommandPalette({
   }, [commands, query]);
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return undefined;
+    const t = setTimeout(() => {
       setQuery('');
       setSelectedIdx(0);
-      setTimeout(() => inputRef.current?.focus(), 20);
-    }
+      inputRef.current?.focus();
+    }, 10);
+    return () => clearTimeout(t);
   }, [isOpen]);
-
-  useEffect(() => {
-    setSelectedIdx(0);
-  }, [query]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -204,7 +202,10 @@ export default function CommandPalette({
             ref={inputRef}
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setSelectedIdx(0);
+            }}
             placeholder="Перейти к модулю, пресету ЛР №1 или теме…"
             className="flex-1 bg-transparent text-sm outline-none"
             style={{ color: 'var(--m-ink)' }}

@@ -38,7 +38,7 @@ export default function BolideFlightSim({ bolideData, theme = 'dark' }) {
   const kHours = params?.k_hours || 74.0983;
   const u0 = params?.u0 || 1 / 60.27;
   const rEarthKm = params?.r_earth_km || 6377;
-  const rRatio = params?.R_ratio || 60.27;
+  const rRatio = params?.r_ratio || 60.27;
   const g0 = params?.g || 9.81;
   const rMaxKm = rEarthKm * rRatio;
 

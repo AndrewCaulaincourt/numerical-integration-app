@@ -751,13 +751,13 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
     );
   };
 
-  const filteredPerturbRows = React.useMemo(() => {
-    if (!perturbationData || !perturbationData.rows) return [];
-    if (perturbationFilter === 'all') return perturbationData.rows;
-    return perturbationData.rows.filter(
-      (r) => r.mode === 'base' || r.mode === perturbationFilter
-    );
-  }, [perturbationData, perturbationFilter]);
+  const filteredPerturbRows = !perturbationData?.rows
+    ? []
+    : perturbationFilter === 'all'
+    ? perturbationData.rows
+    : perturbationData.rows.filter(
+        (r) => r.mode === 'base' || r.mode === perturbationFilter
+      );
 
   const renderPerturbationTable = (inModal = false) => {
     if (!perturbationData) {
@@ -1319,7 +1319,10 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
         </div>
 
         {/* Интерактивная тепловая карта матрицы (A | B) + пошаговый плеер Гаусса */}
-        <SlaeHeatmapPlayer currentSolution={currentSolution} />
+        <SlaeHeatmapPlayer
+          key={`${currentSolution?.method ?? 'none'}-${currentSolution?.n ?? 0}-${currentSolution?.det?.toFixed(4) ?? '0'}`}
+          currentSolution={currentSolution}
+        />
 
         {/* Блок распечатки 3 этапов алгоритма с фиксированной высотой h-[30rem] */}
         <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-4">

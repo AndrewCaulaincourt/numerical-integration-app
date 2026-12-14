@@ -41,13 +41,7 @@ export default function SlaeHeatmapPlayer({ currentSolution }) {
     return list;
   }, [currentSolution]);
 
-  // Сброс при смене матрицы/метода
-  useEffect(() => {
-    setStepIdx(0);
-    setPlaying(false);
-  }, [currentSolution?.method, currentSolution?.n, currentSolution?.det]);
-
-  // Автопроигрывание шагов
+  // Автопроигрывание шагов (сброс при смене матрицы обеспечивается key в родителе)
   useEffect(() => {
     if (!playing || frames.length <= 1) return undefined;
     const timer = setInterval(() => {

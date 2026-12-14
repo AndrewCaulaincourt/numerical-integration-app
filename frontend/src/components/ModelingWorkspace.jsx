@@ -798,11 +798,18 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
   }, [catA, catB, catN, catEps]);
 
   useEffect(() => {
-    if (subTask === 'bolide' && !bolideData) {
-      runBolide();
-    } else if (subTask === 'catenary' && !catData) {
-      runCatenary();
-    }
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      if (subTask === 'bolide' && !bolideData) {
+        runBolide();
+      } else if (subTask === 'catenary' && !catData) {
+        runCatenary();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [subTask, bolideData, catData, runBolide, runCatenary]);
 
   const activeData = subTask === 'bolide' ? bolideData : catData;

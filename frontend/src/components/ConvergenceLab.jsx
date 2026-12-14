@@ -83,15 +83,15 @@ export default function ConvergenceLab({
   const [hoverIdx, setHoverIdx] = useState(null);
 
   const analysis = useMemo(() => {
-    let fn = null;
-    let low = 0;
-    let high = 1;
-    let exactVal = null;
+    let fn;
+    let low;
+    let high;
+    let exactVal;
     let additiveOffset = 0;
-    let subtitle = '';
+    let subtitle;
 
     if (mode === 'bolide' && bolideData?.params && bolideData?.exact) {
-      const { u0, k_hours: kH, phi1_rad: phi1, strategy, cutoff_delta: delta } = bolideData.params;
+      const { u0, k_hours: kH, phi1_rad: phi1, strategy, cutoff_rel: delta } = bolideData.params;
       exactVal = bolideData.exact.hours;
       const tAn = bolideData.exact.analytical_part_hours || 0;
 
@@ -118,7 +118,7 @@ export default function ConvergenceLab({
         };
         subtitle = 'Регуляризация 0-го порядка (φ₀ = √R)';
       } else if (strategy === 'cutoff') {
-        const d = Number(delta) || 0.001;
+        const d = Number(delta) || 1e-4;
         low = u0;
         high = Math.max(u0 + 1e-6, 1 - d);
         additiveOffset = 0;
