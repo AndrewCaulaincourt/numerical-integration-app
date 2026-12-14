@@ -9,6 +9,7 @@ import {
   ConvergenceLabSchematic,
   SlaeHeatmapSchematic,
   IntegralsControlSchematic,
+  OdeWorkspaceSchematic,
 } from './DocsSchematics';
 
 const MODELING_SECTIONS = [
@@ -1420,6 +1421,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                     </li>
                   </ul>
                 </div>
+
+                <OdeWorkspaceSchematic />
               </div>
             )}
 
@@ -1449,7 +1452,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                       </ul>
                     </div>
                     <div>
-                      <b>Карточки «Численный метод» (синхронизированы с переключателем в верхней шапке):</b>
+                      <b>Карточки секции «01 · Численный метод» (с LED-индикатором активной схемы):</b>
                       <ul className="list-disc pl-5 mt-1 space-y-1" style={{ color: 'var(--apple-text-secondary)' }}>
                         <li><b>Метод Эйлера</b> (бейдж <code className="font-mono">O(h)</code>) — явная схема 1-го порядка <code className="font-mono">yᵢ₊₁ = yᵢ + h·f(xᵢ, yᵢ)</code>.</li>
                         <li><b>Метод Рунге — Кутта 4</b> (бейдж <code className="font-mono">O(h⁴)</code>) — классическая четырёхэтапная схема 4-го порядка <code className="font-mono">yᵢ₊₁ = yᵢ + (k₁ + 2k₂ + 2k₃ + k₄) / 6</code>.</li>

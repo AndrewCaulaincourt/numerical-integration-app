@@ -1,7 +1,8 @@
 import React from 'react';
+import { Frac, Integral, Sqrt, V, Sym } from './MathDisplay';
 
 /**
- * Компактная пронумерованная выноска-маркер (① ② ③...) в стиле Mullion Studio.
+ * Пронумерованная выноска-маркер (① ② ③...) в едином стиле Mullion Studio.
  */
 function Pin({ n, className = '' }) {
   return (
@@ -19,7 +20,7 @@ function Pin({ n, className = '' }) {
 }
 
 /**
- * Единая таблица-легенда расшифровки выносок под векторной схемой.
+ * Легенда подробной расшифровки каждой выноски под схемой.
  */
 function CalloutLegend({ items }) {
   return (
@@ -49,105 +50,182 @@ function CalloutLegend({ items }) {
 }
 
 /**
- * 1. Карта верхней командной панели (StudioHeader) — для раздела «Студия v2.0».
+ * Мини-копия скользящего переключателя с верхней акцентной подсветкой (100% как SlidingSegmented).
+ */
+function MiniSegmented({ items, activeIdx = 0, className = '' }) {
+  return (
+    <span
+      className={`apple-segmented inline-flex items-center p-[2px] text-[9.5px] font-medium select-none ${className}`}
+    >
+      {items.map((label, idx) => {
+        const active = idx === activeIdx;
+        return (
+          <span
+            key={label}
+            className="relative px-2 py-1 rounded-[7px] whitespace-nowrap leading-none"
+            style={
+              active
+                ? {
+                    background: 'var(--m-raised)',
+                    border: '1px solid var(--m-border-strong)',
+                    color: 'var(--m-ink)',
+                    boxShadow: 'var(--m-shadow-raised)',
+                  }
+                : { color: 'var(--m-ink-3)' }
+            }
+          >
+            {active && (
+              <span
+                className="absolute top-[1px] left-1/2 -translate-x-1/2 h-[2px] w-4 rounded-full"
+                style={{ backgroundColor: 'var(--m-accent)', boxShadow: '0 0 6px rgba(var(--m-accent-rgb), 0.85)' }}
+              />
+            )}
+            {label}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+/**
+ * 1. Карта верхней командной панели (100% копия StudioHeader.jsx) — для раздела «Студия v2.0».
  */
 export function StudioHeaderSchematic() {
   return (
     <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="m-ch-tag">UI MAP · STUDIO HEADER</span>
-        <span className="m-label">Интерактивная карта командной панели</span>
+        <span className="m-label">Точная карта командной панели</span>
       </div>
 
-      {/* Точная мини-копия парящего дока StudioHeader */}
       <div className="apple-canvas m-scope-frame rounded-xl p-4 sm:p-5 overflow-x-auto apple-scroll">
         <div
-          className="min-w-[660px] rounded-2xl px-3.5 py-2.5 border flex items-center justify-between gap-3"
-          style={{
-            backgroundColor: 'var(--m-card-solid)',
-            borderColor: 'var(--m-border-strong)',
-            boxShadow: 'var(--m-shadow-card)',
-          }}
+          className="min-w-[700px] m-floating-dock rounded-[18px] px-3.5 py-2 flex items-center justify-between gap-3"
+          style={{ position: 'static' }}
         >
-          {/* Левая зона: Бренд + API пинг */}
+          {/* Зона 1: Бренд + разделитель + API пинг */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="relative flex items-center gap-2 pr-1">
+            <div className="relative flex items-center gap-2">
               <Pin n={1} className="absolute -top-3 -left-1.5 z-10" />
-              <span
-                className="w-7 h-7 rounded-lg flex items-center justify-center font-serif italic text-xs font-semibold"
-                style={{ backgroundColor: '#1B1D21', color: '#F2F3F5', border: '1px solid rgba(255,255,255,0.14)' }}
+              <div
+                className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                style={{
+                  background: 'linear-gradient(180deg, #2F333B 0%, #15171B 100%)',
+                  border: '1px solid rgba(255,255,255,0.14)',
+                }}
               >
-                ∫<span style={{ color: 'var(--m-accent)' }}>.</span>
-              </span>
+                <svg className="w-3.5 h-3.5" viewBox="0 0 18 18" fill="none">
+                  <path
+                    d="M11.8 2.8C10.1 2.8 9.5 4.2 9.1 6.7L8.2 11.4C7.8 13.8 7.2 15.2 5.5 15.2"
+                    stroke="#F2F3F5"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="13.2" cy="13.2" r="2" fill="var(--m-accent)" />
+                </svg>
+              </div>
               <div className="leading-tight">
-                <div className="text-[11px] font-semibold">
-                  Numerical Studio <span className="font-mono text-[9px]" style={{ color: 'var(--m-accent-ink)' }}>v2.0</span>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[11px] font-semibold whitespace-nowrap">Numerical Studio</span>
+                  <span
+                    className="px-1 py-[1px] rounded font-mono text-[8.5px] font-medium"
+                    style={{
+                      backgroundColor: 'var(--m-well)',
+                      color: 'var(--m-accent-ink)',
+                      border: '1px solid rgba(var(--m-accent-rgb), 0.28)',
+                    }}
+                  >
+                    v2.0
+                  </span>
                 </div>
-                <div className="text-[8px] font-mono uppercase tracking-wider" style={{ color: 'var(--m-ink-3)' }}>
-                  SYMPY · FASTAPI
+                <div className="text-[7.5px] font-mono uppercase tracking-[0.12em] mt-0.5" style={{ color: 'var(--m-ink-3)' }}>
+                  SYMPY · FASTAPI ENGINE
                 </div>
               </div>
             </div>
 
+            <span className="m-dock-divider" aria-hidden="true" />
+
             <div
-              className="relative flex items-center gap-1.5 px-2 py-1 rounded-full border font-mono text-[10px]"
-              style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)' }}
+              className="relative inline-flex items-center gap-1.5 px-2.5 h-6 rounded-full font-mono text-[9.5px]"
+              style={{
+                backgroundColor: 'var(--m-well)',
+                border: '1px solid var(--m-border-subtle)',
+                color: 'var(--m-ink-2)',
+              }}
             >
               <Pin n={2} className="absolute -top-3 -right-1.5 z-10" />
-              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--m-ok)' }} />
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--m-ok)', boxShadow: '0 0 6px var(--m-ok)' }} />
               <span>API 4ms</span>
             </div>
           </div>
 
-          {/* Центр: 4 вкладки со скользящей плашкой */}
-          <div
-            className="relative flex items-center gap-1 p-1 rounded-xl border text-[10px] font-medium shrink-0"
-            style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)' }}
-          >
+          {/* Зона 2: 4 вкладки с иконками, клавишами и верхней акцентной полоской */}
+          <div className="relative apple-segmented inline-flex items-center p-[2.5px] text-[10px] font-medium shrink-0">
             <Pin n={3} className="absolute -top-3 left-1/2 -translate-x-1/2 z-10" />
             <span
-              className="px-2 py-1 rounded-lg border relative"
+              className="relative px-2.5 py-1 rounded-[7px] inline-flex items-center gap-1"
               style={{
-                backgroundColor: 'var(--m-raised-solid)',
-                borderColor: 'var(--m-border-strong)',
+                background: 'var(--m-raised)',
+                border: '1px solid var(--m-border-strong)',
                 color: 'var(--m-ink)',
+                boxShadow: 'var(--m-shadow-raised)',
               }}
             >
               <span
-                className="block mx-auto mb-0.5 h-[2px] w-4 rounded-full"
-                style={{ backgroundColor: 'var(--m-accent)' }}
+                className="absolute top-[1px] left-1/2 -translate-x-1/2 h-[2px] w-5 rounded-full"
+                style={{ backgroundColor: 'var(--m-accent)', boxShadow: '0 0 8px rgba(var(--m-accent-rgb), 0.85)' }}
               />
-              ЛР №1 <span className="font-mono opacity-70">1</span>
+              <svg className="w-3 h-3" style={{ color: 'var(--m-accent-ink)' }} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M2.5 12.5C4.5 12.5 5.5 3.5 8 3.5C10.5 3.5 11.5 12.5 13.5 12.5" strokeLinecap="round" />
+              </svg>
+              <span>ЛР №1</span>
+              <span className="font-mono text-[8.5px] px-1 rounded" style={{ backgroundColor: 'rgba(var(--m-accent-rgb), 0.16)', color: 'var(--m-accent-ink)' }}>1</span>
             </span>
-            <span className="px-2 py-1" style={{ color: 'var(--m-ink-3)' }}>Интегралы 2</span>
-            <span className="px-2 py-1" style={{ color: 'var(--m-ink-3)' }}>ОДУ 3</span>
-            <span className="px-2 py-1" style={{ color: 'var(--m-ink-3)' }}>СЛАУ 4</span>
+            <span className="px-2 py-1 inline-flex items-center gap-1" style={{ color: 'var(--m-ink-3)' }}>
+              <span>∫ Интегралы</span><span className="font-mono text-[8.5px] opacity-60">2</span>
+            </span>
+            <span className="px-2 py-1 inline-flex items-center gap-1" style={{ color: 'var(--m-ink-3)' }}>
+              <span>↗ ОДУ</span><span className="font-mono text-[8.5px] opacity-60">3</span>
+            </span>
+            <span className="px-2 py-1 inline-flex items-center gap-1" style={{ color: 'var(--m-ink-3)' }}>
+              <span>[::] СЛАУ</span><span className="font-mono text-[8.5px] opacity-60">4</span>
+            </span>
           </div>
 
-          {/* Правая зона: Команды ⌘K, Вид, Справка */}
+          {/* Зона 3: Команды ⌘K, разделитель, Вид, Справка */}
           <div className="flex items-center gap-1.5 shrink-0 text-[10px]">
             <span
-              className="relative px-2 py-1.5 rounded-lg border flex items-center gap-1.5 font-mono"
-              style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)', color: 'var(--m-ink-3)' }}
+              className="relative apple-well h-7 px-2 rounded-lg inline-flex items-center gap-1.5"
+              style={{ color: 'var(--m-ink-3)' }}
             >
               <Pin n={4} className="absolute -top-3 left-1/2 -translate-x-1/2 z-10" />
+              <svg className="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <circle cx="7" cy="7" r="4.5" />
+                <path d="M10.5 10.5L14 14" strokeLinecap="round" />
+              </svg>
               <span>Команды…</span>
-              <span className="m-kbd text-[9px] py-0 px-1">⌘K</span>
+              <span className="m-kbd text-[8.5px] py-0 px-1">⌘K</span>
             </span>
-            <span
-              className="relative px-2 py-1.5 rounded-lg border flex items-center gap-1.5"
-              style={{ backgroundColor: 'var(--m-raised-solid)', borderColor: 'var(--m-border-strong)' }}
-            >
+
+            <span className="m-dock-divider" aria-hidden="true" />
+
+            <span className="relative apple-btn-secondary h-7 px-2 inline-flex items-center gap-1.5">
               <Pin n={5} className="absolute -top-3 left-1/2 -translate-x-1/2 z-10" />
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--m-accent)' }} />
+              <svg className="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M13.2 10.2A5.8 5.8 0 015.8 2.8a5.8 5.8 0 107.4 7.4z" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: 'var(--m-accent)', boxShadow: '0 0 6px var(--m-accent)' }} />
               <span>Вид</span>
             </span>
-            <span
-              className="relative px-2 py-1.5 rounded-lg border font-medium"
-              style={{ backgroundColor: 'var(--m-raised-solid)', borderColor: 'var(--m-border-strong)' }}
-            >
+
+            <span className="relative apple-btn-secondary h-7 px-2.5 inline-flex items-center gap-1.5">
               <Pin n={6} className="absolute -top-3 -right-1 z-10" />
-              Справка
+              <svg className="w-3 h-3" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M2.5 3.5A1.5 1.5 0 0 1 4 2h3a1 1 0 0 1 1 1v10.5a.5.5 0 0 1-.8.4A2.99 2.99 0 0 0 5.4 13H3.5a1 1 0 0 1-1-1V3.5Zm11 0A1.5 1.5 0 0 0 12 2H9a1 1 0 0 0-1 1v10.5a.5.5 0 0 0 .8.4a2.99 2.99 0 0 1 1.8-.9h1.9a1 1 0 0 0 1-1V3.5Z" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>Справка</span>
             </span>
           </div>
         </div>
@@ -157,10 +235,10 @@ export function StudioHeaderSchematic() {
         items={[
           { n: 1, title: 'Логотип Numerical Studio v2.0', desc: 'Клик плавно прокручивает рабочую сцену в самое начало страницы.' },
           { n: 2, title: 'Живой индикатор API (пинг в мс)', desc: 'Каждые 30с опрашивает GET /api/health (зелёный — SymPy активен, красный — OFFLINE). Клик делает внеочередной пинг.' },
-          { n: 3, title: 'Переключатель 4 модулей (клавиши 1–4)', desc: 'Плавная скользящая плашка между «ЛР №1», «Интегралы», «ОДУ» и «СЛАУ» без потери введённых данных на других вкладках.' },
-          { n: 4, title: 'Командная палитра (⌘K / Ctrl+K)', desc: 'Мгновенный поиск по всем модулям, пресетам ЛР №1, смене темы и студийных акцентов с клавиатуры.' },
+          { n: 3, title: 'Навигация 4 модулей (клавиши 1–4)', desc: 'Плавная скользящая плашка с акцентной полоской между «ЛР №1», «Интегралы», «ОДУ» и «СЛАУ» без потери состояния на скрытых вкладках.' },
+          { n: 4, title: 'Командная палитра (⌘K / Ctrl+K)', desc: 'Мгновенный поиск по модулям, пресетам ЛР №1, темам и акцентам с клавиатуры.' },
           { n: 5, title: 'Поповер «Вид» (Настройки студии)', desc: 'Темы Graphite / Frost, 4 акцента (Lime / Ice / Mint / Amber), тумблеры «Сетка фона» и «Тактильный звук».' },
-          { n: 6, title: 'Кнопка «Справка» (клавиша ?)', desc: 'Открывает этот математический справочник сразу на разделе текущего активного модуля.' },
+          { n: 6, title: 'Кнопка «Справка» (клавиша ?)', desc: 'Открывает этот справочник сразу на разделе активного модуля.' },
         ]}
       />
     </div>
@@ -168,149 +246,188 @@ export function StudioHeaderSchematic() {
 }
 
 /**
- * 2. Схема устройства экрана ЛР №1 · Задача 1 («Полёт болида»).
+ * 2. Схема устройства экрана ЛР №1 · Задача 1 («Полёт болида») — 100% копия ModelingWorkspace + BolideFlightSim.
  */
 export function BolideWorkspaceSchematic() {
   return (
     <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="m-ch-tag">UI MAP · ЛР №1 · БОЛИД</span>
-        <span className="m-label">Расположение блоков, графиков и кнопок</span>
+        <span className="m-label">Точная схема всех блоков Задачи 1</span>
       </div>
 
       <div className="apple-canvas m-scope-frame rounded-xl p-4 space-y-3 overflow-x-auto apple-scroll">
-        <div className="min-w-[600px] space-y-3">
-          {/* Верхний ряд: 4 KPI */}
+        <div className="min-w-[640px] space-y-3">
+          {/* 1. 4 KPI-карточки в точности как в ModelingWorkspace */}
           <div className="relative grid grid-cols-4 gap-2">
             <Pin n={1} className="absolute -top-2.5 -left-1.5 z-10" />
-            {[
-              { lbl: 'ЭТАЛОН', kbd: 't_точн', val: '116.2872 ч', accent: false },
-              { lbl: '● СИМПСОН', kbd: 'n = 16', val: '116.2773 ч', accent: true },
-              { lbl: 'УДВОЕНИЕ', kbd: 'δS ≤ ε', val: 'N = 16', accent: false },
-              { lbl: 'АНАЛИТ. ЧАСТЬ', kbd: 't_ан', val: '122.87 ч', accent: false },
-            ].map((k) => (
-              <div
-                key={k.lbl}
-                className="rounded-xl p-2.5 border"
-                style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-              >
-                <div className="flex items-center justify-between gap-1 text-[9px] font-mono" style={{ color: 'var(--m-ink-3)' }}>
-                  <span>{k.lbl}</span>
-                  <span className="m-kbd text-[8px] py-0 px-1">{k.kbd}</span>
-                </div>
-                <div
-                  className="text-xs font-mono font-semibold mt-1"
-                  style={{ color: k.accent ? 'var(--m-accent-ink)' : 'var(--m-ink)' }}
-                >
-                  {k.val}
-                </div>
+            <div className="apple-kpi-card rounded-xl p-2.5">
+              <div className="flex items-center justify-between gap-1">
+                <span className="m-label text-[8.5px]">Эталон</span>
+                <span className="m-kbd text-[8px] py-0 px-1"><Sym base="t" sub="точн" /></span>
               </div>
-            ))}
-          </div>
-
-          {/* Средний ряд: CH-01 (слева) + EQ-01 (справа) */}
-          <div className="grid grid-cols-12 gap-2.5">
-            <div
-              className="col-span-7 relative rounded-xl p-3 border space-y-2"
-              style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-            >
-              <Pin n={3} className="absolute -top-2.5 -left-1.5 z-10" />
-              <div className="flex items-center justify-between gap-1.5">
-                <span className="text-[9px] font-mono font-semibold" style={{ color: 'var(--m-accent-ink)' }}>
-                  ● CH-01 · INTEGRAND
-                </span>
-                <span
-                  className="relative text-[9px] font-mono px-1.5 py-0.5 rounded border"
-                  style={{ backgroundColor: 'var(--m-ember-soft)', borderColor: 'var(--m-ember)', color: 'var(--m-ember-ink)' }}
-                >
-                  <Pin n={2} className="absolute -top-2.5 -right-2 z-10" />
-                  + Показать 1/√(1−u)
-                </span>
-              </div>
-              <svg viewBox="0 0 320 76" className="w-full h-auto block">
-                <line x1="20" y1="62" x2="306" y2="62" stroke="var(--m-ink-4)" strokeOpacity="0.35" />
-                <line x1="20" y1="10" x2="20" y2="62" stroke="var(--m-ink-4)" strokeOpacity="0.35" />
-                {/* Пунктирная кривая особенности 1/sqrt(1-u) */}
-                <path
-                  d="M 24 58 Q 210 52, 278 36 T 302 8"
-                  fill="none"
-                  stroke="var(--m-ember)"
-                  strokeWidth="1.4"
-                  strokeDasharray="4 3"
-                />
-                {/* Гладкая регуляризованная кривая */}
-                <path
-                  d="M 24 58 Q 110 22, 302 18"
-                  fill="none"
-                  stroke="var(--m-accent-ink)"
-                  strokeWidth="2.2"
-                />
-                {/* Перекрестие наведения */}
-                <line x1="168" y1="10" x2="168" y2="62" stroke="var(--m-accent)" strokeDasharray="2 2" strokeOpacity="0.7" />
-                <circle cx="168" cy="24" r="3.5" fill="var(--m-accent)" />
-                <text x="168" y="73" textAnchor="middle" fontSize="8" fill="var(--m-ink-3)" className="font-mono">
-                  u = r / R → (наведите курсор для высоты r в км)
-                </text>
-              </svg>
+              <div className="text-xs font-mono font-semibold mt-1">116.2872 ч</div>
+              <div className="text-[9px] font-mono mt-0.5" style={{ color: 'var(--m-ink-3)' }}>≈ 4.845 сут</div>
             </div>
 
-            <div
-              className="col-span-5 relative rounded-xl p-3 border flex flex-col justify-between"
-              style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)' }}
-            >
-              <Pin n={4} className="absolute -top-2.5 -right-1.5 z-10" />
-              <div className="flex items-center justify-between text-[9px] font-mono" style={{ color: 'var(--m-ink-3)' }}>
-                <span>РАБОЧАЯ МОДЕЛЬ</span>
-                <span style={{ color: 'var(--m-accent-ink)' }}>● EQ-01</span>
+            <div className="apple-kpi-card rounded-xl p-2.5">
+              <div className="flex items-center justify-between gap-1">
+                <span className="inline-flex items-center gap-1"><span className="m-led !w-[5px] !h-[5px]" /><span className="m-label text-[8.5px]">Симпсон</span></span>
+                <span className="m-kbd text-[8px] py-0 px-1"><V>n</V> = 16</span>
               </div>
-              <div className="text-center font-serif text-xs py-2">
-                t = t<sub>ан,1</sub> − K<sub>t</sub> ∫ g₁(u) du
+              <div className="text-xs font-mono font-semibold mt-1" style={{ color: 'var(--m-accent-ink)' }}>116.2773 ч</div>
+              <div className="text-[9px] font-mono mt-0.5" style={{ color: 'var(--m-ink-3)' }}>δ = 0.0085%</div>
+            </div>
+
+            <div className="apple-kpi-card rounded-xl p-2.5">
+              <div className="flex items-center justify-between gap-1">
+                <span className="m-label text-[8.5px]">Удвоение</span>
+                <span className="m-kbd text-[8px] py-0 px-1">δ<V>S</V> ≤ ε</span>
               </div>
-              <div className="text-[9px] font-mono flex justify-between" style={{ color: 'var(--m-ink-3)' }}>
-                <span>K_t ≈ 74.1 ч</span>
-                <span>u₀ = 0.0166</span>
+              <div className="text-xs font-mono font-semibold mt-1"><V>N</V> = 16</div>
+              <div className="text-[9px] font-mono mt-0.5" style={{ color: 'var(--m-ink-3)' }}>116.2773 ч</div>
+            </div>
+
+            <div className="apple-kpi-card rounded-xl p-2.5">
+              <div className="flex items-center justify-between gap-1">
+                <span className="m-label text-[8.5px]">Аналит. часть</span>
+                <span className="m-kbd text-[8px] py-0 px-1"><Sym base="t" sub="ан" /></span>
               </div>
+              <div className="text-xs font-mono font-semibold mt-1">122.87 ч</div>
+              <div className="text-[9px] font-mono mt-0.5" style={{ color: 'var(--m-ink-3)' }}>φ₁ = 7.40°</div>
             </div>
           </div>
 
-          {/* Нижний ряд: SIM-01 трек + таблица + мост */}
-          <div className="grid grid-cols-12 gap-2.5">
-            <div
-              className="col-span-7 relative rounded-xl p-3 border space-y-1.5"
-              style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-            >
-              <Pin n={5} className="absolute -top-2.5 -left-1.5 z-10" />
-              <div className="flex items-center justify-between gap-2 text-[9px] font-mono">
-                <span style={{ color: 'var(--m-accent-ink)' }}>● SIM-01 · ORBITAL FALL</span>
-                <span style={{ color: 'var(--m-ink-3)' }}>[▶ Пуск] [1× 2× 4×] [Финал 96%]</span>
+          {/* 2. Объединённая карточка CH-01 · INTEGRAND + EQ-01 · MODEL (в точности как в ЛР №1!) */}
+          <div className="apple-card rounded-xl p-3 grid grid-cols-12 gap-2.5 items-stretch">
+            <div className="col-span-7 relative">
+              <Pin n={3} className="absolute -top-2.5 -left-1.5 z-20" />
+              <div className="apple-canvas m-scope-frame rounded-xl p-2.5 h-full flex flex-col justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8.5px]">CH-01 · INTEGRAND</span>
+                    <span className="text-[9.5px]" style={{ color: 'var(--m-ink-2)' }}>Подынтегральная функция</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="inline-flex items-center gap-1">
+                      <Pin n={2} />
+                      <span
+                        className="px-1.5 py-0.5 rounded-md text-[8.5px] font-mono border"
+                        style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)', color: 'var(--m-ink-3)' }}
+                      >
+                        + Показать 1/√(1−u)
+                      </span>
+                    </span>
+                    <span className="text-[9px] font-mono" style={{ color: 'var(--m-accent-ink)' }}>[0.0166; 1.0000]</span>
+                  </div>
+                </div>
+                {/* Реальная форма регуляризованной кривой болида: отрицательная (-30.6 → 0.0) с градиентом к y=0 */}
+                <svg viewBox="0 0 340 88" className="w-full h-auto block">
+                  <defs>
+                    <linearGradient id="doc-bolide-fill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--m-accent)" stopOpacity="0.26" />
+                      <stop offset="100%" stopColor="var(--m-accent)" stopOpacity="0.02" />
+                    </linearGradient>
+                  </defs>
+                  {/* Оси и нулевая линия y = 0 наверху */}
+                  <line x1="30" y1="16" x2="326" y2="16" stroke="var(--m-ink-3)" strokeOpacity="0.45" />
+                  <line x1="30" y1="10" x2="30" y2="70" stroke="var(--m-ink-4)" strokeOpacity="0.3" />
+                  <line x1="30" y1="70" x2="326" y2="70" stroke="var(--m-ink-4)" strokeOpacity="0.3" />
+                  <text x="26" y="18" textAnchor="end" fontSize="7.5" fill="var(--m-ink-3)" className="font-mono">0.0</text>
+                  <text x="26" y="70" textAnchor="end" fontSize="7.5" fill="var(--m-ink-3)" className="font-mono">−30.6</text>
+                  {/* Заливка от кривой к оси y=0 */}
+                  <path d="M 32 66 C 85 28, 175 18, 324 16 L 324 16 L 32 16 Z" fill="url(#doc-bolide-fill)" />
+                  {/* Пунктирная оверлей-кривая особенности (при нажатии кнопки) */}
+                  <path d="M 32 66 C 170 60, 275 46, 322 10" fill="none" stroke="var(--m-ember)" strokeWidth="1.2" strokeDasharray="4 3" strokeOpacity="0.75" />
+                  {/* Гладкая кривая регуляризации 1-го порядка (-30.6 → 0) */}
+                  <path d="M 32 66 C 85 28, 175 18, 324 16" fill="none" stroke="var(--m-accent-ink)" strokeWidth="2.2" strokeLinecap="round" />
+                  <circle cx="32" cy="66" r="2.8" fill="var(--m-accent)" />
+                  <circle cx="324" cy="16" r="2.8" fill="var(--m-accent)" />
+                  {/* Перекрестие при наведении */}
+                  <line x1="168" y1="10" x2="168" y2="70" stroke="var(--m-accent)" strokeDasharray="2 2" strokeOpacity="0.65" />
+                  <circle cx="168" cy="24" r="3.4" fill="var(--m-accent)" />
+                  <text x="32" y="82" fontSize="7.5" fill="var(--m-ink-3)" className="font-mono">0.0166</text>
+                  <text x="178" y="82" textAnchor="middle" fontSize="7.5" fill="var(--m-ink-3)" className="font-mono">u = r / R →</text>
+                  <text x="324" y="82" textAnchor="end" fontSize="7.5" fill="var(--m-ink-3)" className="font-mono">1.0000</text>
+                </svg>
               </div>
-              <svg viewBox="0 0 320 38" className="w-full h-auto block">
-                <circle cx="28" cy="19" r="10" fill="#2563EB" stroke="#93C5FD" strokeWidth="1" />
-                <line x1="42" y1="19" x2="300" y2="19" stroke="var(--m-ink-4)" strokeDasharray="3 3" />
-                <line x1="120" y1="19" x2="178" y2="19" stroke="var(--m-accent)" strokeWidth="3" strokeOpacity="0.6" />
-                <circle cx="120" cy="19" r="4" fill="var(--m-accent)" />
-                <circle cx="300" cy="19" r="3" fill="none" stroke="var(--m-ink-3)" />
-                <text x="120" y="9" textAnchor="middle" fontSize="8" fill="var(--m-accent-ink)" className="font-mono">v(t) км/с</text>
-              </svg>
             </div>
 
-            <div
-              className="col-span-5 relative rounded-xl p-3 border flex flex-col justify-between gap-1.5"
-              style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-            >
-              <Pin n={6} className="absolute -top-2.5 -right-1.5 z-10" />
-              <div className="flex items-center justify-between text-[9px] font-mono">
-                <span className="font-semibold">Сравнение 9 методов</span>
-                <span style={{ color: 'var(--m-ink-3)' }}>[MD] [CSV]</span>
-              </div>
-              <div className="space-y-1 text-[9px] font-mono">
-                <div className="flex justify-between px-1.5 py-0.5 rounded" style={{ backgroundColor: 'var(--apple-blue-tint)', color: 'var(--m-accent-ink)' }}>
-                  <span>Симпсон (n=16)</span><span>0.0085% · Лучший</span>
+            <div className="col-span-5 relative">
+              <Pin n={4} className="absolute -top-2.5 -right-1.5 z-20" />
+              <div className="apple-well m-scope-frame rounded-xl p-2.5 h-full flex flex-col justify-between gap-2">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="m-label text-[8px]">Рабочая математическая модель</span>
+                  <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8.5px]">EQ-01 · MODEL</span>
                 </div>
-                <div className="flex justify-between px-1.5 py-0.5 rounded" style={{ backgroundColor: 'var(--m-well)', color: 'var(--m-ink-3)' }}>
-                  <span>Левые (n=16)</span><span>0.8078% · Худший</span>
+                <div className="text-center font-serif text-[11px] flex items-center justify-center py-1">
+                  <V>t</V>
+                  <span className="mx-1">=</span>
+                  <Sym base="t" sub="ан,1" />
+                  <span className="mx-1">−</span>
+                  <Sym base="K" sub="t" />
+                  <span className="mx-0.5"><Integral lower={<Sym base="u" sub="0" />} upper="1" /></span>
+                  <Frac compact num={<>(1−<V>u</V>)<sup>3/2</sup></>} den={<>2(1+<Sqrt><V>u</V></Sqrt>)<sup>2</sup></>} />
+                  <span className="ml-0.5"><V>du</V></span>
+                </div>
+                <div className="text-[8.5px] font-mono flex justify-between pt-1 border-t" style={{ borderColor: 'var(--m-border-subtle)', color: 'var(--m-ink-3)' }}>
+                  <span><Sym base="K" sub="t" /> ≈ 74.0983 ч</span>
+                  <span><Sym base="u" sub="0" /> = 0.016592</span>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* 3. Полноширинная карточка SIM-01 · ORBITAL FALL (100% как BolideFlightSim.jsx) */}
+          <div className="relative apple-card rounded-xl p-3 space-y-2">
+            <Pin n={5} className="absolute -top-2.5 -left-1.5 z-10" />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8.5px]">SIM-01 · ORBITAL FALL</span>
+                <span className="text-[11px] font-semibold">Симуляция падения болида на Землю</span>
+              </div>
+              <div className="flex items-center gap-1 text-[9px]">
+                <span className="apple-btn-primary px-2 py-0.5 font-semibold">▶ Пуск</span>
+                <span className="apple-btn-secondary px-1.5 py-0.5 font-mono" style={{ color: 'var(--m-accent-ink)', borderColor: 'rgba(var(--m-accent-rgb), 0.45)' }}>1×</span>
+                <span className="apple-btn-secondary px-1.5 py-0.5 font-mono">2×</span>
+                <span className="apple-btn-secondary px-1.5 py-0.5 font-mono">4×</span>
+                <span className="apple-btn-secondary px-2 py-0.5 font-mono">Финал 96%</span>
+              </div>
+            </div>
+            <div className="apple-canvas rounded-lg px-2 py-1">
+              <svg viewBox="0 0 580 42" className="w-full h-auto block">
+                <circle cx="38" cy="21" r="11" fill="#1D4ED8" stroke="#93C5FD" strokeWidth="1" />
+                <line x1="56" y1="21" x2="546" y2="21" stroke="var(--m-ink-4)" strokeDasharray="4 4" />
+                <line x1="192" y1="21" x2="262" y2="21" stroke="var(--m-accent)" strokeWidth="3.5" strokeOpacity="0.65" strokeLinecap="round" />
+                <circle cx="192" cy="21" r="4.2" fill="var(--m-accent)" />
+                <circle cx="546" cy="21" r="3" fill="none" stroke="var(--m-ink-3)" />
+                <text x="192" y="10" textAnchor="middle" fontSize="8.5" fill="var(--m-accent-ink)" className="font-mono">2.87 км/с</text>
+                <text x="546" y="10" textAnchor="middle" fontSize="8" fill="var(--m-ink-3)" className="font-mono">Старт R (v=0)</text>
+              </svg>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5 text-[8.5px] font-mono">
+              <div className="apple-well rounded-lg px-2 py-1"><span style={{ color: 'var(--m-ink-3)' }}>РАССТОЯНИЕ r(t)</span><div className="font-semibold">49 120 км</div></div>
+              <div className="apple-well rounded-lg px-2 py-1"><span style={{ color: 'var(--m-ink-3)' }}>СКОРОСТЬ v(t)</span><div className="font-semibold" style={{ color: 'var(--m-accent-ink)' }}>2.872 км/с</div></div>
+              <div className="apple-well rounded-lg px-2 py-1"><span style={{ color: 'var(--m-ink-3)' }}>УСКОРЕНИЕ g(r)</span><div className="font-semibold">0.165 м/с²</div></div>
+              <div className="apple-well rounded-lg px-2 py-1"><span style={{ color: 'var(--m-ink-3)' }}>ФИЗИКА</span><div className="font-semibold">Лавинный разгон</div></div>
+            </div>
+          </div>
+
+          {/* 4. Полноширинная таблица сравнения 9 методов */}
+          <div className="relative apple-card rounded-xl p-3 space-y-1.5">
+            <Pin n={6} className="absolute -top-2.5 -right-1.5 z-10" />
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold">Сравнение численных методов (9 алгоритмов)</span>
+              <div className="flex items-center gap-1.5 text-[9px]">
+                <span className="apple-btn-secondary px-2 py-0.5">Копировать MD</span>
+                <span className="apple-btn-secondary px-2 py-0.5">Экспорт CSV</span>
+              </div>
+            </div>
+            <div className="grid grid-cols-6 gap-2 text-[8.5px] font-mono px-2 py-1 border-b" style={{ borderColor: 'var(--m-border-subtle)', color: 'var(--m-ink-3)' }}>
+              <span className="col-span-2">Метод / Алгоритм</span><span>Шаг / n</span><span className="text-right">Результат (ч)</span><span className="text-right">Отн. погр. (δ)</span><span className="text-right">Оценка</span>
+            </div>
+            <div className="grid grid-cols-6 gap-2 text-[9px] font-mono px-2 py-1 rounded-lg" style={{ backgroundColor: 'var(--apple-blue-tint)' }}>
+              <span className="col-span-2 font-sans font-medium">Метод Симпсона (парабол)</span><span>n=16</span><span className="text-right font-semibold">116.277334</span><span className="text-right">0.0085%</span><span className="text-right font-semibold" style={{ color: 'var(--m-accent-ink)' }}>Лучший</span>
             </div>
           </div>
         </div>
@@ -318,12 +435,12 @@ export function BolideWorkspaceSchematic() {
 
       <CalloutLegend
         items={[
-          { n: 1, title: '4 карточки KPI (Эталон, Симпсон, Удвоение, t_ан)', desc: 'Показывают аналитический эталон t_точн = 116.2872 ч, точность Симпсона при n=16, итоговое N по правилу δS ≤ ε и выделенную аналитическую часть.' },
-          { n: 2, title: 'Кнопка «+ Показать 1/√(1−u)»', desc: 'Накладывает оранжевую пунктирную кривую исходной особенности поверх регуляризованного остатка — сразу видна разница между сингулярной и гладкой функцией.' },
-          { n: 3, title: 'Осциллограф CH-01 · INTEGRAND', desc: 'Отображает подынтегральную функцию текущей стратегии. При наведении мыши рисует перекрестие и выводит u = r/R, высоту r в км и значение f(u).' },
-          { n: 4, title: 'Блок «Рабочая математическая модель» (EQ-01)', desc: 'Автоматически перестраивает точную формулу, пределы, константу K_t и аналитическую часть при переключении стратегии в левой панели.' },
-          { n: 5, title: 'Симуляция падения болида (SIM-01)', desc: 'Кнопки «▶ Пуск», скорости 1×/2×/4×, «Финал 96%» и ползунок времени. Отображает реальную траекторию к Земле и 4 прибора: r(t), v(t), g(r) и физику особенности.' },
-          { n: 6, title: 'Таблица 9 методов + кнопки «Копировать MD» / «CSV»', desc: 'Сравнивает 5 постоянных схем, удвоение Симпсона/трапеций, Рунге и адаптив. Подсвечивает лучший/худший результат и экспортирует таблицу в Markdown или Excel.' },
+          { n: 1, title: '4 карточки KPI (Эталон, Симпсон, Удвоение, t_ан)', desc: 'Показывают аналитический эталон 116.2872 ч (≈ 4.845 сут), результат Симпсона при n=16 (с LED-индикатором), итоговое N по правилу δS ≤ ε и выделенную аналитическую часть t_ан.' },
+          { n: 2, title: 'Кнопка «+ Показать 1/√(1−u)»', desc: 'Накладывает оранжевую пунктирную кривую исходной особенности поверх гладкой регуляризованной функции (при включении подсвечивается оранжевым и меняется на «− Скрыть особенность»).' },
+          { n: 3, title: 'Осциллограф CH-01 · INTEGRAND', desc: 'График текущей подынтегральной функции (для регуляризации — отрицательный гладкий остаток от −30.6 до 0). Наведение мыши включает перекрестие с выводом u, высоты r в км и f(u).' },
+          { n: 4, title: 'Карточка EQ-01 · MODEL', desc: 'Отображает точную формулу, пределы, константу Kₜ и u₀ активной стратегии (обновляется мгновенно при смене способа в левой панели).' },
+          { n: 5, title: 'Симуляция падения болида (SIM-01)', desc: 'Кнопки «▶ Пуск», скорости 1×/2×/4×, быстрый прыжок «Финал 96%», ползунок времени и 4 живых прибора телеметрии: r(t), v(t), g(r) и физика особенности.' },
+          { n: 6, title: 'Таблица «Сравнение численных методов» + MD / CSV', desc: 'Все 9 алгоритмов с оценками Лучший / Средний / Худший, типографической записью погрешностей (9.83·10⁻³), копированием в Markdown и выгрузкой CSV.' },
         ]}
       />
     </div>
@@ -331,102 +448,138 @@ export function BolideWorkspaceSchematic() {
 }
 
 /**
- * 3. Схема 2D-сечения (CH-02) и 3D-катеноида (3D · CATENOID) — ЛР №1 · Задача 2.
+ * 3. Схема 2D-профиля (CH-02) и 3D-катеноида (3D · CATENOID) — 100% копия CatenarySolidChart + Catenary3DViewer.
  */
 export function Catenary3DSchematic() {
   return (
     <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="m-ch-tag">UI MAP · 3D CATENOID</span>
-        <span className="m-label">Управление 2D-профилем и 3D-моделью вращения</span>
+        <span className="m-label">Точная схема 2D-профиля и 3D-просмотрщика</span>
       </div>
 
-      <div className="apple-canvas m-scope-frame rounded-xl p-4 overflow-x-auto apple-scroll">
-        <div className="min-w-[580px] grid grid-cols-12 gap-3">
-          {/* Левая часть: 2D профиль CH-02 */}
-          <div
-            className="col-span-5 relative rounded-xl p-3 border flex flex-col justify-between"
-            style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-          >
-            <Pin n={1} className="absolute -top-2.5 -left-1.5 z-10" />
-            <div className="text-[9px] font-mono" style={{ color: 'var(--m-accent-ink)' }}>
-              ● CH-02 · 3D PROFILE
+      <div className="apple-canvas m-scope-frame rounded-xl p-4 space-y-3 overflow-x-auto apple-scroll">
+        <div className="min-w-[620px] space-y-3">
+          {/* Верхняя карточка: CH-02 · 3D PROFILE + EQ-02 · SOLID */}
+          <div className="apple-card rounded-xl p-3 grid grid-cols-12 gap-2.5 items-stretch">
+            <div className="col-span-7 relative">
+              <Pin n={1} className="absolute -top-2.5 -left-1.5 z-20" />
+              <div className="apple-canvas m-scope-frame rounded-xl p-2.5 h-full">
+                <div className="flex items-center justify-between gap-1.5 mb-1">
+                  <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8.5px]">CH-02 · 3D PROFILE</span>
+                  <span className="text-[9px] font-mono" style={{ color: 'var(--m-accent-ink)' }}>a = 1, x ∈ [0; 1]</span>
+                </div>
+                <svg viewBox="0 0 320 92" className="w-full h-auto block">
+                  <defs>
+                    <linearGradient id="doc-cat-vol" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--m-accent)" stopOpacity="0.28" />
+                      <stop offset="30%" stopColor="#ffffff" stopOpacity="0.18" />
+                      <stop offset="55%" stopColor="var(--m-accent)" stopOpacity="0.06" />
+                      <stop offset="100%" stopColor="var(--m-accent)" stopOpacity="0.3" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="22" y1="46" x2="306" y2="46" stroke="var(--m-ink-3)" strokeDasharray="5 3" strokeOpacity="0.55" />
+                  <path d="M 32 27 Q 168 24, 298 11 L 298 81 Q 168 68, 32 65 Z" fill="url(#doc-cat-vol)" />
+                  {/* 5 опорных эллипсов сечений */}
+                  {[0, 0.25, 0.5, 0.75, 1].map((f) => {
+                    const cx = 32 + f * 266;
+                    const ry = 19 + f * f * 16;
+                    return (
+                      <ellipse
+                        key={f}
+                        cx={cx}
+                        cy="46"
+                        rx={Math.min(9, ry * 0.22)}
+                        ry={ry}
+                        fill="none"
+                        stroke="var(--m-accent-ink)"
+                        strokeOpacity="0.35"
+                        strokeWidth="1"
+                        strokeDasharray={f === 0 || f === 1 ? undefined : '2 2'}
+                      />
+                    );
+                  })}
+                  <path d="M 32 27 Q 168 24, 298 11" fill="none" stroke="var(--m-accent-ink)" strokeWidth="2.1" />
+                  <path d="M 32 65 Q 168 68, 298 81" fill="none" stroke="var(--m-accent-ink)" strokeWidth="1.4" strokeDasharray="4 3" strokeOpacity="0.6" />
+                  {/* Живой диск сечения под курсором */}
+                  <ellipse cx="176" cy="46" rx="7" ry="24" fill="var(--m-accent)" fillOpacity="0.24" stroke="var(--m-accent)" strokeWidth="1.8" />
+                  <line x1="176" y1="46" x2="176" y2="22" stroke="var(--m-accent)" strokeWidth="1.4" />
+                  <circle cx="176" cy="22" r="3" fill="var(--m-accent)" />
+                </svg>
+              </div>
             </div>
-            <svg viewBox="0 0 210 105" className="w-full h-auto block my-1">
-              <line x1="14" y1="52" x2="198" y2="52" stroke="var(--m-ink-4)" strokeDasharray="4 3" />
-              <path
-                d="M 24 30 Q 108 26, 188 12 L 188 92 Q 108 78, 24 74 Z"
-                fill="var(--m-accent)"
-                fillOpacity="0.14"
-                stroke="var(--m-accent-ink)"
-                strokeWidth="1.6"
-              />
-              {/* Живой выделенный диск сечения под курсором */}
-              <ellipse cx="112" cy="52" rx="7" ry="27" fill="var(--m-accent)" fillOpacity="0.28" stroke="var(--m-accent)" strokeWidth="1.8" />
-              <line x1="112" y1="52" x2="112" y2="25" stroke="var(--m-accent)" strokeWidth="1.5" />
-              <circle cx="112" cy="25" r="3" fill="var(--m-accent)" />
-              <text x="112" y="102" textAnchor="middle" fontSize="8" fill="var(--m-ink-3)" className="font-mono">
-                Q(x) = π·y²(x) под курсором
-              </text>
-            </svg>
+
+            <div className="col-span-5 apple-well m-scope-frame rounded-xl p-2.5 flex flex-col justify-between">
+              <div className="flex items-center justify-between gap-1">
+                <span className="m-label text-[8px]">Аналитическая модель</span>
+                <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8.5px]">EQ-02 · SOLID</span>
+              </div>
+              <div className="text-center font-serif text-[11px] space-y-1 py-1">
+                <div>y(x) = a·ch(x/a)</div>
+                <div>V<sub>точн</sub> = (πa²/4)·(2b + a·sh(2b/a))</div>
+              </div>
+              <div className="text-[8.5px] font-mono flex justify-between pt-1 border-t" style={{ borderColor: 'var(--m-border-subtle)', color: 'var(--m-ink-3)' }}>
+                <span>y(0)=1 → y(1)=1.54</span>
+                <span style={{ color: 'var(--m-accent-ink)' }}>V = 4.419326</span>
+              </div>
+            </div>
           </div>
 
-          {/* Правая часть: 3D-катеноид и панель его кнопок */}
-          <div
-            className="col-span-7 relative rounded-xl p-3 border space-y-2"
-            style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-1.5 text-[9px] font-mono">
-              <span
-                className="relative px-1.5 py-0.5 rounded-lg border flex items-center gap-1.5"
-                style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)' }}
-              >
-                <Pin n={2} className="absolute -top-3 left-2 z-10" />
-                <span className="px-1.5 py-0.5 rounded" style={{ backgroundColor: 'var(--m-raised-solid)', color: 'var(--m-accent-ink)' }}>
-                  Поверхность
-                </span>
-                <span style={{ color: 'var(--m-ink-3)' }}>Каркас</span>
-                <span style={{ color: 'var(--m-ink-3)' }}>Диски (16)</span>
-              </span>
+          {/* Нижняя полноширинная карточка: 3D · CATENOID (100% как Catenary3DViewer.jsx) */}
+          <div className="apple-card rounded-xl p-3 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8.5px]">3D · CATENOID</span>
+                <span className="text-[11px] font-semibold">Интерактивная 3D-модель тела вращения</span>
+              </div>
 
-              <div className="flex items-center gap-1">
-                <span className="relative px-1.5 py-0.5 rounded border" style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)' }}>
-                  <Pin n={3} className="absolute -top-3 left-1 z-10" />
+              <div className="flex items-center gap-1.5 text-[9px]">
+                <span className="relative inline-flex">
+                  <Pin n={2} className="absolute -top-3 left-2 z-10" />
+                  <MiniSegmented items={['Поверхность', 'Каркас', 'Диски (16)']} activeIdx={0} />
+                </span>
+                <span
+                  className="relative apple-btn-secondary px-2 py-1 font-mono"
+                  style={{ color: 'var(--m-accent-ink)', borderColor: 'rgba(var(--m-accent-rgb), 0.45)' }}
+                >
+                  <Pin n={3} className="absolute -top-3 left-1/2 -translate-x-1/2 z-10" />
                   ⏸ Стоп
                 </span>
-                <span className="relative px-1.5 py-0.5 rounded border" style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)' }}>
-                  <Pin n={4} className="absolute -top-3 -right-1 z-10" />
-                  + − Сброс
+                <span className="relative inline-flex items-center gap-1">
+                  <Pin n={4} className="absolute -top-3 left-1/2 -translate-x-1/2 z-10" />
+                  <span className="apple-btn-secondary px-1.5 py-1 font-mono">+</span>
+                  <span className="apple-btn-secondary px-1.5 py-1 font-mono">−</span>
+                  <span className="apple-btn-secondary px-2 py-1">Сброс</span>
                 </span>
               </div>
             </div>
 
-            <div className="relative rounded-lg border p-2" style={{ backgroundColor: 'var(--m-canvas-bg)', borderColor: 'var(--m-border-subtle)' }}>
-              <Pin n={5} className="absolute top-2 left-2 z-10" />
-              <svg viewBox="0 0 260 76" className="w-full h-auto block">
-                <line x1="34" y1="38" x2="228" y2="38" stroke="var(--m-ink-4)" strokeDasharray="3 3" />
-                {[0, 1, 2, 3, 4, 5].map((i) => {
-                  const x = 66 + i * 24;
-                  const ry = 18 + Math.pow((i - 1.5) * 0.65, 2) * 3.5;
-                  return (
-                    <ellipse
-                      key={i}
-                      cx={x}
-                      cy="38"
-                      rx={ry * 0.36}
-                      ry={ry}
-                      fill="var(--m-accent)"
-                      fillOpacity={0.08 + i * 0.02}
-                      stroke="var(--m-accent-ink)"
-                      strokeWidth="1.2"
-                      strokeOpacity="0.85"
-                    />
-                  );
-                })}
-                <text x="234" y="41" fontSize="8" fill="var(--m-ink-3)" className="font-mono">Ox</text>
+            <div className="relative apple-canvas m-scope-frame rounded-xl px-4 py-3">
+              <Pin n={5} className="absolute top-2.5 left-3 z-10" />
+              {/* 3D затененный конус-катеноид с торцевыми кольцами и осью Ox */}
+              <svg viewBox="0 0 560 96" className="w-full h-auto block">
+                <defs>
+                  <linearGradient id="doc-3d-body" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--m-accent)" stopOpacity="0.72" />
+                    <stop offset="32%" stopColor="#ffffff" stopOpacity="0.34" />
+                    <stop offset="68%" stopColor="var(--m-accent)" stopOpacity="0.48" />
+                    <stop offset="100%" stopColor="var(--m-accent)" stopOpacity="0.22" />
+                  </linearGradient>
+                </defs>
+                <line x1="150" y1="48" x2="415" y2="48" stroke="var(--m-ink-3)" strokeDasharray="4 4" strokeOpacity="0.45" />
+                <text x="420" y="51" fontSize="9" fill="var(--m-ink-3)" className="font-mono">Ox →</text>
+                {/* Задний торцевой эллипс (x = 0) */}
+                <ellipse cx="235" cy="48" rx="14" ry="26" fill="var(--m-accent)" fillOpacity="0.16" stroke="var(--m-accent)" strokeWidth="1.4" />
+                {/* Тело катеноида (3D-поверхность) */}
+                <path d="M 235 22 Q 285 20, 336 10 A 19 38 0 0 1 336 86 Q 285 76, 235 74 A 14 26 0 0 1 235 22 Z" fill="url(#doc-3d-body)" stroke="var(--m-accent)" strokeWidth="1.2" strokeOpacity="0.7" />
+                {/* Внутренняя полость переднего торца (x = b) */}
+                <ellipse cx="336" cy="48" rx="19" ry="38" fill="var(--m-canvas-bg)" fillOpacity="0.65" stroke="var(--m-accent)" strokeWidth="1.8" />
+                {/* Тонкая сетка меридианов */}
+                <path d="M 235 34 Q 285 33, 336 28" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="0.8" />
+                <path d="M 235 62 Q 285 63, 336 68" fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth="0.8" />
               </svg>
-              <div className="relative flex justify-between text-[8.5px] font-mono pt-1" style={{ color: 'var(--m-ink-3)' }}>
-                <Pin n={6} className="absolute -bottom-1.5 right-1/2 translate-x-1/2 z-10" />
+              <div className="relative flex justify-between text-[9px] font-mono pt-1" style={{ color: 'var(--m-ink-3)' }}>
+                <Pin n={6} className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 z-10" />
                 <span>YAW −33° · PITCH 19° · ZOOM 1.00×</span>
                 <span style={{ color: 'var(--m-accent-ink)' }}>V = 4.419326 ед³</span>
               </div>
@@ -437,12 +590,12 @@ export function Catenary3DSchematic() {
 
       <CalloutLegend
         items={[
-          { n: 1, title: '2D-профиль вращения (CH-02)', desc: 'Показывает верхнюю и зеркальную ветви цепной линии. Наведение мыши выделяет вертикальный диск сечения и считает его радиус y(x) и площадь Q(x) = πy².' },
-          { n: 2, title: 'Режимы 3D-рендера (Поверхность / Каркас / Диски)', desc: 'Переключает гладкий катеноид с направленным светом, чертёжную проволочную сетку (Wireframe) и аппроксимацию n цилиндрическими дисками Римана.' },
-          { n: 3, title: 'Кнопка «⏸ Стоп / ▶ Вращать»', desc: 'Управляет плавным автоматическим вращением 3D-фигуры вокруг вертикальной оси.' },
-          { n: 4, title: 'Масштаб «+ / −» и «Сброс»', desc: 'Приближает или отдаляет камеру (0.65×..1.85×), а «Сброс» или двойной клик по холсту возвращает исходный ракурс.' },
-          { n: 5, title: 'Свободное 3D-вращение мышкой (360°)', desc: 'Зажмите левую кнопку мыши (или палец) на 3D-холсте и вращайте катеноид в любую сторону — видно даже внутреннюю полость.' },
-          { n: 6, title: 'Нижний HUD углов и объёма', desc: 'Отображает текущие углы камеры YAW / PITCH, масштаб ZOOM и точный объём V (в режиме «Диски» — число цилиндров суммы Римана).' },
+          { n: 1, title: '2D-профиль вращения (CH-02)', desc: 'Показывает цепную линию с 5 опорными сечениями и объёмным бликом. Наведение мыши подсвечивает вертикальный диск и выводит x, радиус y(x) и площадь Q(x) = πy².' },
+          { n: 2, title: 'Переключатель режимов 3D-рендера', desc: 'Скользящая плашка: «Поверхность» (гладкий 3D-катеноид со светом), «Каркас» (CAD-сетка меридианов/параллелей) и «Диски (n)» (сумма Римана из n цилиндров).' },
+          { n: 3, title: 'Кнопка «⏸ Стоп / ▶ Вращать»', desc: 'Включает или останавливает плавное автоматическое вращение 3D-тела.' },
+          { n: 4, title: 'Кнопки «+», «−» и «Сброс»', desc: 'Приближение и отдаление камеры (0.65×..1.85×), а «Сброс» (или двойной клик по холсту) возвращает исходный ракурс.' },
+          { n: 5, title: 'Свободное 3D-вращение мышкой (360°)', desc: 'Зажмите левую кнопку мыши прямо на 3D-холсте и вращайте катеноид под любым углом — прорисовывается даже внутренняя полость.' },
+          { n: 6, title: 'Нижний HUD углов и объёма', desc: 'В реальном времени показывает углы камеры YAW / PITCH, масштаб ZOOM и точный объём V (либо число цилиндров суммы Римана).' },
         ]}
       />
     </div>
@@ -450,82 +603,106 @@ export function Catenary3DSchematic() {
 }
 
 /**
- * 4. Схема Log-Log лаборатории сходимости (CH-05) — для «ЛР №1» и «Интегралы».
+ * 4. Схема Log-Log лаборатории сходимости (100% копия ConvergenceLab.jsx).
  */
 export function ConvergenceLabSchematic() {
   return (
     <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="m-ch-tag">UI MAP · CH-05 · LOG-LOG</span>
-        <span className="m-label">Как читать график сходимости и порядок точности p</span>
+        <span className="m-label">Точная схема лаборатории сходимости</span>
       </div>
 
       <div className="apple-canvas m-scope-frame rounded-xl p-4 space-y-2.5 overflow-x-auto apple-scroll">
-        <div className="min-w-[560px] space-y-2.5">
-          {/* Бейджи порядка точности p */}
-          <div className="relative flex flex-wrap items-center gap-1.5 text-[9.5px] font-mono pt-1">
-            <Pin n={1} className="mr-1" />
-            {[
-              { name: 'Левые', p: '1.00', color: '#F59E0B' },
-              { name: 'Средние', p: '2.00', color: '#A78BFA' },
-              { name: 'Трапеции', p: '2.00', color: '#38BDF8' },
-              { name: 'Симпсон', p: '4.00', color: 'var(--m-accent-ink)' },
-            ].map((b) => (
-              <span
-                key={b.name}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border"
-                style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-              >
-                <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: b.color }} />
-                <span>{b.name}:</span>
-                <b style={{ color: b.color }}>p ≈ {b.p}</b>
-              </span>
-            ))}
+        <div className="min-w-[600px] apple-card rounded-xl p-3 space-y-2.5">
+          {/* Точная шапка: CH-05 + заголовок + 4 бейджа эмпирического порядка p */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8.5px]">CH-05 · LOG-LOG CONVERGENCE</span>
+              <span className="text-[11px] font-semibold">Лаборатория сходимости</span>
+            </div>
+            <div className="relative flex flex-wrap items-center gap-1 text-[9px] font-mono">
+              <Pin n={1} className="mr-0.5" />
+              {[
+                { name: 'Левые прям.', p: '1.00', color: '#F59E0B' },
+                { name: 'Средние прям.', p: '2.00', color: '#A78BFA' },
+                { name: 'Трапеции', p: '2.00', color: '#38BDF8' },
+                { name: 'Симпсон', p: '4.00', color: 'var(--m-accent-ink)' },
+              ].map((b) => (
+                <span
+                  key={b.name}
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border"
+                  style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)' }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: b.color }} />
+                  <span>{b.name}:</span>
+                  <b style={{ color: b.color }}>p ≈ {b.p}</b>
+                </span>
+              ))}
+            </div>
           </div>
 
-          {/* График наклонов O(h¹), O(h²), O(h⁴) + всплывающий HUD */}
-          <div className="relative rounded-lg border p-2" style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}>
+          {/* Точный Log-Log SVG холст со всеми узловыми точками и 4-строчным HUD */}
+          <div className="relative apple-canvas m-scope-frame rounded-xl p-2">
             <Pin n={2} className="absolute top-6 left-2 z-10" />
             <Pin n={3} className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10" />
-            <Pin n={4} className="absolute top-12 left-[34%] z-10" />
-            <Pin n={5} className="absolute top-2 right-2 z-10" />
+            <Pin n={4} className="absolute top-12 left-[31%] z-10" />
+            <Pin n={5} className="absolute top-2.5 right-3 z-10" />
 
-            <svg viewBox="0 0 540 132" className="w-full h-auto block">
-              <line x1="56" y1="14" x2="56" y2="108" stroke="var(--m-ink-4)" strokeOpacity="0.45" />
-              <line x1="56" y1="108" x2="518" y2="108" stroke="var(--m-ink-4)" strokeOpacity="0.45" />
-              {[24, 52, 80, 106].map((y, idx) => (
+            <svg viewBox="0 0 560 144" className="w-full h-auto block">
+              <line x1="56" y1="14" x2="56" y2="116" stroke="var(--m-ink-4)" strokeOpacity="0.4" />
+              <line x1="56" y1="116" x2="540" y2="116" stroke="var(--m-ink-4)" strokeOpacity="0.4" />
+              {[22, 52, 82, 112].map((y, idx) => (
                 <g key={y}>
-                  <line x1="56" y1={y} x2="518" y2={y} stroke="var(--m-ink-4)" strokeOpacity="0.14" strokeDasharray="3 3" />
+                  <line x1="56" y1={y} x2="540" y2={y} stroke="var(--m-ink-4)" strokeOpacity="0.14" strokeDasharray="3 3" />
                   <text x="50" y={y + 3} textAnchor="end" fontSize="8.5" fill="var(--m-ink-3)" className="font-mono">
-                    10^−{idx * 3}
+                    10^−{idx * 4}
                   </text>
                 </g>
               ))}
               {[4, 8, 16, 32, 64, 128, 256, 512].map((nVal, i) => {
-                const x = 72 + i * 62;
+                const x = 74 + i * 64;
                 return (
-                  <text key={nVal} x={x} y="122" textAnchor="middle" fontSize="8.5" fill="var(--m-ink-3)" className="font-mono">
-                    {nVal}
-                  </text>
+                  <g key={nVal}>
+                    <line x1={x} y1="14" x2={x} y2="116" stroke="var(--m-ink-4)" strokeOpacity="0.1" />
+                    <text x={x} y="130" textAnchor="middle" fontSize="8.5" fill={nVal === 64 ? 'var(--m-accent-ink)' : 'var(--m-ink-3)'} fontWeight={nVal === 64 ? '700' : '400'} className="font-mono">
+                      {nVal}
+                    </text>
+                  </g>
                 );
               })}
 
-              {/* 4 наклонные прямые сходимости */}
-              <path d="M 72 24 L 506 48" fill="none" stroke="#F59E0B" strokeWidth="1.7" />
-              <path d="M 72 34 L 506 78" fill="none" stroke="#38BDF8" strokeWidth="1.7" />
-              <path d="M 72 40 L 506 84" fill="none" stroke="#A78BFA" strokeWidth="1.5" strokeDasharray="4 2" />
-              <path d="M 72 46 L 382 104 L 506 105" fill="none" stroke="var(--m-accent-ink)" strokeWidth="2.4" />
+              <text x="64" y="24" fontSize="8" fill="var(--m-ink-3)" className="font-mono">|Δ(N)| (log₁₀)</text>
+              <text x="536" y="110" textAnchor="end" fontSize="8" fill="var(--m-ink-3)" className="font-mono">разбиений N (log₂) →</text>
+
+              {/* 4 сплошные линии + узловые точки как в реальном ConvergenceLab */}
+              {[
+                { color: '#F59E0B', w: 1.7, ys: [24, 28, 32, 36, 40, 44, 48, 52] },
+                { color: '#38BDF8', w: 1.7, ys: [32, 39, 46, 53, 60, 67, 74, 81] },
+                { color: '#A78BFA', w: 1.7, ys: [37, 44, 51, 58, 65, 72, 79, 86] },
+                { color: 'var(--m-accent-ink)', w: 2.3, ys: [44, 58, 72, 86, 100, 111, 112, 112] },
+              ].map((s, si) => {
+                const d = s.ys.map((y, i) => `${i === 0 ? 'M' : 'L'} ${74 + i * 64} ${y}`).join(' ');
+                return (
+                  <g key={si}>
+                    <path d={d} fill="none" stroke={s.color} strokeWidth={s.w} strokeLinecap="round" />
+                    {s.ys.map((y, i) => (
+                      <circle key={i} cx={74 + i * 64} cy={y} r={i === 4 ? 3.8 : 2.3} fill={s.color} />
+                    ))}
+                  </g>
+                );
+              })}
 
               {/* Вертикальный курсор N = 64 */}
-              <line x1="320" y1="14" x2="320" y2="108" stroke="var(--m-accent)" strokeDasharray="3 3" strokeOpacity="0.7" />
-              <circle cx="320" cy="92" r="4" fill="var(--m-accent)" />
+              <line x1={74 + 4 * 64} y1="14" x2={74 + 4 * 64} y2="116" stroke="var(--m-accent)" strokeDasharray="3 3" strokeOpacity="0.65" />
 
-              {/* Мини-HUD справа сверху */}
-              <rect x="386" y="16" width="124" height="54" rx="7" fill="var(--m-well)" stroke="var(--m-border-strong)" />
-              <text x="394" y="29" fontSize="8.5" fontWeight="700" fill="var(--m-accent-ink)" className="font-mono">Сетка N = 64</text>
-              <text x="394" y="42" fontSize="8" fill="var(--m-ink-2)" className="font-mono">Левые: 2.3·10⁻¹</text>
-              <text x="394" y="53" fontSize="8" fill="var(--m-ink-2)" className="font-mono">Трап.: 4.5·10⁻³</text>
-              <text x="394" y="64" fontSize="8" fill="var(--m-accent-ink)" className="font-mono">Симп.: 8.9·10⁻⁶</text>
+              {/* 4-строчный HUD справа сверху */}
+              <rect x="392" y="16" width="142" height="66" rx="8" fill="var(--m-well)" stroke="var(--m-border-strong)" />
+              <text x="401" y="29" fontSize="8.5" fontWeight="700" fill="var(--m-accent-ink)" className="font-mono">Сетка N = 64</text>
+              <text x="401" y="42" fontSize="8" fill="var(--m-ink-2)" className="font-mono">● Левые прям.   2.31·10⁻¹</text>
+              <text x="401" y="53" fontSize="8" fill="var(--m-ink-2)" className="font-mono">● Средние прям. 1.12·10⁻³</text>
+              <text x="401" y="64" fontSize="8" fill="var(--m-ink-2)" className="font-mono">● Трапеции      2.24·10⁻³</text>
+              <text x="401" y="75" fontSize="8" fill="var(--m-accent-ink)" className="font-mono">● Симпсон       1.48·10⁻⁸</text>
             </svg>
           </div>
         </div>
@@ -533,11 +710,11 @@ export function ConvergenceLabSchematic() {
 
       <CalloutLegend
         items={[
-          { n: 1, title: 'Бейджи порядка точности p ≈ …', desc: 'Показывают вычисленный по данным порядок сходимости: p ≈ 1 (левые), p ≈ 2 (средние и трапеции), p ≈ 4 (Симпсон). Упавший p сразу выдаёт негладкость или особенность.' },
-          { n: 2, title: 'Ось погрешности |Δ(N)| (log₁₀)', desc: 'Логарифмическая шкала степеней 10 — позволяет на одном графике видеть ошибки от 10⁻¹ до машинного нуля 10⁻¹⁵.' },
-          { n: 3, title: 'Ось числа разбиений N = 4..512 (log₂)', desc: '8 последовательных удвоений сетки. При удвоении N ошибка Симпсона падает в 2⁴ = 16 раз, а левых — лишь в 2 раза.' },
-          { n: 4, title: 'Угол наклона линий методов', desc: 'Чем круче прямая уходит вниз, тем эффективнее метод. Горизонтальный участок внизу (10⁻¹⁵) — предел точности Float64.' },
-          { n: 5, title: 'Живой HUD «Сетка N = …»', desc: 'Наведите мышь на любой столбец N, чтобы увидеть точные погрешности всех 4 методов одновременно.' },
+          { n: 1, title: '4 бейджа эмпирического порядка p ≈ …', desc: 'Показывают реальный порядок точности каждой квадратуры: p ≈ 1 (левые), p ≈ 2 (средние и трапеции), p ≈ 4 (Симпсон). Просадка p сразу выявляет негладкость или особенность.' },
+          { n: 2, title: 'Ось погрешности |Δ(N)| (log₁₀)', desc: 'Логарифмическая шкала степеней 10 — охватывает ошибки от 10⁰ до машинного порога Float64 (10⁻¹⁵).' },
+          { n: 3, title: 'Ось разбиений N = 4..512 (log₂)', desc: '8 удвоений сетки. При удвоении N ошибка Симпсона падает в 2⁴ = 16 раз, а левых прямоугольников — в 2 раза.' },
+          { n: 4, title: '4 сплошные линии методов с узлами', desc: 'Чем круче прямая уходит вниз, тем выше скорость сходимости. Выход в горизонтальную полку на 10⁻¹⁵ — предел точности double.' },
+          { n: 5, title: 'Живой 4-строчный HUD «Сетка N = …»', desc: 'При наведении курсора на любую вертикаль N выводит точные абсолютные ошибки всех 4 методов в научной нотации.' },
         ]}
       />
     </div>
@@ -545,113 +722,146 @@ export function ConvergenceLabSchematic() {
 }
 
 /**
- * 5. Схема тепловой карты матрицы и пошагового плеера Гаусса (MAT-01) — для «СЛАУ».
+ * 5. Схема тепловой карты матрицы 4×4 Уилсона и плеера Гаусса (100% копия SlaeHeatmapPlayer.jsx).
  */
 export function SlaeHeatmapSchematic() {
+  const wilsonStep1 = [
+    [1.0, 1.4, 1.2, 1.0, 4.6],
+    [0.0, 0.2, -0.4, 0.0, -0.2],
+    [0.0, -0.4, 2.8, 3.0, 5.4],
+    [0.0, 0.0, 3.0, 5.0, 8.0],
+  ];
+
   return (
     <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="m-ch-tag">UI MAP · MAT-01 · HEATMAP</span>
-        <span className="m-label">Устройство тепловой карты матрицы и плеера Гаусса</span>
+        <span className="m-label">Точная схема тепловой карты (4×4 Уилсон) и плеера Гаусса</span>
       </div>
 
-      <div className="apple-canvas m-scope-frame rounded-xl p-4 space-y-3 overflow-x-auto apple-scroll">
-        <div className="min-w-[560px] space-y-3">
-          {/* Верхняя панель управления плеером */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono">
-            <span style={{ color: 'var(--m-accent-ink)' }}>● MAT-01 · Шаг 1 · Исключение столбца x₁</span>
-            <div className="flex items-center gap-1.5">
-              <span
-                className="relative px-2 py-1 rounded-lg border flex items-center gap-1.5"
-                style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-strong)' }}
-              >
+      <div className="apple-canvas m-scope-frame rounded-xl p-4 overflow-x-auto apple-scroll">
+        <div className="min-w-[600px] apple-card rounded-xl p-3 space-y-2.5">
+          {/* Точная шапка плеера с раздельными аппаратными кнопками */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8.5px]">MAT-01 · HEATMAP PLAYER</span>
+                <span className="text-[11px] font-semibold">Тепловая карта матрицы и плеер шагов Гаусса</span>
+              </div>
+              <div className="text-[9.5px] mt-0.5" style={{ color: 'var(--m-ink-3)' }}>
+                Шаг 1 · Исключение столбца x₁ (ведущий элемент a₁₁ = 5.0000)
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1 text-[9.5px]">
+              <span className="relative inline-flex items-center gap-1">
                 <Pin n={1} className="absolute -top-3 left-2 z-10" />
-                <span>⏮</span>
-                <span>◀ Шаг</span>
-                <span className="px-1.5 py-0.5 rounded font-semibold" style={{ backgroundColor: 'var(--m-accent)', color: 'var(--m-on-accent)' }}>
-                  ▶ Авто
-                </span>
-                <span>Шаг ▶</span>
-                <span>⏭</span>
+                <span className="apple-btn-secondary px-1.5 py-1 font-mono">⏮</span>
+                <span className="apple-btn-secondary px-2 py-1 font-mono">◀ Шаг</span>
+                <span className="apple-btn-primary px-2.5 py-1 font-semibold">▶ Авто</span>
+                <span className="apple-btn-secondary px-2 py-1 font-mono">Шаг ▶</span>
+                <span className="apple-btn-secondary px-1.5 py-1 font-mono">⏭</span>
               </span>
-              <span className="relative m-kbd">
+              <span className="relative m-kbd ml-0.5">
                 <Pin n={2} className="absolute -top-3 -right-1.5 z-10" />
                 1 / 3
               </span>
             </div>
           </div>
 
-          {/* Мини-матрица 3x4 с цветами тепловой карты */}
-          <div className="grid grid-cols-[2.2rem_1fr_1fr_1fr_8px_1fr] gap-1.5 text-[10px] font-mono text-center">
-            <div />
-            <div style={{ color: 'var(--m-accent-ink)' }}>x₁</div>
-            <div style={{ color: 'var(--m-ink-3)' }}>x₂</div>
-            <div style={{ color: 'var(--m-ink-3)' }}>x₃</div>
-            <div />
-            <div style={{ color: 'var(--m-accent-ink)' }}>B̃</div>
+          {/* Настоящая матрица Уилсона 4×5 после 1-го шага */}
+          <div className="apple-canvas m-scope-frame rounded-xl p-3">
+            <div className="grid grid-cols-[2.3rem_repeat(4,1fr)_8px_1.05fr] gap-1.5 text-[10px] font-mono text-center">
+              <div className="text-[9px] flex items-center justify-center" style={{ color: 'var(--m-ink-4)' }}>i \ j</div>
+              {['x₁', 'x₂', 'x₃', 'x₄'].map((col, j) => (
+                <div
+                  key={col}
+                  className="py-0.5 rounded"
+                  style={{
+                    color: j === 0 ? 'var(--m-accent-ink)' : 'var(--m-ink-3)',
+                    backgroundColor: j === 0 ? 'rgba(var(--m-accent-rgb), 0.1)' : 'transparent',
+                  }}
+                >
+                  {col}
+                </div>
+              ))}
+              <div />
+              <div className="py-0.5 font-semibold" style={{ color: 'var(--m-accent-ink)' }}>B̃</div>
 
-            {/* Строка 1 (ведущая) */}
-            <div className="flex items-center justify-center" style={{ color: 'var(--m-accent-ink)' }}>i=1</div>
-            <div
-              className="relative rounded-lg py-2 border font-bold"
-              style={{ backgroundColor: 'rgba(var(--m-accent-rgb), 0.24)', borderColor: 'var(--m-accent)', color: 'var(--m-accent-ink)' }}
-            >
-              <Pin n={3} className="absolute -top-2.5 -left-1.5 z-10" />
-              <span className="block text-[7px] leading-none mb-0.5">PIVOT</span>
-              1.000
-            </div>
-            <div
-              className="relative rounded-lg py-2 border"
-              style={{ backgroundColor: 'rgba(56, 189, 248, 0.22)', borderColor: 'rgba(var(--m-accent-rgb), 0.3)' }}
-            >
-              <Pin n={4} className="absolute -top-2.5 right-0 z-10" />
-              1.400
-            </div>
-            <div className="rounded-lg py-2 border" style={{ backgroundColor: 'rgba(255, 91, 61, 0.2)', borderColor: 'rgba(var(--m-accent-rgb), 0.3)' }}>
-              −0.800
-            </div>
-            <div className="flex justify-center"><span className="w-[1px] h-full" style={{ backgroundColor: 'var(--m-border-strong)' }} /></div>
-            <div className="rounded-lg py-2 border font-semibold" style={{ backgroundColor: 'rgba(var(--m-accent-rgb), 0.14)', borderColor: 'var(--m-border-strong)', color: 'var(--m-accent-ink)' }}>
-              4.600
-            </div>
-
-            {/* Строка 2 (обнулённый элемент под диагональю) */}
-            <div className="flex items-center justify-center" style={{ color: 'var(--m-ink-3)' }}>i=2</div>
-            <div
-              className="relative rounded-lg py-2 border"
-              style={{ backgroundColor: 'var(--m-well)', borderColor: 'rgba(var(--m-accent-rgb), 0.35)', color: 'var(--m-ink-4)' }}
-            >
-              <Pin n={5} className="absolute -bottom-2 -left-1.5 z-10" />
-              0.000
-            </div>
-            <div className="rounded-lg py-2 border" style={{ backgroundColor: 'rgba(56, 189, 248, 0.16)', borderColor: 'var(--m-border-subtle)' }}>
-              0.200
-            </div>
-            <div className="rounded-lg py-2 border" style={{ backgroundColor: 'rgba(255, 91, 61, 0.16)', borderColor: 'var(--m-border-subtle)' }}>
-              −0.400
-            </div>
-            <div className="flex justify-center"><span className="w-[1px] h-full" style={{ backgroundColor: 'var(--m-border-strong)' }} /></div>
-            <div className="rounded-lg py-2 border font-semibold" style={{ backgroundColor: 'rgba(var(--m-accent-rgb), 0.1)', borderColor: 'var(--m-border-subtle)', color: 'var(--m-accent-ink)' }}>
-              −0.200
+              {wilsonStep1.map((row, i) => (
+                <React.Fragment key={i}>
+                  <div
+                    className="flex items-center justify-center rounded text-[9px]"
+                    style={{
+                      color: i === 0 ? 'var(--m-accent-ink)' : 'var(--m-ink-3)',
+                      backgroundColor: i === 0 ? 'rgba(var(--m-accent-rgb), 0.1)' : 'transparent',
+                    }}
+                  >
+                    i={i + 1}
+                  </div>
+                  {row.slice(0, 4).map((val, j) => {
+                    const isPivot = i === 0 && j === 0;
+                    const isZero = Math.abs(val) < 1e-9;
+                    const style = isPivot
+                      ? { backgroundColor: 'rgba(var(--m-accent-rgb), 0.24)', borderColor: 'var(--m-accent)', color: 'var(--m-accent-ink)', boxShadow: '0 0 12px -4px rgba(var(--m-accent-rgb), 0.65)' }
+                      : isZero
+                      ? { backgroundColor: 'var(--m-well)', borderColor: j === 0 ? 'rgba(var(--m-accent-rgb), 0.35)' : 'var(--m-border-subtle)', color: 'var(--m-ink-4)' }
+                      : val < 0
+                      ? { backgroundColor: 'rgba(255, 91, 61, 0.18)', borderColor: i === 0 ? 'rgba(var(--m-accent-rgb), 0.3)' : 'var(--m-border-subtle)' }
+                      : { backgroundColor: 'rgba(56, 189, 248, 0.2)', borderColor: i === 0 ? 'rgba(var(--m-accent-rgb), 0.3)' : 'var(--m-border-subtle)' };
+                    return (
+                      <div key={j} className="relative rounded-lg py-1.5 border tabular-nums" style={style}>
+                        {isPivot && <Pin n={3} className="absolute -top-2.5 -left-1.5 z-10" />}
+                        {i === 0 && j === 1 && <Pin n={4} className="absolute -top-2.5 right-0 z-10" />}
+                        {i === 1 && j === 0 && <Pin n={5} className="absolute -top-2 -left-1.5 z-10" />}
+                        {isPivot && (
+                          <span className="absolute top-0.5 right-1 text-[6.5px] font-semibold tracking-wider uppercase" style={{ color: 'var(--m-accent-ink)' }}>
+                            PIVOT
+                          </span>
+                        )}
+                        <span className={isPivot ? 'font-bold' : isZero ? 'opacity-65' : ''}>{val.toFixed(3)}</span>
+                      </div>
+                    );
+                  })}
+                  <div className="flex justify-center"><span className="w-[1px] h-full" style={{ backgroundColor: 'var(--m-border-strong)' }} /></div>
+                  <div
+                    className="rounded-lg py-1.5 border font-semibold tabular-nums"
+                    style={{
+                      backgroundColor: row[4] < 0 ? 'rgba(255, 91, 61, 0.14)' : 'rgba(var(--m-accent-rgb), 0.14)',
+                      borderColor: i === 0 ? 'rgba(var(--m-accent-rgb), 0.45)' : 'var(--m-border-strong)',
+                      color: 'var(--m-accent-ink)',
+                    }}
+                  >
+                    {row[4].toFixed(3)}
+                  </div>
+                </React.Fragment>
+              ))}
             </div>
           </div>
 
-          <div className="relative text-[9.5px] font-mono pt-1 flex items-center justify-between" style={{ color: 'var(--m-ink-3)' }}>
-            <Pin n={6} className="mr-1.5" />
-            <span className="truncate flex-1">Множители: стр.2 = 7.0000 · стр.3 = 6.0000 · стр.4 = 5.0000</span>
-            <span className="shrink-0">● Pivot · ● (+) · ● (−) · ● 0</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[9.5px]">
+            <span className="inline-flex items-center gap-1.5 font-mono" style={{ color: 'var(--m-ink-2)' }}>
+              <Pin n={6} />
+              <span>Множители: стр.2 = 7.0000 · стр.3 = 6.0000 · стр.4 = 5.0000</span>
+            </span>
+            <div className="flex items-center gap-2.5 text-[9px]" style={{ color: 'var(--m-ink-3)' }}>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-sm border" style={{ backgroundColor: 'rgba(var(--m-accent-rgb), 0.25)', borderColor: 'var(--m-accent)' }} />Ведущий</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ backgroundColor: 'rgba(56, 189, 248, 0.35)' }} />Полож. (+)</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ backgroundColor: 'rgba(255, 91, 61, 0.35)' }} />Отриц. (−)</span>
+              <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-sm border" style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-strong)' }} />Обнулено (0)</span>
+            </div>
           </div>
         </div>
       </div>
 
       <CalloutLegend
         items={[
-          { n: 1, title: 'Кнопки плеера «⏮ / ◀ Шаг / ▶ Авто / Шаг ▶ / ⏭»', desc: 'Позволяют вручную прощёлкать каждый шаг прямого хода или включить автоматическое пошаговое проигрывание со звуком.' },
-          { n: 2, title: 'Индикатор шага «k / (n−1)»', desc: 'Показывает текущий кадр: 0 — исходная матрица (A | B), шаги 1..n−1 — последовательное исключение столбцов.' },
-          { n: 3, title: 'Ведущий элемент (PIVOT)', desc: 'Подсвечивается акцентной рамкой и меткой PIVOT — на него делится ведущая строка (или множители в оптимальном методе).' },
-          { n: 4, title: 'Цветовая шкала знаков и величин', desc: 'Голубой цвет — положительные коэффициенты (+), красный — отрицательные (−); яркость зависит от логарифма модуля числа.' },
-          { n: 5, title: 'Обнулённые ячейки (0.000)', desc: 'Уже исключённые элементы под диагональю (а в методе Гаусса — Жордана и над диагональю) приглушаются в тёмный фон.' },
-          { n: 6, title: 'Строка множителей исключения', desc: 'Показывает точные коэффициенты, с которыми ведущая строка вычиталась из каждой ведомой строки на текущем шаге.' },
+          { n: 1, title: 'Кнопки плеера «⏮ / ◀ Шаг / ▶ Авто / Шаг ▶ / ⏭»', desc: 'Пошаговое управление прямым ходом Гаусса вручную или в режиме автопроигрывания (1.15с на шаг со звуковым тиком).' },
+          { n: 2, title: 'Счётчик кадров «k / (n−1)»', desc: 'Текущий шаг преобразования: 0 — исходная (A | B), далее исключение столбцов x₁, x₂… до итоговой (Ã | B̃).' },
+          { n: 3, title: 'Ячейка PIVOT (акцентная рамка)', desc: 'Текущий ведущий диагональный элемент aᵢᵢ — с меткой PIVOT в правом верхнем углу и подсветкой строки/столбца.' },
+          { n: 4, title: 'Тепловая шкала знаков (+ синий / − красный)', desc: 'Интенсивность заливки пропорциональна log(1 + |aᵢⱼ|), что мгновенно показывает порядок величин в матрице.' },
+          { n: 5, title: 'Обнулённые ячейки 0.000', desc: 'Исключённые элементы под диагональю (а в Гауссе — Жордане и над диагональю) приглушаются в тёмный фон.' },
+          { n: 6, title: 'Строка множителей исключения', desc: 'Показывает точные коэффициенты, с которыми ведущая строка вычиталась из ведомых строк на данном шаге.' },
         ]}
       />
     </div>
@@ -659,113 +869,169 @@ export function SlaeHeatmapSchematic() {
 }
 
 /**
- * 6. Схема панели «Интегралы» (режим шага, параметры, график CH-03, журнал).
+ * 6. Схема вкладки «Интегралы» (100% копия App.jsx + Menu.jsx + VisualCard.jsx + ResultsTable.jsx).
  */
 export function IntegralsControlSchematic() {
   return (
     <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="m-ch-tag">UI MAP · ИНТЕГРАЛЫ</span>
-        <span className="m-label">Взаимосвязь панели параметров, графика и журнала</span>
+        <span className="m-label">Точная карта панели, KPI, графика и журнала</span>
       </div>
 
       <div className="apple-canvas m-scope-frame rounded-xl p-4 overflow-x-auto apple-scroll">
-        <div className="min-w-[580px] space-y-2.5">
+        <div className="min-w-[640px] space-y-2.5">
           {/* Подшапка режима шага */}
-          <div
-            className="rounded-xl px-3 py-2 border flex items-center justify-between text-[10px]"
-            style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-          >
-            <span className="font-semibold">Численное интегрирование</span>
-            <span
-              className="relative px-1.5 py-0.5 rounded-lg border flex items-center gap-2 font-mono"
-              style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)' }}
-            >
+          <div className="apple-card rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
+            <div>
+              <div className="text-[11px] font-semibold">Численное интегрирование определённого интеграла</div>
+              <div className="text-[9px]" style={{ color: 'var(--m-ink-3)' }}>Квадратурные формулы Ньютона — Котеса • Рунге и адаптивный шаг</div>
+            </div>
+            <span className="relative inline-flex">
               <Pin n={1} className="absolute -top-3 -left-1.5 z-10" />
-              <span className="px-1.5 py-0.5 rounded" style={{ backgroundColor: 'var(--m-raised-solid)', color: 'var(--m-accent-ink)' }}>
-                Постоянный шаг
-              </span>
-              <span style={{ color: 'var(--m-ink-3)' }}>Переменный шаг</span>
+              <MiniSegmented items={['Постоянный шаг', 'Переменный шаг']} activeIdx={0} />
             </span>
           </div>
 
-          <div className="grid grid-cols-12 gap-2.5">
-            {/* Левая панель Menu */}
-            <div
-              className="col-span-5 rounded-xl p-3 border space-y-2 text-[9.5px] font-mono"
-              style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-            >
-              <div className="relative flex items-center justify-between">
-                <Pin n={2} className="absolute -top-2.5 -left-1.5 z-10" />
-                <span style={{ color: 'var(--m-ink-3)' }}>01 · ИНТЕГРАЛ</span>
-                <span className="px-1.5 py-0.5 rounded border" style={{ borderColor: 'var(--m-border-strong)' }}>⇅ a ↔ b</span>
+          <div className="grid grid-cols-12 gap-2.5 items-start">
+            {/* Левая панель Menu.jsx */}
+            <div className="col-span-5 apple-card rounded-xl p-3 space-y-2 text-[9px]">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold text-[10.5px]">Параметры расчёта</span>
+                <span className="relative apple-btn-secondary px-2 py-0.5 font-mono">
+                  <Pin n={2} className="absolute -top-3 -right-1 z-10" />
+                  ⇅ a ↔ b
+                </span>
               </div>
-              <div className="rounded-lg px-2 py-1.5 border" style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)' }}>
-                ∫ f(x) = sin(x) + 2 · [0; 3.14]
+
+              <div className="m-section-head"><span className="m-label text-[7.5px]">01 · Интеграл и пределы</span></div>
+              <div className="apple-well rounded-lg p-2 space-y-1.5 font-mono">
+                <div className="flex items-center gap-2">
+                  <div className="flex flex-col items-center leading-none text-[8px]" style={{ color: 'var(--m-ink-3)' }}>
+                    <span>3.14</span>
+                    <span className="font-serif italic text-xl leading-none" style={{ color: 'var(--m-accent-ink)' }}>∫</span>
+                    <span>0</span>
+                  </div>
+                  <div className="flex-1 apple-input px-2 py-1 text-[9.5px]">sin(x) + 2</div>
+                  <span className="font-serif italic" style={{ color: 'var(--m-ink-3)' }}>dx</span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 pt-1 border-t text-[8px]" style={{ borderColor: 'var(--m-border-subtle)' }}>
+                  <div className="apple-input px-1.5 py-0.5 flex justify-between"><span style={{ color: 'var(--m-ink-3)' }}>a</span><span>0</span></div>
+                  <div className="apple-input px-1.5 py-0.5 flex justify-between"><span style={{ color: 'var(--m-ink-3)' }}>b</span><span>3.14</span></div>
+                </div>
               </div>
-              <div className="relative rounded-lg px-2 py-1.5 border" style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)' }}>
-                <Pin n={3} className="absolute -top-2 -right-1.5 z-10" />
-                02 · 9 пресетов (включая ЛР №1)
+
+              <div className="relative">
+                <Pin n={3} className="absolute -top-2 -right-1 z-10" />
+                <div className="m-section-head mb-1"><span className="m-label text-[7.5px]">02 · Готовые функции (9)</span></div>
+                <div className="grid grid-cols-3 gap-1 font-mono text-[7.5px] text-center">
+                  {['Болид (φ)', 'Болид (рег.)', 'Цепная', 'sin(x)+2', 'x² + 1', 'e⁻ˣ²'].map((p, idx) => (
+                    <span
+                      key={p}
+                      className="px-1 py-1 rounded border truncate"
+                      style={
+                        idx === 3
+                          ? { backgroundColor: 'var(--apple-blue-tint)', borderColor: 'var(--apple-blue)', color: 'var(--m-accent-ink)' }
+                          : { backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)', color: 'var(--m-ink-3)' }
+                      }
+                    >
+                      {p}
+                    </span>
+                  ))}
+                </div>
               </div>
-              <div className="relative rounded-lg px-2 py-1.5 border" style={{ backgroundColor: 'var(--apple-blue-tint)', borderColor: 'var(--apple-blue)', color: 'var(--m-accent-ink)' }}>
+
+              <div className="relative space-y-1.5">
                 <Pin n={4} className="absolute -top-2 -left-1.5 z-10" />
-                ● 03 · Метод + ползунок n (h = 0.1963)
-              </div>
-              <div className="flex gap-1.5 pt-0.5">
-                <span className="flex-1 text-center py-1 rounded-lg font-sans font-semibold" style={{ backgroundColor: 'var(--m-accent)', color: 'var(--m-on-accent)' }}>
-                  Рассчитать
-                </span>
-                <span className="flex-1 text-center py-1 rounded-lg border font-sans" style={{ borderColor: 'var(--m-border-strong)' }}>
-                  6 в 1
-                </span>
+                <div className="m-section-head"><span className="m-label text-[7.5px]">03 · Численный метод и сетка</span></div>
+                <div className="rounded-lg px-2 py-1.5 border flex items-center justify-between" style={{ backgroundColor: 'var(--apple-blue-tint)', borderColor: 'var(--apple-blue)' }}>
+                  <span className="inline-flex items-center gap-1 font-medium" style={{ color: 'var(--m-accent-ink)' }}>
+                    <span className="m-led !w-[5px] !h-[5px]" />Метод Симпсона
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded font-mono text-[8px] font-semibold" style={{ backgroundColor: 'var(--m-accent)', color: 'var(--m-on-accent)' }}>
+                    O(h⁴)
+                  </span>
+                </div>
+                <div className="flex items-center justify-between font-mono text-[8px]" style={{ color: 'var(--m-ink-3)' }}>
+                  <span>n = 16</span>
+                  <span>h = 0.1963</span>
+                </div>
+                <div className="space-y-1 pt-0.5">
+                  <div className="apple-btn-primary py-1.5 text-center text-[9.5px] font-semibold">Рассчитать интеграл</div>
+                  <div className="apple-btn-secondary py-1 text-center text-[9px]">Сравнить все методы (6 в 1)</div>
+                </div>
               </div>
             </div>
 
-            {/* Правая область: CH-03 + ResultsTable */}
-            <div className="col-span-7 space-y-2.5">
-              <div
-                className="relative rounded-xl p-2.5 border"
-                style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-              >
-                <Pin n={5} className="absolute -top-2.5 -right-1.5 z-10" />
-                <div className="text-[9px] font-mono mb-1" style={{ color: 'var(--m-accent-ink)' }}>
-                  ● CH-03 · QUADRATURE (живое перестроение при изменении n)
-                </div>
-                <svg viewBox="0 0 280 56" className="w-full h-auto block">
-                  {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-                    const x = 18 + i * 30;
-                    const h = 16 + Math.sin(i * 0.55) * 14 + 14;
-                    return (
-                      <rect
-                        key={i}
-                        x={x}
-                        y={50 - h}
-                        width="28"
-                        height={h}
-                        fill="var(--m-accent)"
-                        fillOpacity="0.16"
-                        stroke="var(--m-accent-ink)"
-                        strokeWidth="0.9"
-                      />
-                    );
-                  })}
-                  <path d="M 18 32 Q 110 8, 258 34" fill="none" stroke="var(--m-accent-ink)" strokeWidth="2" />
-                </svg>
+            {/* Правая область: 4 KPI + CH-03 + ResultsTable */}
+            <div className="col-span-7 space-y-2">
+              <div className="grid grid-cols-4 gap-1.5">
+                {[
+                  { lbl: '● РЕЗУЛЬТАТ', kbd: '∫ f(x)', val: '8.28000', accent: true },
+                  { lbl: 'ТОЧНОЕ', kbd: 'I*', val: '8.28000', accent: false },
+                  { lbl: 'АБС. ПОГР.', kbd: '|Δ|', val: '4.1·10⁻⁷', accent: false },
+                  { lbl: 'ОТН. ПОГР.', kbd: 'δ, %', val: '0.0000%', accent: false },
+                ].map((k) => (
+                  <div key={k.lbl} className="apple-kpi-card rounded-lg p-1.5">
+                    <div className="flex justify-between text-[7px] font-mono" style={{ color: 'var(--m-ink-3)' }}>
+                      <span className="truncate">{k.lbl}</span>
+                      <span className="m-kbd text-[6.5px] py-0 px-0.5">{k.kbd}</span>
+                    </div>
+                    <div className="text-[10px] font-mono font-semibold mt-0.5" style={{ color: k.accent ? 'var(--m-accent-ink)' : 'var(--m-ink)' }}>
+                      {k.val}
+                    </div>
+                  </div>
+                ))}
               </div>
 
-              <div
-                className="relative rounded-xl p-2.5 border text-[9px] font-mono"
-                style={{ backgroundColor: 'var(--m-card-solid)', borderColor: 'var(--m-border-subtle)' }}
-              >
-                <Pin n={6} className="absolute -top-2.5 -right-1.5 z-10" />
-                <div className="flex items-center justify-between pb-1 border-b" style={{ borderColor: 'var(--m-border-subtle)' }}>
-                  <span className="font-sans font-semibold text-[10px]">Журнал вычислений</span>
-                  <span style={{ color: 'var(--m-ink-3)' }}>[На весь экран] [Копировать MD] [CSV] [Очистить]</span>
+              <div className="relative apple-card rounded-xl p-2.5 space-y-1.5">
+                <Pin n={5} className="absolute -top-2.5 -right-1.5 z-10" />
+                <div className="flex items-center justify-between gap-1">
+                  <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8.5px]">CH-03 · QUADRATURE</span>
+                  <span className="text-[8.5px] font-mono" style={{ color: 'var(--m-accent-ink)' }}>f(x) = sin(x) + 2</span>
                 </div>
-                <div className="flex justify-between pt-1.5" style={{ color: 'var(--m-ink-2)' }}>
-                  <span>Симпсон · Лучший</span>
+                <div className="apple-canvas m-scope-frame rounded-lg px-2 py-1">
+                  <svg viewBox="0 0 300 72" className="w-full h-auto block">
+                    {/* Плашки пределов a и b */}
+                    <rect x="22" y="4" width="32" height="12" rx="4" fill="var(--m-raised-solid)" stroke="var(--m-border-strong)" />
+                    <text x="38" y="13" textAnchor="middle" fontSize="7.5" fill="var(--m-ink)" className="font-mono">a = 0</text>
+                    <line x1="38" y1="16" x2="38" y2="62" stroke="var(--m-ink-3)" strokeDasharray="3 3" strokeOpacity="0.55" />
+                    <rect x="236" y="4" width="44" height="12" rx="4" fill="var(--m-raised-solid)" stroke="var(--m-border-strong)" />
+                    <text x="258" y="13" textAnchor="middle" fontSize="7.5" fill="var(--m-ink)" className="font-mono">b = 3.14</text>
+                    <line x1="258" y1="16" x2="258" y2="62" stroke="var(--m-ink-3)" strokeDasharray="3 3" strokeOpacity="0.55" />
+                    {/* Фигуры разбиения + узлы */}
+                    {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
+                      const x = 38 + i * 27.5;
+                      const h = 22 + Math.sin(((i + 0.5) / 8) * Math.PI) * 20;
+                      return (
+                        <rect key={i} x={x} y={62 - h} width="27.5" height={h} fill="var(--m-accent)" fillOpacity="0.16" stroke="var(--m-accent-ink)" strokeOpacity="0.55" strokeWidth="0.9" />
+                      );
+                    })}
+                    <path d="M 38 40 Q 148 12, 258 40" fill="none" stroke="var(--m-accent-ink)" strokeWidth="2" />
+                    {[0, 2, 4, 6, 8].map((i) => {
+                      const x = 38 + i * 27.5;
+                      const y = 40 - Math.sin((i / 8) * Math.PI) * 14;
+                      return <circle key={i} cx={x} cy={y} r="2.2" fill="var(--m-canvas-bg)" stroke="var(--m-accent-ink)" strokeWidth="1.2" />;
+                    })}
+                  </svg>
+                </div>
+              </div>
+
+              <div className="relative apple-card rounded-xl p-2.5 text-[8.5px] font-mono space-y-1">
+                <Pin n={6} className="absolute -top-2.5 -right-1.5 z-10" />
+                <div className="flex flex-wrap items-center justify-between gap-1 pb-1 border-b" style={{ borderColor: 'var(--m-border-subtle)' }}>
+                  <span className="font-sans font-semibold text-[10px]">Журнал вычислений</span>
+                  <div className="flex items-center gap-1 text-[8px] font-sans">
+                    <span className="apple-btn-secondary px-1.5 py-0.5">На весь экран</span>
+                    <span className="apple-btn-secondary px-1.5 py-0.5">Копировать MD</span>
+                    <span className="apple-btn-secondary px-1.5 py-0.5">CSV</span>
+                    <span className="apple-btn-secondary px-1.5 py-0.5">Очистить</span>
+                  </div>
+                </div>
+                <div className="flex justify-between pt-0.5" style={{ color: 'var(--m-ink-2)' }}>
+                  <span>Параболы (Симпсон) · Лучший</span>
                   <span style={{ color: 'var(--m-accent-ink)' }}>8.279999</span>
-                  <span>Δ = 4.1·10⁻⁷</span>
+                  <span>4.1·10⁻⁷</span>
                 </div>
               </div>
             </div>
@@ -775,12 +1041,131 @@ export function IntegralsControlSchematic() {
 
       <CalloutLegend
         items={[
-          { n: 1, title: 'Режим «Постоянный шаг / Переменный шаг»', desc: 'Переключает панель между 4 формулами с фиксированным n и 2 автоалгоритмами контроля точности ε (Рунге и адаптивный).' },
-          { n: 2, title: 'Секция «01 · Интеграл» и кнопка «⇅ a ↔ b»', desc: 'Поле f(x) и пределы a, b; кнопка ⇅ мгновенно меняет пределы местами для проверки антисимметрии интеграла.' },
-          { n: 3, title: 'Секция «02 · Готовые функции» (9 пресетов)', desc: 'Подставляет эталонные функции и пределы одним кликом — верхний ряд содержит задачи ЛР №1 (болид и цепная линия).' },
-          { n: 4, title: 'Секция «03 · Метод и сетка» + кнопки расчёта', desc: 'Выбор формулы, ползунок n с расчётом шага h = |b−a|/n и запуск одиночного расчёта или «Сравнить все методы (6 в 1)».' },
-          { n: 5, title: 'Интерактивный график CH-03 · QUADRATURE', desc: 'Мгновенно перерисовывает прямоугольники, трапеции, параболы Симпсона или адаптивные подотрезки прямо во время движения ползунка n.' },
-          { n: 6, title: 'Журнал вычислений + «Копировать MD» / «CSV»', desc: 'Хранит все прогоны, автоматически проставляет оценки Лучший/Средний/Худший, открывается на весь экран и экспортируется в MD или CSV.' },
+          { n: 1, title: 'Режим «Постоянный шаг / Переменный шаг»', desc: 'Скользящая плашка переключает панель между 4 формулами фиксированной сетки (n) и 2 автоалгоритмами точности ε (Рунге и локально-адаптивный).' },
+          { n: 2, title: 'Секция «01 · Интеграл» и кнопка «⇅ a ↔ b»', desc: 'Символьная запись интеграла с полем f(x) и пределами a, b; кнопка ⇅ мгновенно меняет пределы местами для проверки антисимметрии.' },
+          { n: 3, title: 'Секция «02 · Готовые функции» (9 пресетов)', desc: 'Сетка 3×3: верхний ряд содержит задачи ЛР №1 (болид и цепная линия), ниже — 6 классических тестовых интегралов.' },
+          { n: 4, title: 'Секция «03 · Метод и сетка» + кнопки запуска', desc: 'Выбор формулы (с LED-точкой), ползунок n с авторасчётом шага h = |b−a|/n и две кнопки: «Рассчитать интеграл» и «Сравнить все методы (6 в 1)».' },
+          { n: 5, title: '4 KPI + интерактивный график CH-03 · QUADRATURE', desc: 'Мгновенно перерисовывает фигуры разбиения, узлы и плашки пределов a, b прямо во время движения ползунка n.' },
+          { n: 6, title: 'Журнал вычислений («На весь экран», «Копировать MD», «CSV», «Очистить»)', desc: 'Автоматически ранжирует записи (Лучший / Средний / Худший), поддерживает полноэкранный режим, копирование Markdown и экспорт CSV.' },
+        ]}
+      />
+    </div>
+  );
+}
+
+/**
+ * 7. Схема вкладки «ОДУ» (100% копия OdeWorkspace.jsx).
+ */
+export function OdeWorkspaceSchematic() {
+  return (
+    <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="m-ch-tag">UI MAP · ОДУ · ЗАДАЧА КОШИ</span>
+        <span className="m-label">Точная карта классов ОДУ, графика траекторий и таблицы узлов</span>
+      </div>
+
+      <div className="apple-canvas m-scope-frame rounded-xl p-4 overflow-x-auto apple-scroll">
+        <div className="min-w-[640px] grid grid-cols-12 gap-2.5 items-start">
+          {/* Левая панель ОДУ */}
+          <div className="col-span-5 apple-card rounded-xl p-3 space-y-2 text-[9px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-[10.5px]">Задача Коши для ОДУ</span>
+              <Pin n={1} />
+            </div>
+            <MiniSegmented items={['ОДУ 1-го пор.', 'ОДУ 2-го пор.', 'Система 3-х']} activeIdx={0} className="w-full justify-between" />
+            <div className="m-section-head"><span className="m-label text-[7.5px]">01 · Численный метод</span></div>
+            <div className="relative space-y-1">
+              <Pin n={2} className="absolute -top-2.5 -right-1.5 z-10" />
+              <div className="rounded-lg px-2 py-1 border flex justify-between items-center" style={{ backgroundColor: 'var(--apple-blue-tint)', borderColor: 'var(--apple-blue)' }}>
+                <span className="inline-flex items-center gap-1 font-medium" style={{ color: 'var(--m-accent-ink)' }}><span className="m-led !w-[5px] !h-[5px]" />Метод Эйлера</span>
+                <span className="px-1.5 py-0.5 rounded font-mono text-[7.5px] font-semibold" style={{ backgroundColor: 'var(--m-accent)', color: 'var(--m-on-accent)' }}>O(h)</span>
+              </div>
+              <div className="rounded-lg px-2 py-1 border flex justify-between items-center" style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)', color: 'var(--m-ink-3)' }}>
+                <span>Метод Рунге — Кутта 4</span>
+                <span className="font-mono text-[7.5px]">O(h⁴)</span>
+              </div>
+            </div>
+            <div className="relative space-y-1 pt-0.5">
+              <Pin n={3} className="absolute -top-2 -left-1.5 z-10" />
+              <div className="apple-btn-primary py-1 text-center font-semibold">Решить задачу Коши</div>
+              <div className="apple-btn-secondary py-1 text-center">Сравнить Эйлера и Рунге — Кутта</div>
+              <div className="apple-btn-secondary py-1 text-center">Подобрать шаг метода Эйлера</div>
+            </div>
+          </div>
+
+          {/* Правая область ОДУ */}
+          <div className="col-span-7 space-y-2">
+            <div className="grid grid-cols-4 gap-1.5">
+              {[
+                { lbl: '● ЧИСЛ.', kbd: 'y(b)', val: '1.6018', accent: true },
+                { lbl: 'ЭТАЛОН', kbd: 'y*', val: '1.6487', accent: false },
+                { lbl: 'МАКС. ПОГР.', kbd: '|Δ|', val: '5.3·10⁻²', accent: false },
+                { lbl: 'ШАГ СЕТКИ', kbd: 'h, n', val: '0.1000', accent: false },
+              ].map((k) => (
+                <div key={k.lbl} className="apple-kpi-card rounded-lg p-1.5">
+                  <div className="flex justify-between text-[7px] font-mono" style={{ color: 'var(--m-ink-3)' }}>
+                    <span className="truncate">{k.lbl}</span>
+                    <span className="m-kbd text-[6.5px] py-0 px-0.5">{k.kbd}</span>
+                  </div>
+                  <div className="text-[10px] font-mono font-semibold mt-0.5" style={{ color: k.accent ? 'var(--m-accent-ink)' : 'var(--m-ink)' }}>{k.val}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* CH-04 · TRAJECTORY с 3 кривыми (Эталон зелёный, Эйлер янтарный пунктир, РК4 голубой) */}
+            <div className="relative apple-card rounded-xl p-2.5 space-y-1.5">
+              <Pin n={4} className="absolute -top-2.5 -right-1.5 z-10" />
+              <div className="flex items-center justify-between gap-1 text-[8.5px]">
+                <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8.5px]">CH-04 · TRAJECTORY</span>
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1"><span className="w-2.5 h-0.5 bg-emerald-500 inline-block" />Эталон</span>
+                  <span className="inline-flex items-center gap-1"><span className="w-2.5 h-0.5 bg-amber-500 inline-block" />Эйлер</span>
+                  <span className="inline-flex items-center gap-1"><span className="w-2.5 h-0.5 bg-sky-500 inline-block" />РК4</span>
+                </div>
+              </div>
+              <div className="apple-canvas m-scope-frame rounded-lg px-2 py-1">
+                <svg viewBox="0 0 300 72" className="w-full h-auto block">
+                  <line x1="22" y1="10" x2="22" y2="60" stroke="var(--m-ink-4)" strokeOpacity="0.35" />
+                  <line x1="22" y1="60" x2="286" y2="60" stroke="var(--m-ink-4)" strokeOpacity="0.35" />
+                  <path d="M 24 54 Q 145 14, 282 18" fill="none" stroke="#10b981" strokeWidth="2.1" />
+                  <path d="M 24 54 Q 145 16, 282 19" fill="none" stroke="#0ea5e9" strokeWidth="1.6" />
+                  <path d="M 24 54 Q 152 24, 282 29" fill="none" stroke="#f59e0b" strokeWidth="1.6" strokeDasharray="4 3" />
+                  {[0, 1, 2, 3, 4, 5].map((i) => {
+                    const x = 24 + i * 51.6;
+                    const yR = 54 - Math.sin((i / 5) * 1.9) * 35;
+                    const yE = 54 - Math.sin((i / 5) * 1.75) * 26;
+                    return (
+                      <g key={i}>
+                        <circle cx={x} cy={yR} r="2.4" fill="#0ea5e9" />
+                        <circle cx={x} cy={yE} r="2.4" fill="#f59e0b" />
+                      </g>
+                    );
+                  })}
+                  <line x1="178.8" y1="10" x2="178.8" y2="60" stroke="#38bdf8" strokeDasharray="3 2" strokeOpacity="0.65" />
+                </svg>
+              </div>
+            </div>
+
+            <div className="relative apple-card rounded-xl p-2 text-[8.5px] font-mono flex items-center justify-between">
+              <Pin n={5} className="absolute -top-2.5 -right-1.5 z-10" />
+              <span className="font-sans font-semibold text-[10px]">Таблица узлов решения</span>
+              <div className="flex items-center gap-1 font-sans text-[8px]">
+                <span className="apple-well px-1.5 py-0.5 rounded font-mono">Узлов: 11</span>
+                <span className="apple-btn-secondary px-1.5 py-0.5">Копировать MD</span>
+                <span className="apple-btn-secondary px-1.5 py-0.5">На весь экран</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <CalloutLegend
+        items={[
+          { n: 1, title: 'Переключатель класса задачи Коши', desc: 'Скользящая плашка между ОДУ 1-го порядка (y′ = f(x,y)), ОДУ 2-го порядка (y″ = f(x,y,z)) и Системой 3-х ОДУ (x′, y′, z′).' },
+          { n: 2, title: 'Выбор схемы: Эйлер O(h) / Рунге — Кутта O(h⁴)', desc: 'Мгновенно пересчитывает узлы на сетках h и h/2 и обновляет правило Рунге и все 4 KPI-карточки.' },
+          { n: 3, title: '3 кнопки расчёта и автоподбора шага', desc: 'Одиночное решение, одновременное сравнение Эйлера и РК4 в журнале, либо автоматический подбор шага Эйлера до сближения с РК4.' },
+          { n: 4, title: 'Осциллограф CH-04 · TRAJECTORY', desc: 'На одном поле рисует Эталон SymPy (зелёная), метод РК4 (голубая) и метод Эйлера (янтарный пунктир) с двусторонней подсветкой узлов.' },
+          { n: 5, title: 'Таблица узлов + Журнал расчётов ОДУ', desc: 'Синхронизирована с наведением по графику, выводит оценку Рунге и |Δᵢ| в научной нотации, поддерживает «Копировать MD», «CSV» и «На весь экран».' },
         ]}
       />
     </div>
