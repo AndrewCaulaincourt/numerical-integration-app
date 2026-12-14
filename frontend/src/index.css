@@ -72,7 +72,7 @@
 
   @media (min-width: 1280px) {
     html {
-      font-size: clamp(17px, 1.02vw, 23px);
+      font-size: clamp(15.5px, 0.92vw, 17.5px);
     }
   }
 

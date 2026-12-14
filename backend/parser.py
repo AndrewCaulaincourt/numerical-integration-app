@@ -1,5 +1,6 @@
 import math
 import re
+import mpmath
 import sympy as sp
 
 
@@ -100,18 +101,39 @@ def parse_and_evaluate(func_str, a, b):
     if a == b:
         exact_val = 0.0
     else:
+        exact_val = None
+        sym_err = None
         try:
             exact_sym = sp.integrate(expr, (x, a, b))
             exact_eval = exact_sym.evalf()
             if getattr(exact_eval, "is_real", True) is False or exact_eval.has(sp.I):
                 raise ValueError("Интеграл функции на заданном отрезке принимает комплексное значение (выход из области определения)")
-            exact_val = float(exact_eval)
+            cand = float(exact_eval)
+            if math.isfinite(cand):
+                exact_val = cand
         except ValueError:
             raise
         except Exception as err:
-            raise ValueError(f"Не удалось вычислить точное значение интеграла на отрезке [{a}; {b}]: {err}") from err
+            sym_err = err
 
-        if not math.isfinite(exact_val):
-            raise ValueError(f"Интеграл расходится или не определён на отрезке [{a}; {b}]")
+        # Сверка/резервный эталон через высокоточную квадратуру mpmath (защита от смены ветви корня в SymPy)
+        mp_val = None
+        try:
+            mp_res = mpmath.quad(lambda t: f_callable(float(t)), [float(a), float(b)])
+            mp_cand = float(mp_res)
+            if math.isfinite(mp_cand):
+                mp_val = mp_cand
+        except Exception:
+            mp_val = None
+
+        if exact_val is None:
+            if mp_val is not None:
+                exact_val = mp_val
+            elif sym_err is not None:
+                raise ValueError(f"Не удалось вычислить точное значение интеграла на отрезке [{a}; {b}]: {sym_err}") from sym_err
+            else:
+                raise ValueError(f"Интеграл расходится или не определён на отрезке [{a}; {b}]")
+        elif mp_val is not None and abs(exact_val - mp_val) > 1e-4 * max(1.0, abs(mp_val)):
+            exact_val = mp_val
 
     return f_callable, exact_val

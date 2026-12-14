@@ -5,6 +5,7 @@ from parser import parse_and_evaluate
 import math_engine as me
 import ode_engine as ode
 import slae_engine as slae
+import modeling_engine as mod
 
 app = FastAPI()
 
@@ -96,6 +97,23 @@ class SLAEPerturbationRequest(BaseModel):
     a: list[list[float]] | None = None
     b: list[float] | None = None
     method: str = "gauss_seq"
+
+
+class BolideRequest(BaseModel):
+    r_earth_km: float = Field(default=6377.0, gt=0)
+    r_ratio: float = Field(default=60.27, gt=1.0)
+    g: float = Field(default=9.81, gt=0)
+    n: int = Field(default=16, ge=2, le=1000000)
+    eps: float = Field(default=0.001, gt=0, le=1.0)
+    strategy: str = "regularization_1"
+    cutoff_rel: float = Field(default=1e-4, gt=0, lt=0.5)
+
+
+class CatenaryRequest(BaseModel):
+    a_param: float = Field(default=1.0, gt=0)
+    b_limit: float = Field(default=1.0, gt=0)
+    n: int = Field(default=16, ge=2, le=1000000)
+    eps: float = Field(default=0.001, gt=0, le=1.0)
 
 
 def _compute_errors(res: float, exact: float):
@@ -304,5 +322,34 @@ def compare_slae_endpoint(req: SLAECompareRequest):
 def perturbation_slae_endpoint(req: SLAEPerturbationRequest):
     try:
         return slae.study_wilson_perturbations(req.a, req.b, req.method)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/modeling/bolide")
+def modeling_bolide_endpoint(req: BolideRequest):
+    try:
+        return mod.solve_bolide(
+            r_earth_km=req.r_earth_km,
+            r_ratio=req.r_ratio,
+            g=req.g,
+            n=req.n,
+            eps=req.eps,
+            strategy=req.strategy,
+            cutoff_rel=req.cutoff_rel,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/modeling/catenary")
+def modeling_catenary_endpoint(req: CatenaryRequest):
+    try:
+        return mod.solve_catenary_volume(
+            a_param=req.a_param,
+            b_limit=req.b_limit,
+            n=req.n,
+            eps=req.eps,
+        )
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))

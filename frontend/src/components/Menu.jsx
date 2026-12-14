@@ -1,6 +1,9 @@
 import React from 'react';
 
 const PRESETS = [
+  { label: 'Болид (φ)', func: '74.0982571941 * 2 * sin(x)^2', a: 0.12916927, b: 1.57079633 },
+  { label: 'Болид (рег.)', func: '74.0982571941 * (-(1 - x)^(3/2) / (2 * (1 + sqrt(x))^2))', a: 0.016592, b: 1 },
+  { label: 'Цепная (a=1)', func: 'pi * ((exp(x) + exp(-x)) / 2)^2', a: 0, b: 1 },
   { label: 'sin(x) + 2', func: 'sin(x) + 2', a: 0, b: 3.14 },
   { label: 'x² + 1', func: 'x^2 + 1', a: 0, b: 3 },
   { label: 'e⁻ˣ²', func: 'exp(-x^2)', a: -2, b: 2 },
@@ -207,7 +210,7 @@ export default function Menu({
                           color: 'var(--apple-text-secondary)',
                         }
                   }
-                  className="px-3 py-2 rounded-xl text-xs font-mono truncate transition-colors cursor-pointer border font-medium hover:opacity-90"
+                  className="px-2 py-2 rounded-xl text-[11px] font-mono truncate transition-colors cursor-pointer border font-medium hover:opacity-90"
                 >
                   {p.label}
                 </button>

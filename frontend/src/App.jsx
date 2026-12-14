@@ -6,6 +6,7 @@ import ResultsTable from './components/ResultsTable';
 import DocsModal from './components/DocsModal';
 import OdeWorkspace from './components/OdeWorkspace';
 import SlaeWorkspace from './components/SlaeWorkspace';
+import ModelingWorkspace from './components/ModelingWorkspace';
 
 const METHODS_CONST = {
   1: 'Левые прямоугольники',
@@ -33,7 +34,7 @@ export default function App() {
     localStorage.setItem('apple-ui-theme', theme);
   }, [theme]);
 
-  const [appMode, setAppMode] = useState('integral'); // 'integral' | 'ode' | 'slae'
+  const [appMode, setAppMode] = useState('modeling'); // 'modeling' | 'integral' | 'ode' | 'slae'
   const [odeMethod, setOdeMethod] = useState('euler'); // 'euler' | 'rk4'
   const [slaeMethod, setSlaeMethod] = useState('gauss_seq'); // 'gauss_seq' | 'gauss_opt' | 'gauss_jordan'
   const [algo, setAlgo] = useState('const');
@@ -165,56 +166,78 @@ export default function App() {
     setAdaptiveMeta(null);
   };
 
+  const handleOpenInIntegrator = ({ func: nextFunc, a: nextA, b: nextB, n: nextN, eps: nextEps }) => {
+    setFunc(nextFunc);
+    setA(nextA);
+    setB(nextB);
+    if (nextN != null) setN(nextN);
+    if (nextEps != null) setEps(nextEps);
+    setAppMode('integral');
+  };
+
   return (
-    <div className="min-h-screen w-full flex flex-col py-4 sm:py-6 px-4 sm:px-6 lg:px-8 xl:px-10">
-      <div className="w-full flex-1 flex flex-col space-y-5 sm:space-y-6">
-        <header className="apple-card rounded-2xl px-5 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+    <div className="min-h-screen w-full flex flex-col py-4 sm:py-6 px-4 sm:px-6 lg:px-8">
+      <div className="w-full max-w-[1760px] mx-auto flex-1 flex flex-col space-y-5 sm:space-y-6">
+        <header className="apple-card rounded-2xl px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div
-              className="w-11 h-11 rounded-xl flex items-center justify-center text-xl font-serif italic text-white shrink-0 shadow-sm"
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-lg font-serif italic text-white shrink-0 shadow-sm"
               style={{
                 background: 'linear-gradient(180deg, #2997ff 0%, #0071e3 100%)',
               }}
             >
-              {appMode === 'ode' ? "y'" : appMode === 'slae' ? 'Ax' : '∫'}
+              {appMode === 'modeling' ? 'М1' : appMode === 'ode' ? "y'" : appMode === 'slae' ? 'Ax' : '∫'}
             </div>
 
             <div className="min-w-0">
-              <h1 className="text-lg sm:text-xl font-semibold tracking-tight truncate">
-                {appMode === 'ode'
-                  ? 'Решение задачи Коши для ОДУ'
+              <h1 className="text-base sm:text-lg font-semibold tracking-tight truncate">
+                {appMode === 'modeling'
+                  ? 'Моделирование (ЛР №1)'
+                  : appMode === 'ode'
+                  ? 'Задача Коши для ОДУ'
                   : appMode === 'slae'
-                  ? 'Решение СЛАУ методом Гаусса'
+                  ? 'СЛАУ методом Гаусса'
                   : 'Численное интегрирование'}
               </h1>
               <p className="text-xs truncate" style={{ color: 'var(--apple-text-secondary)' }}>
-                Аналитическое и численное моделирование • SymPy Engine
+                Аналитика и численное моделирование • SymPy
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setIsDocsOpen(true)}
               title="Открыть подробную документацию по всем методам, числам и функциям"
-              className="apple-btn-secondary px-3.5 py-2.5 text-xs sm:text-sm flex items-center gap-2 cursor-pointer shrink-0"
+              className="apple-btn-secondary px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer shrink-0 leading-none h-[2.25rem]"
             >
-              <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path
                   d="M2.5 3.5A1.5 1.5 0 0 1 4 2h3a1 1 0 0 1 1 1v10.5a.5.5 0 0 1-.8.4A2.99 2.99 0 0 0 5.4 13H3.5a1 1 0 0 1-1-1V3.5Zm11 0A1.5 1.5 0 0 0 12 2H9a1 1 0 0 0-1 1v10.5a.5.5 0 0 0 .8.4a2.99 2.99 0 0 1 1.8-.9h1.9a1 1 0 0 0 1-1V3.5Z"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </svg>
-              <span>Документация</span>
+              <span>Справка</span>
             </button>
 
-            <div className="apple-segmented flex items-center shrink-0">
+            <div className="apple-segmented flex items-center shrink-0 h-[2.25rem]">
+              <button
+                type="button"
+                onClick={() => setAppMode('modeling')}
+                className={`h-full px-3 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
+                  appMode === 'modeling'
+                    ? 'apple-segmented-item apple-segmented-item-active'
+                    : 'apple-segmented-item'
+                }`}
+              >
+                ЛР №1
+              </button>
               <button
                 type="button"
                 onClick={() => setAppMode('integral')}
-                className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap ${
+                className={`h-full px-3 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
                   appMode === 'integral'
                     ? 'apple-segmented-item apple-segmented-item-active'
                     : 'apple-segmented-item'
@@ -225,7 +248,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAppMode('ode')}
-                className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap ${
+                className={`h-full px-3 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
                   appMode === 'ode'
                     ? 'apple-segmented-item apple-segmented-item-active'
                     : 'apple-segmented-item'
@@ -236,7 +259,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setAppMode('slae')}
-                className={`px-3.5 py-2 text-xs sm:text-sm cursor-pointer whitespace-nowrap ${
+                className={`h-full px-3 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
                   appMode === 'slae'
                     ? 'apple-segmented-item apple-segmented-item-active'
                     : 'apple-segmented-item'
@@ -247,38 +270,38 @@ export default function App() {
             </div>
 
             {appMode === 'integral' && (
-              <div className="apple-segmented flex items-center shrink-0">
+              <div className="apple-segmented flex items-center shrink-0 h-[2.25rem]">
                 <button
                   type="button"
                   onClick={() => setAlgo('const')}
-                  className={`px-3.5 py-2 text-xs sm:text-sm text-center cursor-pointer whitespace-nowrap ${
+                  className={`h-full px-2.5 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
                     algo === 'const'
                       ? 'apple-segmented-item apple-segmented-item-active'
                       : 'apple-segmented-item'
                   }`}
                 >
-                  Постоянный шаг
+                  Пост. шаг
                 </button>
                 <button
                   type="button"
                   onClick={() => setAlgo('var')}
-                  className={`px-3.5 py-2 text-xs sm:text-sm text-center cursor-pointer whitespace-nowrap ${
+                  className={`h-full px-2.5 text-xs sm:text-sm flex items-center cursor-pointer whitespace-nowrap leading-none ${
                     algo === 'var'
                       ? 'apple-segmented-item apple-segmented-item-active'
                       : 'apple-segmented-item'
                   }`}
                 >
-                  Переменный шаг
+                  Перем. шаг
                 </button>
               </div>
             )}
 
-            <div className="apple-segmented flex items-center shrink-0" role="group" aria-label="Тема оформления">
+            <div className="apple-segmented flex items-center shrink-0 h-[2.25rem]" role="group" aria-label="Тема оформления">
               <button
                 type="button"
                 onClick={() => setTheme('light')}
                 title="Светлая тема"
-                className={`px-3 py-2 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer ${
+                className={`h-full px-2.5 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer leading-none ${
                   theme === 'light'
                     ? 'apple-segmented-item apple-segmented-item-active'
                     : 'apple-segmented-item'
@@ -288,13 +311,13 @@ export default function App() {
                   <circle cx="8" cy="8" r="3" />
                   <path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" strokeLinecap="round" />
                 </svg>
-                <span className="hidden md:inline">Светлая</span>
+                <span className="hidden 2xl:inline">Светлая</span>
               </button>
               <button
                 type="button"
                 onClick={() => setTheme('dark')}
                 title="Тёмная тема"
-                className={`px-3 py-2 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer ${
+                className={`h-full px-2.5 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer leading-none ${
                   theme === 'dark'
                     ? 'apple-segmented-item apple-segmented-item-active'
                     : 'apple-segmented-item'
@@ -303,15 +326,19 @@ export default function App() {
                 <svg className="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path d="M13.2 10.2A5.8 5.8 0 015.8 2.8a5.8 5.8 0 107.4 7.4z" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                <span className="hidden md:inline">Тёмная</span>
+                <span className="hidden 2xl:inline">Тёмная</span>
               </button>
             </div>
           </div>
         </header>
 
+        <div className={appMode === 'modeling' ? 'block' : 'hidden'}>
+          <ModelingWorkspace theme={theme} onOpenInIntegrator={handleOpenInIntegrator} />
+        </div>
+
         <div className={appMode === 'integral' ? 'block' : 'hidden'}>
           <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-            <div className="lg:col-span-4 lg:sticky lg:top-6">
+            <div className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-6">
               <Menu
                 algo={algo}
                 method={method}
@@ -335,7 +362,7 @@ export default function App() {
               />
             </div>
 
-            <div className="lg:col-span-8 space-y-5 sm:space-y-6 min-w-0">
+            <div className="lg:col-span-8 2xl:col-span-9 space-y-5 sm:space-y-6 min-w-0">
               <VisualCard
                 theme={theme}
                 func={func}

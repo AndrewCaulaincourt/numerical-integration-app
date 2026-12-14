@@ -249,6 +249,40 @@ export async function studySlaePerturbations({ a, b, method = 'gauss_seq' }) {
   });
 }
 
+export async function solveModelingBolide({
+  r_earth_km = 6377,
+  r_ratio = 60.27,
+  g = 9.81,
+  n = 16,
+  eps = 0.001,
+  strategy = 'regularization_1',
+  cutoff_rel = 1e-4,
+}) {
+  return postApi('/api/modeling/bolide', {
+    r_earth_km: parseFloat(r_earth_km),
+    r_ratio: parseFloat(r_ratio),
+    g: parseFloat(g),
+    n: parseInt(n, 10),
+    eps: parseFloat(eps),
+    strategy,
+    cutoff_rel: parseFloat(cutoff_rel),
+  });
+}
+
+export async function solveModelingCatenary({
+  a_param = 1,
+  b_limit = 1,
+  n = 16,
+  eps = 0.001,
+}) {
+  return postApi('/api/modeling/catenary', {
+    a_param: parseFloat(a_param),
+    b_limit: parseFloat(b_limit),
+    n: parseInt(n, 10),
+    eps: parseFloat(eps),
+  });
+}
+
 function wrapExponentiation(str) {
   let s = str;
   // Заменяем все операторы ** на Math.pow(base, exp), чтобы корректно обрабатывать вложенные степени и унарный минус (-x^2 -> -Math.pow(x, 2))
