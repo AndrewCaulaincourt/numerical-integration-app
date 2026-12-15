@@ -358,7 +358,7 @@ export default function NonlinearChart({
   const activeZoom = canZoomFocus ? zoomMode : 'full';
 
   const width = 860;
-  const height = 390;
+  const height = activeZoom === 'focus' ? 440 : 390;
   const margin = { top: 40, right: 32, bottom: 42, left: 62 };
   const plotW = width - margin.left - margin.right;
   const plotH = height - margin.top - margin.bottom;
@@ -407,12 +407,12 @@ export default function NonlinearChart({
           : effectiveData.iterations.length - 1;
         const st = effectiveData.iterations[idx];
         const cx = Number.isFinite(rootRef) ? rootRef : st.x_chord;
-        const halfW = Math.max(Math.abs(st.x_chord - cx) * 2.4, (effectiveData.b - effectiveData.a) * 0.14);
+        const halfW = Math.max(Math.abs(st.x_chord - cx) * 1.8, (effectiveData.b - effectiveData.a) * 0.04);
         xMin = cx - halfW;
         xMax = cx + halfW;
       } else if (mode === 'newton' && effectiveData.runs) {
         const cx = Number.isFinite(rootRef) ? rootRef : 0.5 * (effectiveData.a + effectiveData.b);
-        const xs = [cx];
+        const intervalLen = Math.max(Math.abs(effectiveData.b - effectiveData.a), 1e-6);
         const visibleRuns = [];
         if (newtonTrack === 'custom' && effectiveData.runs.custom) {
           visibleRuns.push(effectiveData.runs.custom);
@@ -424,20 +424,44 @@ export default function NonlinearChart({
             visibleRuns.push(effectiveData.runs.from_b);
           }
         }
+
+        const allDists = [];
+        const nearbyDists = [];
         visibleRuns.forEach((run) => {
           const iters = run.iterations || [];
-          // Берём шаги начиная со 2-го (или активный), чтобы увеличить область сходимости у корня
-          const slice = inspectStep ? iters.slice(Math.max(0, inspectStep - 2), inspectStep) : iters.slice(1, 5);
+          const slice = inspectStep
+            ? [iters[Math.min(inspectStep, iters.length) - 1]].filter(Boolean)
+            : iters;
           slice.forEach((it) => {
-            if (Number.isFinite(it.x_prev)) xs.push(it.x_prev);
-            if (Number.isFinite(it.x_next)) xs.push(it.x_next);
+            const candidates = inspectStep ? [it.x_next] : [it.x_next];
+            candidates.forEach((xv) => {
+              if (!Number.isFinite(xv)) return;
+              const d = Math.abs(xv - cx);
+              if (d > 1e-6) {
+                allDists.push(d);
+                if (d <= intervalLen * 0.16) {
+                  nearbyDists.push(d);
+                }
+              }
+            });
           });
         });
-        const span = Math.max(Math.max(...xs) - Math.min(...xs), (effectiveData.b - effectiveData.a) * 0.12);
-        xMin = cx - span * 0.85;
-        xMax = cx + span * 0.85;
+
+        let halfW;
+        if (inspectStep) {
+          const dMax = nearbyDists.length > 0 ? Math.max(...nearbyDists) : allDists.length > 0 ? Math.min(...allDists) : intervalLen * 0.02;
+          halfW = Math.min(intervalLen * 0.18, Math.max(dMax * 1.65, intervalLen * 0.004));
+        } else if (nearbyDists.length > 0) {
+          halfW = Math.min(intervalLen * 0.14, Math.max(Math.max(...nearbyDists) * 1.45, intervalLen * 0.02));
+        } else if (allDists.length > 0) {
+          halfW = Math.min(intervalLen * 0.14, Math.max(Math.min(...allDists) * 1.3, intervalLen * 0.02));
+        } else {
+          halfW = intervalLen * 0.04;
+        }
+        xMin = cx - halfW;
+        xMax = cx + halfW;
       } else if (Number.isFinite(rootRef)) {
-        const halfW = Math.max((effectiveData.b - effectiveData.a) * 0.15, 0.05);
+        const halfW = Math.max((effectiveData.b - effectiveData.a) * 0.05, 0.02);
         xMin = rootRef - halfW;
         xMax = rootRef + halfW;
       }
@@ -665,20 +689,29 @@ export default function NonlinearChart({
           };
         });
 
-        // Подбираем подписи точек x₀, x₁, x₂... без наложения (минимум 34px между подписями)
+        // Подбираем подписи точек x₀, x₁, x₂... без наложения на точки и другие подписи
         const labels = [];
         const usedX = [];
-        const tryPushLabel = (sx, text, above) => {
-          if (sx < margin.left + 14 || sx > width - margin.right - 14) return;
-          if (usedX.some((ux) => Math.abs(ux - sx) < 34)) return;
+        const sxRootVal = toSvgX(run.root);
+        const tryPushLabel = (sx, text, above, curveDotY = null) => {
+          if (sx < margin.left + 16 || sx > width - margin.right - 16) return;
+          if (usedX.some((ux) => Math.abs(ux - sx) < 36)) return;
           usedX.push(sx);
-          labels.push({ sx, text, above });
+          const nearRoot = Number.isFinite(sxRootVal) && Math.abs(sx - sxRootVal) < 14;
+          const baseOffset = nearRoot ? 22 : 18;
+          let yCenter = above ? zeroY - baseOffset : zeroY + baseOffset;
+          if (curveDotY !== null && Number.isFinite(curveDotY) && Math.abs(curveDotY - yCenter) < 15) {
+            yCenter = above ? Math.min(yCenter, curveDotY - 16) : Math.max(yCenter, curveDotY + 16);
+          }
+          yCenter = Math.max(margin.top + 12, Math.min(height - margin.bottom - 12, yCenter));
+          labels.push({ sx, yCenter, text, color });
         };
         if (segs.length > 0) {
-          tryPushLabel(segs[0].sxPrev, `x₀`, key === 'from_b');
-          segs.forEach((sg) => {
+          tryPushLabel(segs[0].sxPrev, `x₀`, key === 'from_b', segs[0].syPrev);
+          segs.forEach((sg, idx) => {
             if (sg.pixelLen >= 4 || sg.isCurrent) {
-              tryPushLabel(sg.sxNext, `x${toSub(sg.iter)}`, key === 'from_b');
+              const nextSeg = segs[idx + 1];
+              tryPushLabel(sg.sxNext, `x${toSub(sg.iter)}`, key === 'from_b', nextSeg ? nextSeg.syPrev : null);
             }
           });
         }
@@ -688,7 +721,7 @@ export default function NonlinearChart({
           color,
           label,
           root: run.root,
-          sxRoot: toSvgX(run.root),
+          sxRoot: sxRootVal,
           startPt: segs.length > 0 ? { sx: segs[0].sxPrev, sy: segs[0].syPrev } : null,
           segs,
           labels,
@@ -1235,21 +1268,6 @@ export default function NonlinearChart({
                       );
                     })}
 
-                    {/* Аккуратные подписи x₀, x₁, ... без наложений */}
-                    {tr.labels.map((lb, idx) => (
-                      <text
-                        key={`lb-${tr.key}-${idx}`}
-                        x={lb.sx}
-                        y={lb.above ? overlays.zeroY - 10 : overlays.zeroY + 16}
-                        textAnchor="middle"
-                        fontSize="10.5"
-                        fontWeight="600"
-                        fontFamily="var(--m-font-mono)"
-                        fill={tr.color}
-                      >
-                        {lb.text}
-                      </text>
-                    ))}
                   </g>
                 ))}
 
@@ -1269,6 +1287,37 @@ export default function NonlinearChart({
                   </g>
                 );
               })()}
+
+              {/* Верхний слой подписей x₀, x₁, ... с подложкой — всегда поверх всех линий и точек */}
+              {overlays?.type === 'newton' &&
+                overlays.tracks.map((tr) =>
+                  tr.labels.map((lb, idx) => (
+                    <g key={`lb-${tr.key}-${idx}`} pointerEvents="none">
+                      <rect
+                        x={lb.sx - 13}
+                        y={lb.yCenter - 8.5}
+                        width="26"
+                        height="17"
+                        rx="4.5"
+                        fill={colors.labelBg}
+                        stroke={lb.color}
+                        strokeOpacity="0.4"
+                        strokeWidth="0.9"
+                      />
+                      <text
+                        x={lb.sx}
+                        y={lb.yCenter + 3.5}
+                        textAnchor="middle"
+                        fontSize="10.5"
+                        fontWeight="600"
+                        fontFamily="var(--m-font-mono)"
+                        fill={lb.color}
+                      >
+                        {lb.text}
+                      </text>
+                    </g>
+                  ))
+                )}
             </g>
 
             {/* Интерактивный визир при наведении */}
