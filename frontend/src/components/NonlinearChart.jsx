@@ -413,7 +413,18 @@ export default function NonlinearChart({
       } else if (mode === 'newton' && effectiveData.runs) {
         const cx = Number.isFinite(rootRef) ? rootRef : 0.5 * (effectiveData.a + effectiveData.b);
         const xs = [cx];
-        Object.values(effectiveData.runs).forEach((run) => {
+        const visibleRuns = [];
+        if (newtonTrack === 'custom' && effectiveData.runs.custom) {
+          visibleRuns.push(effectiveData.runs.custom);
+        } else {
+          if ((newtonTrack === 'both' || newtonTrack === 'from_a') && effectiveData.runs.from_a) {
+            visibleRuns.push(effectiveData.runs.from_a);
+          }
+          if ((newtonTrack === 'both' || newtonTrack === 'from_b') && effectiveData.runs.from_b) {
+            visibleRuns.push(effectiveData.runs.from_b);
+          }
+        }
+        visibleRuns.forEach((run) => {
           const iters = run.iterations || [];
           // Берём шаги начиная со 2-го (или активный), чтобы увеличить область сходимости у корня
           const slice = inspectStep ? iters.slice(Math.max(0, inspectStep - 2), inspectStep) : iters.slice(1, 5);
@@ -432,8 +443,23 @@ export default function NonlinearChart({
       }
     }
 
+    let useCustomNewtonRange = false;
     if (xMin === undefined || xMax === undefined) {
-      if (effectiveData && Array.isArray(effectiveData.curve) && effectiveData.curve.length >= 2) {
+      if (mode === 'newton' && effectiveData?.runs && newtonTrack !== 'both' && effectiveData.runs[newtonTrack]) {
+        const run = effectiveData.runs[newtonTrack];
+        const xs = [effectiveData.a, effectiveData.b];
+        if (Number.isFinite(run.x0)) xs.push(run.x0);
+        (run.iterations || []).forEach((it) => {
+          if (Number.isFinite(it.x_prev)) xs.push(it.x_prev);
+          if (Number.isFinite(it.x_next)) xs.push(it.x_next);
+        });
+        const lo = Math.min(...xs);
+        const hi = Math.max(...xs);
+        const pad = Math.max((hi - lo) * 0.14, 0.1);
+        xMin = lo - pad;
+        xMax = hi + pad;
+        useCustomNewtonRange = true;
+      } else if (effectiveData && Array.isArray(effectiveData.curve) && effectiveData.curve.length >= 2) {
         if (mode === 'isolate') {
           xMin = Number(effectiveData.scan_a);
           xMax = Number(effectiveData.scan_b);
@@ -460,9 +486,15 @@ export default function NonlinearChart({
 
     if (!Number.isFinite(xMin) || !Number.isFinite(xMax) || xMax <= xMin) return null;
 
-    // Для зума пересэмплируем кривую через clientEvaluator для идеальной гладкости
+    // Для зума или изолированной траектории пересэмплируем кривую через clientEvaluator для идеальной гладкости
     const rawCurve = [];
-    if (activeZoom === 'full' && effectiveData && Array.isArray(effectiveData.curve) && effectiveData.curve.length >= 2) {
+    if (
+      activeZoom === 'full' &&
+      !useCustomNewtonRange &&
+      effectiveData &&
+      Array.isArray(effectiveData.curve) &&
+      effectiveData.curve.length >= 2
+    ) {
       effectiveData.curve.forEach((p) => {
         if (p && Number.isFinite(p.x)) {
           rawCurve.push({ x: p.x, y: p.y === null || !Number.isFinite(p.y) ? null : p.y });
@@ -531,7 +563,7 @@ export default function NonlinearChart({
       yTicks,
       rawCurve,
     };
-  }, [effectiveData, activeZoom, clientEvaluator, mode, inspectStep, numA, numB, numScanA, numScanB, plotW, plotH, margin.left, margin.top]);
+  }, [effectiveData, activeZoom, clientEvaluator, mode, newtonTrack, inspectStep, numA, numB, numScanA, numScanB, plotW, plotH, margin.left, margin.top]);
 
   const handleMouseMove = (e) => {
     if (!chartData) return;
@@ -651,7 +683,16 @@ export default function NonlinearChart({
           });
         }
 
-        tracks.push({ key, color, label, root: run.root, sxRoot: toSvgX(run.root), segs, labels });
+        tracks.push({
+          key,
+          color,
+          label,
+          root: run.root,
+          sxRoot: toSvgX(run.root),
+          startPt: segs.length > 0 ? { sx: segs[0].sxPrev, sy: segs[0].syPrev } : null,
+          segs,
+          labels,
+        });
       };
 
       if (newtonTrack === 'custom' && effectiveData.runs.custom) {
@@ -822,7 +863,7 @@ export default function NonlinearChart({
       {stepReadouts.length > 0 && (
         <div
           className={`grid gap-2 text-[11px] font-mono tabular-nums ${
-            stepReadouts.length > 1 ? 'grid-cols-1 xl:grid-cols-2' : 'grid-cols-1'
+            stepReadouts.length > 1 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'
           }`}
         >
           {stepReadouts.map((r) => (
@@ -1105,20 +1146,61 @@ export default function NonlinearChart({
               {overlays?.type === 'newton' &&
                 overlays.tracks.map((tr) => (
                   <g key={`tr-${tr.key}`}>
-                    {tr.segs.map((seg) => {
+                    {/* Выделение стартовой точки x₀ (вертикаль + свечение) */}
+                    {tr.startPt && (
+                      <g>
+                        <line
+                          x1={tr.startPt.sx}
+                          y1={overlays.zeroY}
+                          x2={tr.startPt.sx}
+                          y2={tr.startPt.sy}
+                          stroke={colors.nodeBg}
+                          strokeWidth="3.6"
+                          opacity="0.7"
+                        />
+                        <line
+                          x1={tr.startPt.sx}
+                          y1={overlays.zeroY}
+                          x2={tr.startPt.sx}
+                          y2={tr.startPt.sy}
+                          stroke={tr.color}
+                          strokeWidth="1.7"
+                          strokeDasharray="4 3"
+                          opacity="0.95"
+                        />
+                        <circle cx={tr.startPt.sx} cy={tr.startPt.sy} r="8" fill={tr.color} opacity="0.22" />
+                        <circle cx={tr.startPt.sx} cy={overlays.zeroY} r="3.4" fill={tr.color} opacity="0.9" />
+                      </g>
+                    )}
+
+                    {tr.segs.map((seg, idx) => {
                       if (!seg.isCurrent && seg.pixelLen < 2) return null;
+                      const isFeatured = seg.isCurrent || idx === 0;
                       return (
                         <g key={`nt-${tr.key}-${seg.iter}`}>
                           {/* Вертикаль от (xᵢ, 0) до (xᵢ, f(xᵢ)) */}
+                          {idx > 0 && (
+                            <line
+                              x1={seg.sxPrev}
+                              y1={overlays.zeroY}
+                              x2={seg.sxPrev}
+                              y2={seg.syPrev}
+                              stroke={tr.color}
+                              strokeWidth={seg.isCurrent ? '1.6' : '1.2'}
+                              strokeDasharray="3 3"
+                              opacity={seg.isCurrent ? 0.95 : 0.65}
+                            />
+                          )}
+                          {/* Контрастная подложка под касательной, чтобы линия не сливалась с f(x) */}
                           <line
                             x1={seg.sxPrev}
-                            y1={overlays.zeroY}
-                            x2={seg.sxPrev}
-                            y2={seg.syPrev}
-                            stroke={tr.color}
-                            strokeWidth={seg.isCurrent ? '1.4' : '1'}
-                            strokeDasharray="3 3"
-                            opacity={seg.isCurrent ? 0.9 : 0.42}
+                            y1={seg.syPrev}
+                            x2={seg.sxNext}
+                            y2={overlays.zeroY}
+                            stroke={colors.nodeBg}
+                            strokeWidth={isFeatured ? '4.4' : '3.4'}
+                            strokeLinecap="round"
+                            opacity="0.72"
                           />
                           {/* Сама касательная от (xᵢ, f(xᵢ)) до (xᵢ₊₁, 0) */}
                           <line
@@ -1127,26 +1209,27 @@ export default function NonlinearChart({
                             x2={seg.sxNext}
                             y2={overlays.zeroY}
                             stroke={tr.color}
-                            strokeWidth={seg.isCurrent ? '2.2' : '1.4'}
-                            opacity={seg.isCurrent ? 1 : 0.55}
+                            strokeWidth={isFeatured ? '2.4' : '1.75'}
+                            strokeLinecap="round"
+                            opacity={isFeatured ? 1 : 0.82}
                           />
                           <circle
                             cx={seg.sxPrev}
                             cy={seg.syPrev}
-                            r={seg.isCurrent ? '3.6' : '2.6'}
+                            r={isFeatured ? '4' : '3'}
                             fill={colors.nodeBg}
                             stroke={tr.color}
-                            strokeWidth="1.8"
-                            opacity={seg.isCurrent ? 1 : 0.7}
+                            strokeWidth="2"
+                            opacity={isFeatured ? 1 : 0.88}
                           />
                           <circle
                             cx={seg.sxNext}
                             cy={overlays.zeroY}
-                            r={seg.isCurrent ? '4.2' : '2.6'}
+                            r={seg.isCurrent ? '4.5' : '3.2'}
                             fill={tr.color}
-                            stroke={seg.isCurrent ? colors.nodeBg : 'none'}
+                            stroke={colors.nodeBg}
                             strokeWidth="1.4"
-                            opacity={seg.isCurrent ? 1 : 0.7}
+                            opacity={isFeatured ? 1 : 0.88}
                           />
                         </g>
                       );
@@ -1159,7 +1242,7 @@ export default function NonlinearChart({
                         x={lb.sx}
                         y={lb.above ? overlays.zeroY - 10 : overlays.zeroY + 16}
                         textAnchor="middle"
-                        fontSize="10"
+                        fontSize="10.5"
                         fontWeight="600"
                         fontFamily="var(--m-font-mono)"
                         fill={tr.color}

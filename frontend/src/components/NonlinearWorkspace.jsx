@@ -453,6 +453,9 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
   // Максимальное число итераций для ползунка пошагового просмотра графика
   const maxInspectSteps = useMemo(() => {
     if (mode === 'newton' && newtonData?.runs) {
+      if (newtonChartTrack !== 'both' && newtonData.runs[newtonChartTrack]) {
+        return newtonData.runs[newtonChartTrack].iterations?.length || 0;
+      }
       const counts = Object.values(newtonData.runs).map((r) => r.iterations?.length || 0);
       return Math.max(0, ...counts);
     }
@@ -463,7 +466,25 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
       return chordData.iterations.length;
     }
     return 0;
-  }, [mode, newtonData, bisectionData, chordData]);
+  }, [mode, newtonData, newtonChartTrack, bisectionData, chordData]);
+
+  const effectiveInspectStep =
+    inspectStep === null ? null : maxInspectSteps > 0 ? Math.min(inspectStep, maxInspectSteps) : null;
+
+  const handleNewtonTrackChange = (nextTrack) => {
+    setNewtonChartTrack(nextTrack);
+    if (nextTrack === 'from_a' || nextTrack === 'from_b' || nextTrack === 'custom') {
+      setNewtonTableTab(nextTrack);
+    }
+    setInspectStep((prev) => {
+      if (prev === null || !newtonData?.runs) return null;
+      const nextMax =
+        nextTrack === 'both'
+          ? Math.max(0, ...Object.values(newtonData.runs).map((r) => r.iterations?.length || 0))
+          : newtonData.runs[nextTrack]?.iterations?.length || 0;
+      return nextMax > 0 ? Math.min(prev, nextMax) : null;
+    });
+  };
 
   // Статусы в таблице сравнения (по числу итераций среди сошедшихся методов)
   const compareStatusMap = useMemo(() => {
@@ -1591,7 +1612,7 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
             scanB={scanB}
             data={activeData}
             newtonTrack={newtonChartTrack}
-            inspectStep={inspectStep}
+            inspectStep={effectiveInspectStep}
             onSelectInterval={
               mode === 'isolate' ? (iv) => handleUseIntervalInSolver(iv, 'newton') : null
             }
@@ -1600,18 +1621,18 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
           {/* Панель пошагового просмотра итераций на графике (для Ньютона, Дихотомии и Хорд) */}
           {maxInspectSteps > 1 && (mode === 'newton' || mode === 'bisection' || mode === 'chord') && (
             <div className="apple-card rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5 min-w-0 flex-1">
+              <div className="flex items-center gap-3 flex-1 min-w-[260px]">
                 <span className="m-label shrink-0">Шаг на графике</span>
                 <input
                   type="range"
                   min={1}
                   max={maxInspectSteps}
-                  value={inspectStep ?? maxInspectSteps}
+                  value={effectiveInspectStep ?? maxInspectSteps}
                   onChange={(e) => setInspectStep(Number(e.target.value))}
-                  className="apple-range flex-1 min-w-[140px]"
+                  className="apple-range flex-1 min-w-[70px] w-full"
                 />
-                <span className="m-kbd tabular-nums shrink-0 min-w-[3.75rem] text-center" style={{ color: 'var(--m-accent-ink)' }}>
-                  {inspectStep ?? maxInspectSteps} / {maxInspectSteps}
+                <span className="m-kbd tabular-nums shrink-0 min-w-[3.5rem] text-center" style={{ color: 'var(--m-accent-ink)' }}>
+                  {effectiveInspectStep ?? maxInspectSteps} / {maxInspectSteps}
                 </span>
               </div>
 
@@ -1620,11 +1641,38 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
                   size="sm"
                   ariaLabel="Отображаемые траектории Ньютона"
                   value={newtonChartTrack}
-                  onChange={setNewtonChartTrack}
+                  onChange={handleNewtonTrackChange}
                   options={[
-                    { value: 'both', label: 'Обе траектории' },
-                    { value: 'from_a', label: 'Только от a' },
-                    { value: 'from_b', label: 'Только от b' },
+                    {
+                      value: 'both',
+                      label: (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="inline-flex items-center -space-x-0.5">
+                            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: trackAColor }} />
+                            <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: trackBColor }} />
+                          </span>
+                          <span>Обе траектории</span>
+                        </span>
+                      ),
+                    },
+                    {
+                      value: 'from_a',
+                      label: (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: trackAColor }} />
+                          <span>Только от a</span>
+                        </span>
+                      ),
+                    },
+                    {
+                      value: 'from_b',
+                      label: (
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: trackBColor }} />
+                          <span>Только от b</span>
+                        </span>
+                      ),
+                    },
                   ]}
                 />
               )}
@@ -1796,19 +1844,26 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
                     },
                   ].map(({ key, title, run, color }) => {
                     const selected = newtonTableTab === key;
+                    const isHiddenOnChart = newtonChartTrack !== 'both' && newtonChartTrack !== key;
                     return (
                       <button
                         key={key}
                         type="button"
-                        onClick={() => setNewtonTableTab(key)}
-                        className="apple-kpi-card m-kpi-flash rounded-2xl p-4 sm:p-5 text-left space-y-2.5 cursor-pointer"
-                        style={
-                          selected
+                        onClick={() => {
+                          setNewtonTableTab(key);
+                          if (newtonChartTrack !== 'both') {
+                            handleNewtonTrackChange(key);
+                          }
+                        }}
+                        className="apple-kpi-card m-kpi-flash rounded-2xl p-4 sm:p-5 text-left space-y-2.5 cursor-pointer transition-opacity duration-200"
+                        style={{
+                          ...(selected
                             ? {
                                 boxShadow: '0 0 0 1.5px rgba(var(--m-accent-rgb), 0.55), var(--m-shadow-raised)',
                               }
-                            : undefined
-                        }
+                            : {}),
+                          opacity: isHiddenOnChart ? 0.55 : 1,
+                        }}
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs sm:text-sm font-semibold flex items-center gap-2 min-w-0">
