@@ -51,6 +51,14 @@ export default function CommandPalette({
         run: () => onSelectMode('slae'),
       },
       {
+        id: 'mode-nonlinear',
+        group: 'Модули',
+        title: 'ЛР №4: Нелинейные уравнения f(x) = 0',
+        subtitle: 'Отделение корней, метод касательных (Ньютона), дихотомии и хорд',
+        shortcut: '5',
+        run: () => onSelectMode('nonlinear'),
+      },
+      {
         id: 'preset-bolide-sub',
         group: 'Пресеты ЛР №1 (в ∫ Интегралы)',
         title: 'Полёт болида — тригонометрическая замена φ',

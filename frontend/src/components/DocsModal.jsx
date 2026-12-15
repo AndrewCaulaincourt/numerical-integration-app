@@ -51,6 +51,14 @@ const SLAE_SECTIONS = [
   { id: 'slae-backend', title: '7. Программная реализация (Backend / API)', short: 'Функции Python и эндпоинты СЛАУ' },
 ];
 
+const NONLINEAR_SECTIONS = [
+  { id: 'nl-overview', title: '1. Обзор ЛР №4 и отделение корней', short: 'Этапы решения f(x)=0, теорема Декарта, сканирование' },
+  { id: 'nl-newton', title: '2. Метод касательных (Ньютона)', short: 'xᵢ₊₁ = xᵢ − f(xᵢ)/f′(xᵢ), условие Фурье, запуск от a и b' },
+  { id: 'nl-bisection', title: '3. Метод дихотомии', short: 'Деление отрезка пополам и оценка ⌈log₂((b−a)/ε)⌉' },
+  { id: 'nl-chord', title: '4. Метод хорд (Regula Falsi)', short: 'Уравнение прямой через концы отрезка и сужение [a; b]' },
+  { id: 'nl-backend', title: '5. Программная реализация (Backend / API)', short: 'nonlinear_engine.py, SymPy и REST API' },
+];
+
 const STUDIO_SECTIONS = [
   { id: 'studio-nav', title: '1. Командная палитра (⌘K) и клавиши', short: 'Быстрая навигация 1–4, ⌘K, ?, Esc' },
   { id: 'studio-theme', title: '2. Оформление: Graphite, Frost и сетка', short: '4 акцента, визиры фона и Spotlight-блик' },
@@ -69,6 +77,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
       ? 'ode'
       : appMode === 'slae'
       ? 'slae'
+      : appMode === 'nonlinear'
+      ? 'nonlinear'
       : 'integral';
 
   const docsMode = docsModeOverride || defaultDocsMode;
@@ -79,6 +89,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
       ? ODE_SECTIONS
       : docsMode === 'slae'
       ? SLAE_SECTIONS
+      : docsMode === 'nonlinear'
+      ? NONLINEAR_SECTIONS
       : docsMode === 'studio'
       ? STUDIO_SECTIONS
       : INTEGRAL_SECTIONS;
@@ -188,6 +200,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                 { value: 'integral', label: 'Интегралы' },
                 { value: 'ode', label: 'ОДУ' },
                 { value: 'slae', label: 'СЛАУ' },
+                { value: 'nonlinear', label: 'Нелинейные' },
                 { value: 'studio', label: 'Студия v2.0' },
               ]}
             />
@@ -2196,6 +2209,121 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                       <li>POST /api/slae/solve — решение СЛАУ выбранной модификацией метода Гаусса с возвратом всех 3 этапов</li>
                       <li>POST /api/slae/compare — одновременное сравнение всех 3 методов Гаусса</li>
                       <li>POST /api/slae/perturbation — пакетное исследование возмущений столбца свободных членов B</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'nl-overview' && (
+              <div className="space-y-5">
+                <h3 className="text-xl font-semibold tracking-tight">
+                  1. Приближённое решение нелинейных уравнений и отделение корней
+                </h3>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--apple-text-secondary)' }}>
+                  Решение уравнения <code className="font-mono">f(x) = 0</code> выполняется в три этапа: (1) отделение корней — поиск интервалов изоляции <code className="font-mono">[a; b]</code>, внутри которых лежит ровно один корень; (2) выбор начального приближения <code className="font-mono">x₀</code>; (3) итерационное уточнение корня с заданной точностью <code className="font-mono">ε</code>.
+                </p>
+                <div className="apple-well rounded-2xl p-5 space-y-2 text-xs sm:text-sm">
+                  <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>Условия единственности корня на [a; b]</div>
+                  <ul className="list-disc pl-5 space-y-1" style={{ color: 'var(--apple-text-secondary)' }}>
+                    <li>Функция <code className="font-mono">f(x)</code> непрерывна на отрезке <code className="font-mono">[a; b]</code>;</li>
+                    <li>Функция <code className="font-mono">f(x)</code> монотонна на <code className="font-mono">[a; b]</code> (производная <code className="font-mono">f′(x)</code> сохраняет знак);</li>
+                    <li>На концах отрезка функция принимает разные знаки: <code className="font-mono">f(a)·f(b) &lt; 0</code>.</li>
+                  </ul>
+                  <p className="pt-1" style={{ color: 'var(--apple-text-secondary)' }}>
+                    Для многочленов модуль «Отделение корней» дополнительно применяет <b>теорему Декарта</b> (оценка числа положительных и отрицательных корней по переменам знаков коэффициентов) и вычисляет <b>границу Коши</b> <code className="font-mono">|x| ≤ R</code>.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'nl-newton' && (
+              <div className="space-y-5">
+                <h3 className="text-xl font-semibold tracking-tight">
+                  2. Метод касательных (метод Ньютона)
+                </h3>
+                <FormulaBox label="Рекуррентная формула метода Ньютона">
+                  <V>x</V><sub>i+1</sub> <Op>=</Op> <V>x</V><sub>i</sub> <Op>−</Op>{' '}
+                  <Frac num={<><V>f</V>(<V>x</V><sub>i</sub>)</>} den={<><V>f</V>′(<V>x</V><sub>i</sub>)</>} />
+                </FormulaBox>
+                <div className="apple-well rounded-2xl p-5 space-y-2 text-xs sm:text-sm" style={{ color: 'var(--apple-text-secondary)' }}>
+                  <p>
+                    На каждом шаге кривая <code className="font-mono">y = f(x)</code> заменяется касательной в точке <code className="font-mono">(xᵢ, f(xᵢ))</code>, а следующее приближение <code className="font-mono">xᵢ₊₁</code> находится как точка пересечения касательной с осью <code className="font-mono">Ox</code>. Критерий останова: <code className="font-mono">|xᵢ₊₁ − xᵢ| ≤ ε</code>.
+                  </p>
+                  <p>
+                    Для гарантированной монотонной сходимости начальный конец <code className="font-mono">x₀ ∈ &#123;a, b&#125;</code> выбирают по условию Фурье <code className="font-mono">f(x₀)·f″(x₀) &gt; 0</code>. В соответствии с п. 4 Части 1 ЛР №4 модуль поддерживает одновременный запуск от обоих концов <code className="font-mono">a</code> и <code className="font-mono">b</code> с фиксацией числа итераций.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'nl-bisection' && (
+              <div className="space-y-5">
+                <h3 className="text-xl font-semibold tracking-tight">
+                  3. Метод дихотомии (деления отрезка пополам)
+                </h3>
+                <FormulaBox label="Деление пополам и теоретическое число шагов">
+                  <V>x</V><sub>0</sub> <Op>=</Op> <Frac num={<><V>a</V> <Op>+</Op> <V>b</V></>} den="2" />
+                  <span className="mx-3 opacity-40">|</span>
+                  <V>N</V> <Op>=</Op> ⌈log₂(<Frac num={<><V>b</V> <Op>−</Op> <V>a</V></>} den={<V>ε</V>} />)⌉
+                </FormulaBox>
+                <div className="apple-well rounded-2xl p-5 space-y-2 text-xs sm:text-sm" style={{ color: 'var(--apple-text-secondary)' }}>
+                  <p>
+                    Если <code className="font-mono">f(a)·f(x₀) &lt; 0</code>, корень находится в левой половине <code className="font-mono">[a; x₀]</code>, иначе — в правой половине <code className="font-mono">[x₀; b]</code>. Процесс сужения продолжается, пока длина отрезка <code className="font-mono">|b − a|</code> не станет меньше либо равна заданной точности <code className="font-mono">ε</code> (h). Метод гарантированно сходится для любой непрерывной функции с разными знаками на концах, но имеет линейную скорость сходимости.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'nl-chord' && (
+              <div className="space-y-5">
+                <h3 className="text-xl font-semibold tracking-tight">
+                  4. Метод хорд (метод линейной интерполяции)
+                </h3>
+                <FormulaBox label="Точка пересечения хорды с осью абсцисс">
+                  <V>x</V><sub>i</sub> <Op>=</Op> <V>a</V><sub>i</sub> <Op>−</Op>{' '}
+                  <Frac
+                    num={<><V>f</V>(<V>a</V><sub>i</sub>)·(<V>b</V><sub>i</sub> <Op>−</Op> <V>a</V><sub>i</sub>)</>}
+                    den={<><V>f</V>(<V>b</V><sub>i</sub>) <Op>−</Op> <V>f</V>(<V>a</V><sub>i</sub>)</>}
+                  />
+                </FormulaBox>
+                <div className="apple-well rounded-2xl p-5 space-y-2 text-xs sm:text-sm" style={{ color: 'var(--apple-text-secondary)' }}>
+                  <p>
+                    Через концы отрезка <code className="font-mono">(aᵢ, f(aᵢ))</code> и <code className="font-mono">(bᵢ, f(bᵢ))</code> проводится прямая (хорда). По знаку <code className="font-mono">f(aᵢ)·f(xᵢ)</code> отрезок сужается к <code className="font-mono">[aᵢ; xᵢ]</code> или <code className="font-mono">[xᵢ; bᵢ]</code>. При сохранении выпуклости один конец отрезка остаётся неподвижным, а второй монотонно приближается к корню до выполнения <code className="font-mono">|xᵢ − xᵢ₋₁| ≤ ε</code>.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'nl-backend' && (
+              <div className="space-y-5">
+                <h3 className="text-xl font-semibold tracking-tight">
+                  5. Программная реализация модуля ЛР №4 (Backend / REST API)
+                </h3>
+                <div className="space-y-3 text-xs sm:text-sm">
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-mono font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      1. Вычислительное ядро — backend/nonlinear_engine.py
+                    </div>
+                    <ul className="list-disc pl-5 space-y-1 font-mono text-xs" style={{ color: 'var(--apple-text-secondary)' }}>
+                      <li>parse_nonlinear_equation(func_str) — парсинг f(x) = 0 (и lhs = rhs), символьные f′(x), f″(x), анализ Декарта и Коши</li>
+                      <li>isolate_roots(func_str, scan_a, scan_b, step) — отделение корней, проверка монотонности и условия Фурье</li>
+                      <li>solve_newton(...) — метод касательных (от a, от b, оба конца сразу, или своё x₀)</li>
+                      <li>solve_bisection(...) — метод дихотомии с теоретической оценкой итераций</li>
+                      <li>solve_chord(...) — метод хорд с определением неподвижного конца</li>
+                      <li>compare_nonlinear_methods(...) — сводное сравнение всех 3 методов и кривые сходимости log₁₀</li>
+                    </ul>
+                  </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-mono font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      2. HTTP Эндпоинты FastAPI — backend/main.py
+                    </div>
+                    <ul className="list-disc pl-5 space-y-1 font-mono text-xs" style={{ color: 'var(--apple-text-secondary)' }}>
+                      <li>POST /api/nonlinear/isolate — отделение корней на [A; B] с шагом h</li>
+                      <li>POST /api/nonlinear/newton — метод касательных (Ньютона)</li>
+                      <li>POST /api/nonlinear/bisection — метод дихотомии</li>
+                      <li>POST /api/nonlinear/chord — метод хорд</li>
+                      <li>POST /api/nonlinear/compare — сравнительный расчёт всех методов</li>
                     </ul>
                   </div>
                 </div>

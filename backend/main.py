@@ -6,6 +6,7 @@ import math_engine as me
 import ode_engine as ode
 import slae_engine as slae
 import modeling_engine as mod
+import nonlinear_engine as nl
 
 app = FastAPI()
 
@@ -116,6 +117,31 @@ class CatenaryRequest(BaseModel):
     eps: float = Field(default=0.001, gt=0, le=1.0)
 
 
+class NonlinearIsolateRequest(BaseModel):
+    func: str
+    scan_a: float = -5.0
+    scan_b: float = 5.0
+    step: float = Field(default=0.2, gt=0)
+
+
+class NonlinearNewtonRequest(BaseModel):
+    func: str
+    a: float
+    b: float
+    eps: float = Field(default=1e-6, gt=0, le=10.0)
+    start_mode: str = "both"  # "a", "b", "both", "custom"
+    custom_x0: float | None = None
+    max_iter: int = Field(default=200, ge=1, le=2000)
+
+
+class NonlinearBracketRequest(BaseModel):
+    func: str
+    a: float
+    b: float
+    eps: float = Field(default=1e-6, gt=0, le=10.0)
+    max_iter: int = Field(default=500, ge=1, le=2000)
+
+
 def _compute_errors(res: float, exact: float):
     abs_err = abs(exact - res)
     rel_err = (abs_err / abs(exact)) * 100.0 if abs(exact) > 1e-15 else 0.0
@@ -124,7 +150,7 @@ def _compute_errors(res: float, exact: float):
 
 @app.get("/api/health")
 def health_check():
-    return {"status": "ok", "engine": "sympy+mpmath", "modules": ["modeling", "integral", "ode", "slae"]}
+    return {"status": "ok", "engine": "sympy+mpmath", "modules": ["modeling", "integral", "ode", "slae", "nonlinear"]}
 
 
 @app.post("/api/integrate/const")
@@ -356,5 +382,53 @@ def modeling_catenary_endpoint(req: CatenaryRequest):
             n=req.n,
             eps=req.eps,
         )
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/nonlinear/isolate")
+def nonlinear_isolate_endpoint(req: NonlinearIsolateRequest):
+    try:
+        return nl.isolate_roots(req.func, req.scan_a, req.scan_b, req.step)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/nonlinear/newton")
+def nonlinear_newton_endpoint(req: NonlinearNewtonRequest):
+    try:
+        return nl.solve_newton(
+            req.func,
+            req.a,
+            req.b,
+            req.eps,
+            start_mode=req.start_mode,
+            custom_x0=req.custom_x0,
+            max_iter=req.max_iter,
+        )
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/nonlinear/bisection")
+def nonlinear_bisection_endpoint(req: NonlinearBracketRequest):
+    try:
+        return nl.solve_bisection(req.func, req.a, req.b, req.eps, max_iter=req.max_iter)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/nonlinear/chord")
+def nonlinear_chord_endpoint(req: NonlinearBracketRequest):
+    try:
+        return nl.solve_chord(req.func, req.a, req.b, req.eps, max_iter=req.max_iter)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/nonlinear/compare")
+def nonlinear_compare_endpoint(req: NonlinearBracketRequest):
+    try:
+        return nl.compare_nonlinear_methods(req.func, req.a, req.b, req.eps)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))

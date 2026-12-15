@@ -328,6 +328,109 @@ export async function solveModelingCatenary({
   });
 }
 
+function validateNonlinearCommon(func, a, b, eps) {
+  if (!func || !String(func).trim()) {
+    throw new Error('Введите уравнение f(x) = 0');
+  }
+  const numA = parseFloat(a);
+  const numB = parseFloat(b);
+  const numEps = parseFloat(eps);
+  if (!Number.isFinite(numA) || !Number.isFinite(numB)) {
+    throw new Error('Введите корректные числовые границы отрезка [a; b]');
+  }
+  if (numA === numB) {
+    throw new Error('Левая и правая границы отрезка [a; b] не должны совпадать');
+  }
+  if (!Number.isFinite(numEps) || numEps <= 0) {
+    throw new Error('Точность ε должна быть положительным числом (ε > 0)');
+  }
+  return { numA, numB, numEps };
+}
+
+export async function isolateNonlinearRoots({ func, scan_a = -5, scan_b = 5, step = 0.2 }) {
+  if (!func || !String(func).trim()) {
+    throw new Error('Введите уравнение f(x) = 0');
+  }
+  const numA = parseFloat(scan_a);
+  const numB = parseFloat(scan_b);
+  const numStep = parseFloat(step);
+  if (!Number.isFinite(numA) || !Number.isFinite(numB) || !Number.isFinite(numStep)) {
+    throw new Error('Введите корректные числовые значения для A, B и шага h');
+  }
+  if (numA >= numB) {
+    throw new Error('Левая граница поиска A должна быть меньше правой границы B');
+  }
+  if (numStep <= 0) {
+    throw new Error('Шаг сканирования h должен быть положительным числом');
+  }
+  return postApi('/api/nonlinear/isolate', {
+    func,
+    scan_a: numA,
+    scan_b: numB,
+    step: numStep,
+  });
+}
+
+export async function solveNonlinearNewton({
+  func,
+  a,
+  b,
+  eps = 1e-6,
+  start_mode = 'both',
+  custom_x0 = null,
+  max_iter = 200,
+}) {
+  const { numA, numB, numEps } = validateNonlinearCommon(func, a, b, eps);
+  let parsedCustom = null;
+  if (start_mode === 'custom') {
+    parsedCustom = parseFloat(custom_x0);
+    if (!Number.isFinite(parsedCustom)) {
+      throw new Error('Введите корректное числовое начальное приближение x₀');
+    }
+  }
+  return postApi('/api/nonlinear/newton', {
+    func,
+    a: numA,
+    b: numB,
+    eps: numEps,
+    start_mode,
+    custom_x0: parsedCustom,
+    max_iter: parseInt(max_iter, 10) || 200,
+  });
+}
+
+export async function solveNonlinearBisection({ func, a, b, eps = 1e-6, max_iter = 300 }) {
+  const { numA, numB, numEps } = validateNonlinearCommon(func, a, b, eps);
+  return postApi('/api/nonlinear/bisection', {
+    func,
+    a: numA,
+    b: numB,
+    eps: numEps,
+    max_iter: parseInt(max_iter, 10) || 300,
+  });
+}
+
+export async function solveNonlinearChord({ func, a, b, eps = 1e-6, max_iter = 500 }) {
+  const { numA, numB, numEps } = validateNonlinearCommon(func, a, b, eps);
+  return postApi('/api/nonlinear/chord', {
+    func,
+    a: numA,
+    b: numB,
+    eps: numEps,
+    max_iter: parseInt(max_iter, 10) || 500,
+  });
+}
+
+export async function compareNonlinearMethods({ func, a, b, eps = 1e-6 }) {
+  const { numA, numB, numEps } = validateNonlinearCommon(func, a, b, eps);
+  return postApi('/api/nonlinear/compare', {
+    func,
+    a: numA,
+    b: numB,
+    eps: numEps,
+  });
+}
+
 function wrapExponentiation(str) {
   let s = str;
   // Заменяем все операторы ** на Math.pow(base, exp), чтобы корректно обрабатывать вложенные степени и унарный минус (-x^2 -> -Math.pow(x, 2))

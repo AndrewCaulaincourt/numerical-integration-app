@@ -7,6 +7,7 @@ import DocsModal from './components/DocsModal';
 import OdeWorkspace from './components/OdeWorkspace';
 import SlaeWorkspace from './components/SlaeWorkspace';
 import ModelingWorkspace from './components/ModelingWorkspace';
+import NonlinearWorkspace from './components/NonlinearWorkspace';
 import StudioHeader from './components/StudioHeader';
 import CommandPalette from './components/CommandPalette';
 import SlidingSegmented from './components/SlidingSegmented';
@@ -103,7 +104,7 @@ export default function App() {
     return () => document.removeEventListener('click', onButtonClick, true);
   }, []);
 
-  const [appMode, setAppMode] = useState('modeling'); // 'modeling' | 'integral' | 'ode' | 'slae'
+  const [appMode, setAppMode] = useState('modeling'); // 'modeling' | 'integral' | 'ode' | 'slae' | 'nonlinear'
   const [odeMethod, setOdeMethod] = useState('euler'); // 'euler' | 'rk4'
   const [slaeMethod, setSlaeMethod] = useState('gauss_seq'); // 'gauss_seq' | 'gauss_opt' | 'gauss_jordan'
   const [algo, setAlgo] = useState('const');
@@ -138,6 +139,7 @@ export default function App() {
       else if (e.key === '2') setAppMode('integral');
       else if (e.key === '3') setAppMode('ode');
       else if (e.key === '4') setAppMode('slae');
+      else if (e.key === '5') setAppMode('nonlinear');
       else if (e.key === '?') setIsDocsOpen(true);
     };
     window.addEventListener('keydown', onKeyDown);
@@ -390,6 +392,10 @@ export default function App() {
 
         <div className={appMode === 'slae' ? 'block' : 'hidden'}>
           <SlaeWorkspace slaeMethod={slaeMethod} setSlaeMethod={setSlaeMethod} />
+        </div>
+
+        <div className={appMode === 'nonlinear' ? 'block' : 'hidden'}>
+          <NonlinearWorkspace theme={theme} />
         </div>
         </div>
       </div>

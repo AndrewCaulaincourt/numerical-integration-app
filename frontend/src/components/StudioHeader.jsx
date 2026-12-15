@@ -51,6 +51,18 @@ const NAV_TABS = [
       </svg>
     ),
   },
+  {
+    id: 'nonlinear',
+    label: 'Нелинейные уравнения',
+    keyHint: '5',
+    icon: (
+      <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M2 10.5h12" strokeOpacity="0.45" strokeLinecap="round" />
+        <path d="M2.5 13C4.8 12.2 6.8 6.5 9 4.5C10.8 2.9 12.5 3 13.8 4.2" strokeLinecap="round" />
+        <circle cx="6.7" cy="10.5" r="1.5" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
 ];
 
 export default function StudioHeader({
@@ -153,7 +165,7 @@ export default function StudioHeader({
 
   return (
     <header
-      className={`m-floating-dock sticky top-3 z-40 rounded-[22px] px-3.5 sm:px-5 py-2.5 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-3 ${
+      className={`m-floating-dock sticky top-3 z-40 rounded-[22px] px-3.5 sm:px-5 py-2.5 grid grid-cols-1 lg:flex lg:items-center lg:justify-between xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 ${
         isScrolled ? 'is-scrolled' : ''
       }`}
     >
@@ -190,7 +202,7 @@ export default function StudioHeader({
                 Numerical Studio
               </span>
               <span
-                className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md font-mono text-[10px] font-medium"
+                className="hidden sm:inline-flex lg:hidden xl:inline-flex items-center px-1.5 py-0.5 rounded-md font-mono text-[10px] font-medium"
                 style={{
                   backgroundColor: 'var(--m-well)',
                   color: 'var(--m-accent-ink)',
@@ -262,7 +274,7 @@ export default function StudioHeader({
       <nav
         ref={navRef}
         aria-label="Разделы вычислительного комплекса"
-        className="apple-segmented relative flex items-center justify-self-center h-[2.5rem] p-[3px] select-none overflow-hidden"
+        className="apple-segmented relative flex items-center justify-self-center h-[2.5rem] p-[3px] select-none overflow-hidden shrink-0 max-w-full"
       >
         {/* Мягкое оптическое подсвечивание под активной вкладкой */}
         <div
@@ -319,7 +331,7 @@ export default function StudioHeader({
                 if (appMode !== tab.id) playTick();
                 setAppMode(tab.id);
               }}
-              className="relative z-10 h-full px-3 sm:px-3.5 flex items-center gap-1.5 text-xs sm:text-sm font-medium cursor-pointer whitespace-nowrap leading-none transition-colors duration-150"
+              className="relative z-10 h-full px-2.5 xl:px-3 2xl:px-3.5 flex items-center gap-1.5 text-xs xl:text-sm font-medium cursor-pointer whitespace-nowrap leading-none transition-colors duration-150"
               style={{
                 color: active ? 'var(--m-ink)' : 'var(--m-ink-3)',
               }}
@@ -327,7 +339,7 @@ export default function StudioHeader({
               <span style={{ color: active ? 'var(--m-accent-ink)' : 'currentColor' }}>{tab.icon}</span>
               <span>{tab.label}</span>
               <span
-                className="hidden xl:inline-flex items-center justify-center font-mono text-[10px] w-4 h-4 rounded"
+                className="hidden 2xl:inline-flex items-center justify-center font-mono text-[10px] w-4 h-4 rounded"
                 style={{
                   backgroundColor: active ? 'rgba(var(--m-accent-rgb), 0.14)' : 'transparent',
                   color: active ? 'var(--m-accent-ink)' : 'var(--m-ink-4)',
@@ -354,11 +366,11 @@ export default function StudioHeader({
             <circle cx="7" cy="7" r="4.5" />
             <path d="M10.5 10.5L14 14" strokeLinecap="round" />
           </svg>
-          <span className="hidden xl:inline whitespace-nowrap">Команды…</span>
+          <span className="hidden 2xl:inline whitespace-nowrap">Команды…</span>
           <span className="m-kbd text-[10px] leading-none">⌘K</span>
         </button>
 
-        <span className="m-dock-divider hidden sm:block" aria-hidden="true" />
+        <span className="m-dock-divider hidden xl:block" aria-hidden="true" />
 
         {/* Поповер оформления (Graphite/Frost + 4 акцента) */}
         <div className="relative" ref={popoverRef}>
@@ -544,7 +556,7 @@ export default function StudioHeader({
               >
                 <span>Горячие клавиши</span>
                 <span className="flex items-center gap-1">
-                  <span className="m-kbd">1–4</span>
+                  <span className="m-kbd">1–5</span>
                   <span className="m-kbd">⌘K</span>
                 </span>
               </div>
@@ -556,8 +568,9 @@ export default function StudioHeader({
         <button
           type="button"
           onClick={onOpenDocs}
+          aria-label="Справка"
           title="Документация по методам и формулам (?)"
-          className="apple-btn-secondary h-[2.25rem] px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer shrink-0 leading-none"
+          className="apple-btn-secondary h-[2.25rem] px-2.5 xl:px-3 text-xs sm:text-sm flex items-center gap-1.5 cursor-pointer shrink-0 leading-none"
         >
           <svg className="w-4 h-4 shrink-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path
@@ -566,7 +579,7 @@ export default function StudioHeader({
               strokeLinejoin="round"
             />
           </svg>
-          <span className="hidden sm:inline">Справка</span>
+          <span className="hidden xl:inline">Справка</span>
         </button>
       </div>
     </header>
