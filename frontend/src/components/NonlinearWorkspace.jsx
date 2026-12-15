@@ -1181,8 +1181,10 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
               </button>
             </div>
 
-            {/* Прокручиваемая область параметров 01–04 (без видимого скроллбара) */}
-            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain m-scroll-hidden px-5 sm:px-6 py-4 space-y-4">
+            {/* Прокручиваемая область параметров 01–04 (без видимого скроллбара, с мягким размытием краёв) */}
+            <div className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain m-scroll-hidden m-scroll-fade-y">
+              <div className="m-scroll-blur-top" aria-hidden="true" />
+              <div className="px-5 sm:px-6 pt-5 pb-7 space-y-4">
 
             {/* 01 · Контрольные и собственные примеры */}
             <div className="space-y-2.5">
@@ -1463,6 +1465,8 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
               </div>
             )}
 
+            </div>
+            <div className="m-scroll-blur-bottom" aria-hidden="true" />
             </div>
 
             {/* Закреплённый нижний футер со статусом и кнопками расчёта (всегда доступен без прокрутки всей страницы) */}

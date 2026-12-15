@@ -71,10 +71,13 @@ export default function Menu({
 
   return (
     <section
-      className="apple-card rounded-2xl p-5 sm:p-6 space-y-6 lg:overflow-y-auto lg:overscroll-contain m-scroll-hidden"
+      className="apple-card rounded-2xl flex flex-col overflow-hidden"
       style={sidebarMaxH ? { maxHeight: `${sidebarMaxH}px` } : undefined}
     >
-      <div className="space-y-6">
+      <div className="relative flex-1 min-h-0 lg:overflow-y-auto lg:overscroll-contain m-scroll-hidden m-scroll-fade-y">
+        <div className="m-scroll-blur-top" aria-hidden="true" />
+        <div className="px-5 sm:px-6 pt-6 pb-8 space-y-6">
+        <div className="space-y-6">
         {/* Заголовок инспектора */}
         <div className="flex items-center justify-between">
           <div>
@@ -546,6 +549,9 @@ export default function Menu({
           </svg>
           <span>Сравнить все методы (6 в 1)</span>
         </button>
+      </div>
+        </div>
+        <div className="m-scroll-blur-bottom" aria-hidden="true" />
       </div>
     </section>
   );

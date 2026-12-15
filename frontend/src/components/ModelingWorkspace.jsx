@@ -884,12 +884,15 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
       </div>
 
       <div key={subTask} className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start m-fade-in">
-        {/* Левая панель параметров (4/12 на lg, 3/12 на 2xl, с внутренней прокруткой без скроллбара) */}
+        {/* Левая панель параметров (4/12 на lg, 3/12 на 2xl, с внутренней прокруткой без скроллбара и мягким размытием краёв) */}
         <div ref={asideRef} className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem] min-w-0">
           <section
-            className="apple-card rounded-2xl p-5 space-y-5 min-w-0 overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain m-scroll-hidden"
+            className="apple-card rounded-2xl flex flex-col overflow-hidden min-w-0"
             style={sidebarMaxH ? { maxHeight: `${sidebarMaxH}px` } : undefined}
           >
+            <div className="relative flex-1 min-h-0 overflow-x-hidden lg:overflow-y-auto lg:overscroll-contain m-scroll-hidden m-scroll-fade-y">
+              <div className="m-scroll-blur-top" aria-hidden="true" />
+              <div className="px-5 pt-6 pb-8 space-y-5 min-w-0">
           {subTask === 'bolide' ? (
             <>
               <div>
@@ -1335,6 +1338,9 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
               </div>
             </>
           )}
+              </div>
+              <div className="m-scroll-blur-bottom" aria-hidden="true" />
+            </div>
           </section>
         </div>
 
