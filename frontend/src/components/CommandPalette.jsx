@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { STUDIO_ACCENTS } from '../utils/studioAccents';
+import StudioScrollArea from './StudioScrollArea';
 
 export default function CommandPalette({
   isOpen,
@@ -221,7 +222,10 @@ export default function CommandPalette({
           <span className="m-kbd">ESC</span>
         </div>
 
-        <div className="max-h-[55vh] overflow-y-auto apple-scroll m-scroll-fade-y px-2 pt-3 pb-5 space-y-1">
+        <StudioScrollArea
+          viewportClassName="max-h-[55vh] overflow-y-auto m-scroll-fade-y px-2 pt-3 pb-5 space-y-1"
+          showHorizontal={false}
+        >
           {filtered.length === 0 ? (
             <div className="py-8 text-center text-xs" style={{ color: 'var(--m-ink-3)' }}>
               Ничего не найдено по запросу «{query}»
@@ -267,7 +271,7 @@ export default function CommandPalette({
               );
             })
           )}
-        </div>
+        </StudioScrollArea>
 
         <div
           className="px-4 py-2 border-t flex items-center justify-between text-[11px] font-mono"

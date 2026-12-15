@@ -14,6 +14,7 @@ import {
 } from '../api';
 import { SciNum, V } from './MathDisplay';
 import SlidingSegmented from './SlidingSegmented';
+import StudioScrollArea from './StudioScrollArea';
 import { useSmartStickyTop } from '../utils/useSmartStickyTop';
 
 const PRESETS_ODE1 = [
@@ -698,9 +699,10 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
     const tdFirstPad = inModal ? 'px-5 py-2.5' : 'px-4 py-2.5';
 
     return (
-      <div
-        className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
-          inModal ? 'flex-1' : 'h-80'
+      <StudioScrollArea
+        className={inModal ? 'flex-1 min-h-0 flex flex-col' : ''}
+        viewportClassName={`relative overflow-x-auto overflow-y-auto m-scroll-fade-bottom pb-6 ${
+          inModal ? 'flex-1 min-h-0' : 'h-80'
         }`}
       >
         <table
@@ -805,14 +807,15 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
             })}
           </tbody>
         </table>
-      </div>
+      </StudioScrollArea>
     );
   };
 
   const renderJournalTable = (inModal = false) => (
-    <div
-      className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
-        inModal ? 'flex-1' : 'h-72 rounded-b-2xl'
+    <StudioScrollArea
+      className={inModal ? 'flex-1 min-h-0 flex flex-col' : 'rounded-b-2xl'}
+      viewportClassName={`relative overflow-x-auto overflow-y-auto m-scroll-fade-bottom pb-6 ${
+        inModal ? 'flex-1 min-h-0' : 'h-72 rounded-b-2xl'
       }`}
     >
       <table className="w-full min-w-[50rem] text-sm text-left border-collapse">
@@ -913,7 +916,7 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
           })}
         </tbody>
       </table>
-    </div>
+    </StudioScrollArea>
   );
 
   return (

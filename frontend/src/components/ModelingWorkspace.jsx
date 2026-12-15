@@ -19,6 +19,7 @@ import {
   FormulaBox,
 } from './MathDisplay';
 import SlidingSegmented from './SlidingSegmented';
+import StudioScrollArea from './StudioScrollArea';
 import { useSmartStickyTop } from '../utils/useSmartStickyTop';
 import BolideFlightSim from './BolideFlightSim';
 import Catenary3DViewer from './Catenary3DViewer';
@@ -1544,7 +1545,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                 </div>
               </div>
 
-              <div className="overflow-x-auto apple-scroll">
+              <StudioScrollArea viewportClassName="overflow-x-auto" showVertical={false}>
                 <table className="w-full text-xs sm:text-sm border-collapse">
                   <thead>
                     <tr
@@ -1605,7 +1606,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                     })}
                   </tbody>
                 </table>
-              </div>
+              </StudioScrollArea>
             </section>
           )}
 
@@ -1633,7 +1634,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                   Формула Симпсона: регуляризация против отсечения особенности и тригонометрической замены
                 </p>
               </div>
-              <div className="overflow-x-auto apple-scroll">
+              <StudioScrollArea viewportClassName="overflow-x-auto" showVertical={false}>
                 <table className="w-full text-xs sm:text-sm border-collapse tabular-nums">
                   <thead>
                     <tr
@@ -1667,7 +1668,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </StudioScrollArea>
             </section>
           )}
 
@@ -1704,7 +1705,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                   <span className="ml-1">≤ ε</span>
                 </div>
               </div>
-              <div className="overflow-x-auto apple-scroll">
+              <StudioScrollArea viewportClassName="overflow-x-auto" showVertical={false}>
                 <table className="w-full text-xs sm:text-sm border-collapse tabular-nums">
                   <thead>
                     <tr
@@ -1746,7 +1747,7 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </StudioScrollArea>
             </section>
           )}
         </div>

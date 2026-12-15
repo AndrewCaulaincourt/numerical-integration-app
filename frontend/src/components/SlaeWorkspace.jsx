@@ -12,6 +12,7 @@ import {
 } from '../api';
 import { SciNum, V } from './MathDisplay';
 import SlidingSegmented from './SlidingSegmented';
+import StudioScrollArea from './StudioScrollArea';
 import { useSmartStickyTop } from '../utils/useSmartStickyTop';
 import SlaeHeatmapPlayer from './SlaeHeatmapPlayer';
 
@@ -518,10 +519,12 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
     const activeView = inModal ? 'all' : stageTab;
 
     return (
-      <div
-        className={`relative overflow-y-auto apple-scroll m-scroll-fade-y ${
-          inModal ? 'flex-1' : 'h-[30rem] pr-1'
+      <StudioScrollArea
+        className={inModal ? 'flex-1 min-h-0 flex flex-col' : ''}
+        viewportClassName={`relative overflow-y-auto m-scroll-fade-y ${
+          inModal ? 'flex-1 min-h-0' : 'h-[30rem] pr-1'
         }`}
+        showHorizontal={false}
       >
         <div className="m-scroll-blur-top" aria-hidden="true" />
         <div className={`space-y-4 ${inModal ? 'p-5 sm:p-7' : 'pt-3 pb-7'}`}>
@@ -749,7 +752,7 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
         )}
         </div>
         <div className="m-scroll-blur-bottom" aria-hidden="true" />
-      </div>
+      </StudioScrollArea>
     );
   };
 
@@ -773,9 +776,10 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
       );
     }
     return (
-      <div
-        className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
-          inModal ? 'flex-1' : 'h-60'
+      <StudioScrollArea
+        className={inModal ? 'flex-1 min-h-0 flex flex-col' : ''}
+        viewportClassName={`relative overflow-x-auto overflow-y-auto m-scroll-fade-bottom pb-6 ${
+          inModal ? 'flex-1 min-h-0' : 'h-60'
         }`}
       >
         <table className="w-full min-w-[46rem] text-xs font-mono text-left border-collapse tabular-nums">
@@ -864,14 +868,15 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
             })}
           </tbody>
         </table>
-      </div>
+      </StudioScrollArea>
     );
   };
 
   const renderJournalTable = (inModal = false) => (
-    <div
-      className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
-        inModal ? 'flex-1' : 'h-72 rounded-b-2xl'
+    <StudioScrollArea
+      className={inModal ? 'flex-1 min-h-0 flex flex-col' : 'rounded-b-2xl'}
+      viewportClassName={`relative overflow-x-auto overflow-y-auto m-scroll-fade-bottom pb-6 ${
+        inModal ? 'flex-1 min-h-0' : 'h-72 rounded-b-2xl'
       }`}
     >
       <table className="w-full min-w-[54rem] text-sm text-left border-collapse">
@@ -970,7 +975,7 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
           })}
         </tbody>
       </table>
-    </div>
+    </StudioScrollArea>
   );
 
   return (

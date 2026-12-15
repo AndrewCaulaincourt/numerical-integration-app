@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import SlidingSegmented from './SlidingSegmented';
+import StudioScrollArea from './StudioScrollArea';
 import { Frac, Integral, Sqrt, Delim, V, Op, Sym, FormulaBox } from './MathDisplay';
 import {
   StudioHeaderSchematic,
@@ -222,10 +223,10 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
         {/* Основная область: слева навигация по разделам, справа подробное описание */}
         <div className="flex-1 flex flex-col lg:flex-row min-h-0">
           {/* Боковое меню разделов */}
-          <aside
-            className="lg:w-80 border-b lg:border-b-0 lg:border-r p-3 sm:p-4 overflow-x-auto lg:overflow-y-auto apple-scroll shrink-0 flex lg:flex-col gap-1.5"
-            style={{
-              borderColor: 'var(--apple-border)',
+          <StudioScrollArea
+            className="lg:w-80 border-b lg:border-b-0 lg:border-r shrink-0 flex flex-col min-h-0"
+            viewportClassName="p-3 sm:p-4 overflow-x-auto lg:overflow-y-auto flex-1 min-h-0 flex lg:flex-col gap-1.5"
+            viewportStyle={{
               backgroundColor: 'var(--apple-well)',
             }}
           >
@@ -265,10 +266,14 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                 </button>
               );
             })}
-          </aside>
+          </StudioScrollArea>
 
-          {/* Контент выбранного раздела с мягким размытием сверху и снизу */}
-          <div className="relative flex-1 overflow-y-auto apple-scroll m-scroll-fade-y px-5 sm:px-8 text-sm leading-relaxed">
+          {/* Контент выбранного раздела с мягким размытием сверху и снизу и парящей полосой прокрутки */}
+          <StudioScrollArea
+            className="flex-1 min-h-0 flex flex-col"
+            viewportClassName="relative flex-1 min-h-0 overflow-y-auto m-scroll-fade-y px-5 sm:px-8 text-sm leading-relaxed"
+            showHorizontal={false}
+          >
             <div className="m-scroll-blur-top" aria-hidden="true" />
             <div className="pt-5 pb-12 space-y-6">
 
@@ -2546,7 +2551,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
             )}
             </div>
             <div className="m-scroll-blur-bottom" aria-hidden="true" />
-          </div>
+          </StudioScrollArea>
         </div>
       </div>
     </div>,

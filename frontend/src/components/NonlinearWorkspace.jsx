@@ -15,6 +15,7 @@ import {
 import SlidingSegmented from './SlidingSegmented';
 import { SciNum } from './MathDisplay';
 import NonlinearChart, { NonlinearConvergenceChart } from './NonlinearChart';
+import StudioScrollArea from './StudioScrollArea';
 import { useSmartStickyTop } from '../utils/useSmartStickyTop';
 
 const NONLINEAR_PRESETS = [
@@ -809,9 +810,10 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
   const renderNewtonTable = (inModal = false) => {
     if (!activeNewtonRun) return null;
     return (
-      <div
-        className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
-          inModal ? 'flex-1' : 'max-h-[24rem] rounded-b-2xl'
+      <StudioScrollArea
+        className={inModal ? 'flex-1 min-h-0 flex flex-col' : 'rounded-b-2xl'}
+        viewportClassName={`relative overflow-x-auto overflow-y-auto m-scroll-fade-bottom pb-6 ${
+          inModal ? 'flex-1 min-h-0' : 'max-h-[24rem] rounded-b-2xl'
         }`}
       >
         <table className="w-full min-w-[44rem] text-xs font-mono text-left border-collapse tabular-nums">
@@ -865,16 +867,17 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </StudioScrollArea>
     );
   };
 
   const renderBisectionTable = (inModal = false) => {
     if (!bisectionData) return null;
     return (
-      <div
-        className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
-          inModal ? 'flex-1' : 'max-h-[24rem] rounded-b-2xl'
+      <StudioScrollArea
+        className={inModal ? 'flex-1 min-h-0 flex flex-col' : 'rounded-b-2xl'}
+        viewportClassName={`relative overflow-x-auto overflow-y-auto m-scroll-fade-bottom pb-6 ${
+          inModal ? 'flex-1 min-h-0' : 'max-h-[24rem] rounded-b-2xl'
         }`}
       >
         <table className="w-full min-w-[44rem] text-xs font-mono text-left border-collapse tabular-nums">
@@ -920,16 +923,17 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </StudioScrollArea>
     );
   };
 
   const renderChordTable = (inModal = false) => {
     if (!chordData) return null;
     return (
-      <div
-        className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
-          inModal ? 'flex-1' : 'max-h-[24rem] rounded-b-2xl'
+      <StudioScrollArea
+        className={inModal ? 'flex-1 min-h-0 flex flex-col' : 'rounded-b-2xl'}
+        viewportClassName={`relative overflow-x-auto overflow-y-auto m-scroll-fade-bottom pb-6 ${
+          inModal ? 'flex-1 min-h-0' : 'max-h-[24rem] rounded-b-2xl'
         }`}
       >
         <table className="w-full min-w-[44rem] text-xs font-mono text-left border-collapse tabular-nums">
@@ -975,16 +979,17 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </StudioScrollArea>
     );
   };
 
   const renderCompareTable = (inModal = false) => {
     if (!compareData) return null;
     return (
-      <div
-        className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
-          inModal ? 'flex-1' : 'rounded-b-2xl'
+      <StudioScrollArea
+        className={inModal ? 'flex-1 min-h-0 flex flex-col' : 'rounded-b-2xl'}
+        viewportClassName={`relative overflow-x-auto overflow-y-auto m-scroll-fade-bottom pb-6 ${
+          inModal ? 'flex-1 min-h-0' : 'rounded-b-2xl'
         }`}
       >
         <table className="w-full min-w-[48rem] text-sm text-left border-collapse tabular-nums">
@@ -1039,14 +1044,15 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
             })}
           </tbody>
         </table>
-      </div>
+      </StudioScrollArea>
     );
   };
 
   const renderJournalTable = (inModal = false) => (
-    <div
-      className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 ${
-        inModal ? 'flex-1' : 'h-72 rounded-b-2xl'
+    <StudioScrollArea
+      className={inModal ? 'flex-1 min-h-0 flex flex-col' : 'rounded-b-2xl'}
+      viewportClassName={`relative overflow-x-auto overflow-y-auto m-scroll-fade-bottom pb-6 ${
+        inModal ? 'flex-1 min-h-0' : 'h-72 rounded-b-2xl'
       }`}
     >
       <table className="w-full min-w-[52rem] text-sm text-left border-collapse">
@@ -1113,7 +1119,7 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
           })}
         </tbody>
       </table>
-    </div>
+    </StudioScrollArea>
   );
 
   const activeTableTitle =
@@ -1726,7 +1732,7 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
                     Попробуйте расширить диапазон [A; B] или уменьшить шаг h.
                   </div>
                 ) : (
-                  <div className="overflow-x-auto apple-scroll">
+                  <StudioScrollArea viewportClassName="overflow-x-auto pb-2" showVertical={false}>
                     <table className="w-full min-w-[46rem] text-xs border-collapse">
                       <thead
                         className="border-b m-glass-thead"
@@ -1803,7 +1809,7 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  </StudioScrollArea>
                 )}
               </section>
             </div>

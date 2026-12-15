@@ -9,6 +9,7 @@ import {
   copyMarkdownTable,
 } from '../api';
 import { SciNum } from './MathDisplay';
+import StudioScrollArea from './StudioScrollArea';
 
 export default function ResultsTable({ results, onClear, onRemoveRow }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -115,9 +116,10 @@ export default function ResultsTable({ results, onClear, onRemoveRow }) {
 
   // Единый рендер таблицы с гарантированным горизонтальным скроллом без переноса строк
   const renderTableContent = (inModal = false) => (
-    <div
-      className={`relative overflow-x-auto overflow-y-auto apple-scroll m-scroll-fade-bottom pb-6 rounded-b-2xl ${
-        inModal ? 'flex-1' : 'h-72'
+    <StudioScrollArea
+      className={inModal ? 'flex-1 min-h-0 flex flex-col' : 'rounded-b-2xl'}
+      viewportClassName={`relative overflow-x-auto overflow-y-auto m-scroll-fade-bottom pb-6 rounded-b-2xl ${
+        inModal ? 'flex-1 min-h-0' : 'h-72'
       }`}
     >
       <table className="w-full min-w-[54rem] text-sm text-left border-collapse">
@@ -221,7 +223,7 @@ export default function ResultsTable({ results, onClear, onRemoveRow }) {
           })}
         </tbody>
       </table>
-    </div>
+    </StudioScrollArea>
   );
 
   return (
