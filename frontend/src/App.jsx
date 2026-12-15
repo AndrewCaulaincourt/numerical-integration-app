@@ -10,6 +10,7 @@ import ModelingWorkspace from './components/ModelingWorkspace';
 import NonlinearWorkspace from './components/NonlinearWorkspace';
 import StudioHeader from './components/StudioHeader';
 import CommandPalette from './components/CommandPalette';
+import { useSmartStickyTop } from './utils/useSmartStickyTop';
 import SlidingSegmented from './components/SlidingSegmented';
 import ConvergenceLab from './components/ConvergenceLab';
 import { initSpotlightTracker } from './utils/spotlightTracker';
@@ -121,6 +122,7 @@ export default function App() {
   const [errorState, setErrorState] = useState({ message: null, key: '' });
   const [isDocsOpen, setIsDocsOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const { stickyRef: integralStickyRef, stickyTop: integralStickyTop } = useSmartStickyTop(84, 20, `${appMode}-${algo}`);
 
   // Горячие клавиши студии: ⌘K / Ctrl+K (палитра), 1-4 (модули), ? (справка)
   useEffect(() => {
@@ -322,7 +324,11 @@ export default function App() {
           </div>
 
           <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-            <div className="lg:col-span-4 2xl:col-span-3">
+            <div
+              ref={integralStickyRef}
+              className="lg:col-span-4 2xl:col-span-3 lg:sticky"
+              style={{ top: `${integralStickyTop}px` }}
+            >
               <Menu
                 algo={algo}
                 method={method}

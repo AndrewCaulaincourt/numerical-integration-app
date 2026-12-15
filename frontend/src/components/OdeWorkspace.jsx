@@ -14,6 +14,7 @@ import {
 } from '../api';
 import { SciNum, V } from './MathDisplay';
 import SlidingSegmented from './SlidingSegmented';
+import { useSmartStickyTop } from '../utils/useSmartStickyTop';
 
 const PRESETS_ODE1 = [
   {
@@ -127,6 +128,7 @@ const PRESETS_SYS3 = [
 
 export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }) {
   const [problemType, setProblemType] = useState('ode1'); // 'ode1' | 'ode2' | 'system3'
+  const { stickyRef, stickyTop } = useSmartStickyTop(84, 20, problemType);
 
   // Состояние для ОДУ 1-го порядка
   const [func1, setFunc1] = useState('y * (1 - x)');
@@ -916,7 +918,11 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
 
   return (
     <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start m-fade-in">
-      <div className="lg:col-span-4 2xl:col-span-3">
+      <div
+        ref={stickyRef}
+        className="lg:col-span-4 2xl:col-span-3 lg:sticky"
+        style={{ top: `${stickyTop}px` }}
+      >
         <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5">
           <div>
             <h2 className="text-base font-semibold tracking-tight">Задача Коши для ОДУ</h2>
