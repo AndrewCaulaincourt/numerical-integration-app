@@ -15,7 +15,6 @@ import {
 import SlidingSegmented from './SlidingSegmented';
 import { SciNum } from './MathDisplay';
 import NonlinearChart, { NonlinearConvergenceChart } from './NonlinearChart';
-import { useViewportSidebarMaxHeight } from '../utils/useViewportSidebarMaxHeight';
 
 const NONLINEAR_PRESETS = [
   {
@@ -182,7 +181,6 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
   const [isJournalExpanded, setIsJournalExpanded] = useState(false);
 
   const didAutoInitRef = useRef(false);
-  const { asideRef, maxHeight: sidebarMaxH } = useViewportSidebarMaxHeight();
 
   useEffect(() => {
     if (!isActiveTableExpanded && !isJournalExpanded) return undefined;
@@ -1152,17 +1150,11 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
 
       {/* Основная 12-колоночная сетка */}
       <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-        {/* Левая панель управления: строго помещается в экран, параметры скроллятся внутри без ползунка, кнопки вычисления всегда на виду */}
-        <aside ref={asideRef} className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
-          <section
-            className="apple-card rounded-2xl flex flex-col overflow-hidden"
-            style={sidebarMaxH ? { maxHeight: `${sidebarMaxH}px` } : undefined}
-          >
-            {/* Шапка инспектора (закреплена сверху карточки) */}
-            <div
-              className="px-5 sm:px-6 pt-5 pb-3.5 border-b flex items-center justify-between gap-2 shrink-0"
-              style={{ borderColor: 'var(--apple-border)' }}
-            >
+        {/* Левая панель управления (обычный скролл вместе со страницей, без обрезания по высоте) */}
+        <aside className="lg:col-span-4 2xl:col-span-3">
+          <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5">
+            {/* Шапка инспектора */}
+            <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <h2 className="text-base font-semibold tracking-tight truncate">
                   Параметры расчёта
@@ -1180,11 +1172,6 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
                 <span>{mode === 'isolate' ? '⇅ A ↔ B' : '⇅ a ↔ b'}</span>
               </button>
             </div>
-
-            {/* Прокручиваемая область параметров 01–04 (без видимого скроллбара, с мягким размытием краёв) */}
-            <div className="relative flex-1 min-h-0 overflow-y-auto overscroll-contain m-scroll-hidden m-scroll-fade-y">
-              <div className="m-scroll-blur-top" aria-hidden="true" />
-              <div className="px-5 sm:px-6 pt-5 pb-7 space-y-4">
 
             {/* 01 · Контрольные и собственные примеры */}
             <div className="space-y-2.5">
@@ -1465,102 +1452,92 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
               </div>
             )}
 
-            </div>
-            <div className="m-scroll-blur-bottom" aria-hidden="true" />
-            </div>
-
-            {/* Закреплённый нижний футер со статусом и кнопками расчёта (всегда доступен без прокрутки всей страницы) */}
+            {/* Постоянный блок статуса фиксированной высоты (как в СЛАУ / ОДУ) */}
             <div
-              className="px-5 sm:px-6 py-3.5 border-t space-y-2.5 shrink-0"
-              style={{ borderColor: 'var(--apple-border)' }}
+              className={`min-h-[2.5rem] px-3 py-1.5 rounded-xl text-xs flex items-center justify-between gap-2 border overflow-hidden ${
+                error ? 'bg-red-500/10 border-red-500/25 text-red-500' : ''
+              }`}
+              style={
+                error
+                  ? undefined
+                  : {
+                      backgroundColor: 'var(--apple-well)',
+                      borderColor: 'var(--apple-border)',
+                      color: 'var(--apple-text-secondary)',
+                    }
+              }
+              title={error || ''}
             >
-              {/* Постоянный блок статуса фиксированной высоты (как в СЛАУ / ОДУ) */}
-              <div
-                className={`min-h-[2.5rem] px-3 py-1.5 rounded-xl text-xs flex items-center justify-between gap-2 border overflow-hidden ${
-                  error ? 'bg-red-500/10 border-red-500/25 text-red-500' : ''
-                }`}
-                style={
-                  error
-                    ? undefined
-                    : {
-                        backgroundColor: 'var(--apple-well)',
-                        borderColor: 'var(--apple-border)',
-                        color: 'var(--apple-text-secondary)',
-                      }
-                }
-                title={error || ''}
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <span
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{ backgroundColor: error ? '#ef4444' : 'var(--apple-green)' }}
-                  />
-                  <span className={error ? 'line-clamp-2' : 'truncate'}>
-                    {error ? error : `Готово • ${MODE_LABELS[mode]}`}
-                  </span>
+              <span className="flex items-center gap-2 min-w-0">
+                <span
+                  className="w-2 h-2 rounded-full shrink-0"
+                  style={{ backgroundColor: error ? '#ef4444' : 'var(--apple-green)' }}
+                />
+                <span className={error ? 'line-clamp-2' : 'truncate'}>
+                  {error ? error : `Готово • ${MODE_LABELS[mode]}`}
                 </span>
-                {error && mode !== 'isolate' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMode('isolate');
-                      runCalculation({ mode: 'isolate' });
-                    }}
-                    className="underline font-medium shrink-0 cursor-pointer"
-                  >
-                    Найти [a; b]
-                  </button>
-                )}
-              </div>
-
-              {/* Кнопки действий */}
-              <div className="space-y-2">
+              </span>
+              {error && mode !== 'isolate' && (
                 <button
                   type="button"
-                  disabled={loading}
-                  onClick={() => runCalculation()}
-                  className="apple-btn-primary w-full py-2.5 px-4 text-sm cursor-pointer disabled:opacity-50"
+                  onClick={() => {
+                    setMode('isolate');
+                    runCalculation({ mode: 'isolate' });
+                  }}
+                  className="underline font-medium shrink-0 cursor-pointer"
                 >
-                  {loading
-                    ? 'Вычисление…'
-                    : mode === 'isolate'
-                    ? 'Найти интервалы изоляции'
-                    : mode === 'compare'
-                    ? 'Сравнить все 3 метода'
-                    : 'Вычислить корень'}
+                  Найти [a; b]
                 </button>
+              )}
+            </div>
 
-                {mode !== 'isolate' && (
-                  <div className={`grid gap-2 ${mode !== 'compare' ? 'grid-cols-2' : 'grid-cols-1'}`}>
-                    {mode !== 'compare' && (
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={() => {
-                          setMode('compare');
-                          runCalculation({ mode: 'compare' });
-                        }}
-                        className="apple-btn-secondary w-full py-2 px-2.5 text-xs cursor-pointer disabled:opacity-50 truncate"
-                        title="Сравнить все методы (3 в 1)"
-                      >
-                        Сравнить (3 в 1)
-                      </button>
-                    )}
+            {/* Кнопки действий */}
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => runCalculation()}
+                className="apple-btn-primary w-full py-2.5 px-4 text-sm cursor-pointer disabled:opacity-50"
+              >
+                {loading
+                  ? 'Вычисление…'
+                  : mode === 'isolate'
+                  ? 'Найти интервалы изоляции'
+                  : mode === 'compare'
+                  ? 'Сравнить все 3 метода'
+                  : 'Вычислить корень'}
+              </button>
+
+              {mode !== 'isolate' && (
+                <div className={`grid gap-2 ${mode !== 'compare' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                  {mode !== 'compare' && (
                     <button
                       type="button"
                       disabled={loading}
                       onClick={() => {
-                        setMode('isolate');
-                        runCalculation({ mode: 'isolate' });
+                        setMode('compare');
+                        runCalculation({ mode: 'compare' });
                       }}
                       className="apple-btn-secondary w-full py-2 px-2.5 text-xs cursor-pointer disabled:opacity-50 truncate"
-                      title={`Отделить корни на [${scanA}; ${scanB}]`}
+                      title="Сравнить все методы (3 в 1)"
                     >
-                      Отделить корни
+                      Сравнить (3 в 1)
                     </button>
-                  </div>
-                )}
-              </div>
+                  )}
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => {
+                      setMode('isolate');
+                      runCalculation({ mode: 'isolate' });
+                    }}
+                    className="apple-btn-secondary w-full py-2 px-2.5 text-xs cursor-pointer disabled:opacity-50 truncate"
+                    title={`Отделить корни на [${scanA}; ${scanB}]`}
+                  >
+                    Отделить корни
+                  </button>
+                </div>
+              )}
             </div>
           </section>
         </aside>

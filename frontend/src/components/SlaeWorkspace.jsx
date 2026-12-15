@@ -13,7 +13,6 @@ import {
 import { SciNum, V } from './MathDisplay';
 import SlidingSegmented from './SlidingSegmented';
 import SlaeHeatmapPlayer from './SlaeHeatmapPlayer';
-import { useViewportSidebarMaxHeight } from '../utils/useViewportSidebarMaxHeight';
 
 const WILSON_A = [
   [5, 7, 6, 5],
@@ -112,7 +111,6 @@ const toSub = (n) =>
     .join('');
 
 export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
-  const { asideRef, maxHeight: sidebarMaxH } = useViewportSidebarMaxHeight();
   const [dim, setDim] = useState(4);
   const [matrixA, setMatrixA] = useState(WILSON_A.map((r) => [...r]));
   const [vectorB, setVectorB] = useState([23, 32, 33, 31]);
@@ -976,14 +974,8 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
   return (
     <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start m-fade-in">
       {/* Левая панель управления СЛАУ (в едином ритме с ModelingWorkspace и Menu.jsx) */}
-      <div ref={asideRef} className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
-        <section
-          className="apple-card rounded-2xl flex flex-col overflow-hidden"
-          style={sidebarMaxH ? { maxHeight: `${sidebarMaxH}px` } : undefined}
-        >
-          <div className="relative flex-1 min-h-0 lg:overflow-y-auto lg:overscroll-contain m-scroll-hidden m-scroll-fade-y">
-            <div className="m-scroll-blur-top" aria-hidden="true" />
-            <div className="px-5 sm:px-6 pt-6 pb-8 space-y-5">
+      <div className="lg:col-span-4 2xl:col-span-3">
+        <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5">
           {/* 1. Заголовок и выбор размерности */}
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div>
@@ -1214,9 +1206,6 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
             >
               Исследовать возмущения столбца B
             </button>
-          </div>
-            </div>
-            <div className="m-scroll-blur-bottom" aria-hidden="true" />
           </div>
         </section>
       </div>
