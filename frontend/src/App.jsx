@@ -122,7 +122,7 @@ export default function App() {
   const [errorState, setErrorState] = useState({ message: null, key: '' });
   const [isDocsOpen, setIsDocsOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
-  const { stickyRef: integralStickyRef, stickyTop: integralStickyTop } = useSmartStickyTop(84, 20, `${appMode}-${algo}`);
+  const { stickyRef: integralStickyRef } = useSmartStickyTop(84, 20, `${appMode}-${algo}`);
 
   // Горячие клавиши студии: ⌘K / Ctrl+K (палитра), 1-4 (модули), ? (справка)
   useEffect(() => {
@@ -327,7 +327,6 @@ export default function App() {
             <div
               ref={integralStickyRef}
               className="lg:col-span-4 2xl:col-span-3 lg:sticky"
-              style={{ top: `${integralStickyTop}px` }}
             >
               <Menu
                 algo={algo}

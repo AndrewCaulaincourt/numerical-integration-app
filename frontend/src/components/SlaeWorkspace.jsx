@@ -113,7 +113,7 @@ const toSub = (n) =>
 
 export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
   const [dim, setDim] = useState(4);
-  const { stickyRef, stickyTop } = useSmartStickyTop(84, 20, dim);
+  const { stickyRef } = useSmartStickyTop(84, 20, dim);
   const [matrixA, setMatrixA] = useState(WILSON_A.map((r) => [...r]));
   const [vectorB, setVectorB] = useState([23, 32, 33, 31]);
 
@@ -979,7 +979,6 @@ export default function SlaeWorkspace({ slaeMethod, setSlaeMethod }) {
       <div
         ref={stickyRef}
         className="lg:col-span-4 2xl:col-span-3 lg:sticky"
-        style={{ top: `${stickyTop}px` }}
       >
         <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5">
           {/* 1. Заголовок и выбор размерности */}

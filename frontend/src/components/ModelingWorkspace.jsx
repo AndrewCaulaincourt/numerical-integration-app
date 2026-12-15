@@ -736,7 +736,7 @@ function CatenaryActiveFormulaCard({ catData }) {
 
 export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
   const [subTask, setSubTask] = useState('bolide');
-  const { stickyRef, stickyTop } = useSmartStickyTop(84, 20, subTask);
+  const { stickyRef } = useSmartStickyTop(84, 20, subTask);
 
   const [rEarthKm, setREarthKm] = useState(6377);
   const [rRatio, setRRatio] = useState(60.27);
@@ -888,7 +888,6 @@ export default function ModelingWorkspace({ theme, onOpenInIntegrator }) {
         <div
           ref={stickyRef}
           className="lg:col-span-4 2xl:col-span-3 lg:sticky min-w-0"
-          style={{ top: `${stickyTop}px` }}
         >
           <section className="apple-card rounded-2xl p-5 space-y-5 min-w-0 overflow-x-clip">
           {subTask === 'bolide' ? (

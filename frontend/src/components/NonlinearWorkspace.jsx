@@ -182,7 +182,7 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
   const [isJournalExpanded, setIsJournalExpanded] = useState(false);
 
   const didAutoInitRef = useRef(false);
-  const { stickyRef, stickyTop } = useSmartStickyTop(84, 20, `${mode}-${startMode}`);
+  const { stickyRef } = useSmartStickyTop(84, 20, `${mode}-${startMode}`);
 
   useEffect(() => {
     if (!isActiveTableExpanded && !isJournalExpanded) return undefined;
@@ -1156,7 +1156,6 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
         <aside
           ref={stickyRef}
           className="lg:col-span-4 2xl:col-span-3 lg:sticky"
-          style={{ top: `${stickyTop}px` }}
         >
           <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5">
             {/* Шапка инспектора */}
