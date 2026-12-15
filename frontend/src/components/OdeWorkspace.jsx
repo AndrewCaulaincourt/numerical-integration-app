@@ -14,6 +14,7 @@ import {
 } from '../api';
 import { SciNum, V } from './MathDisplay';
 import SlidingSegmented from './SlidingSegmented';
+import { useViewportSidebarMaxHeight } from '../utils/useViewportSidebarMaxHeight';
 
 const PRESETS_ODE1 = [
   {
@@ -126,6 +127,7 @@ const PRESETS_SYS3 = [
 ];
 
 export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }) {
+  const { asideRef, maxHeight: sidebarMaxH } = useViewportSidebarMaxHeight();
   const [problemType, setProblemType] = useState('ode1'); // 'ode1' | 'ode2' | 'system3'
 
   // Состояние для ОДУ 1-го порядка
@@ -916,8 +918,11 @@ export default function OdeWorkspace({ theme = 'dark', odeMethod, setOdeMethod }
 
   return (
     <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start m-fade-in">
-      <div className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
-        <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5">
+      <div ref={asideRef} className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
+        <section
+          className="apple-card rounded-2xl p-5 sm:p-6 space-y-5 lg:overflow-y-auto lg:overscroll-contain m-scroll-hidden"
+          style={sidebarMaxH ? { maxHeight: `${sidebarMaxH}px` } : undefined}
+        >
           <div>
             <h2 className="text-base font-semibold tracking-tight">Задача Коши для ОДУ</h2>
             <p className="text-xs mt-0.5" style={{ color: 'var(--apple-text-secondary)' }}>

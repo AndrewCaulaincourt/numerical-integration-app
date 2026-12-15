@@ -15,6 +15,7 @@ import {
 import SlidingSegmented from './SlidingSegmented';
 import { SciNum } from './MathDisplay';
 import NonlinearChart, { NonlinearConvergenceChart } from './NonlinearChart';
+import { useViewportSidebarMaxHeight } from '../utils/useViewportSidebarMaxHeight';
 
 const NONLINEAR_PRESETS = [
   {
@@ -181,39 +182,7 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
   const [isJournalExpanded, setIsJournalExpanded] = useState(false);
 
   const didAutoInitRef = useRef(false);
-  const asideRef = useRef(null);
-  const [sidebarMaxH, setSidebarMaxH] = useState(null);
-
-  // Держим левую панель строго в пределах видимой высоты окна (даже при window.scrollY === 0),
-  // чтобы прокрутка внутри неё доходила до конца без необходимости скроллить всю страницу
-  useEffect(() => {
-    const updateSidebarHeight = () => {
-      if (window.innerWidth < 1024) {
-        setSidebarMaxH(null);
-        return;
-      }
-      const el = asideRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
-      if (rect.width === 0 && rect.height === 0) return;
-      const top = Math.max(84, rect.top);
-      const avail = Math.max(380, Math.floor(window.innerHeight - top - 16));
-      setSidebarMaxH(avail);
-    };
-    updateSidebarHeight();
-    window.addEventListener('scroll', updateSidebarHeight, { passive: true });
-    window.addEventListener('resize', updateSidebarHeight, { passive: true });
-    let ro = null;
-    if (typeof ResizeObserver !== 'undefined' && asideRef.current) {
-      ro = new ResizeObserver(updateSidebarHeight);
-      ro.observe(asideRef.current);
-    }
-    return () => {
-      window.removeEventListener('scroll', updateSidebarHeight);
-      window.removeEventListener('resize', updateSidebarHeight);
-      if (ro) ro.disconnect();
-    };
-  }, []);
+  const { asideRef, maxHeight: sidebarMaxH } = useViewportSidebarMaxHeight();
 
   useEffect(() => {
     if (!isActiveTableExpanded && !isJournalExpanded) return undefined;

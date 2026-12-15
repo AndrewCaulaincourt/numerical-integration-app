@@ -1175,3 +1175,153 @@ export function OdeWorkspaceSchematic() {
     </div>
   );
 }
+
+/**
+ * 8. Схема вкладки «Нелинейные уравнения» (100% копия NonlinearWorkspace.jsx + NonlinearChart.jsx).
+ */
+export function NonlinearWorkspaceSchematic() {
+  return (
+    <div className="apple-well rounded-2xl p-4 sm:p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="m-ch-tag">UI MAP · ЛР №4 · НЕЛИНЕЙНЫЕ УРАВНЕНИЯ</span>
+        <span className="m-label">Точная карта панели параметров, графиков CH-06 / CH-07 и таблиц</span>
+      </div>
+
+      <div className="apple-canvas m-scope-frame rounded-xl p-4 overflow-x-auto apple-scroll">
+        <div className="min-w-[660px] space-y-2.5">
+          {/* Подшапка с 5 режимами */}
+          <div className="relative apple-card rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-[9px]">
+            <Pin n={1} className="absolute -top-2.5 -right-1.5 z-10" />
+            <div>
+              <div className="font-semibold text-[10.5px]">Численные методы решения нелинейных уравнений f(x) = 0</div>
+              <div className="text-[8px]" style={{ color: 'var(--m-ink-3)' }}>ЛР №4 • Отделение корней • Касательных • Дихотомии • Хорд</div>
+            </div>
+            <MiniSegmented items={['Отделение', 'Касательных', 'Дихотомии', 'Хорд', 'Сравнение']} activeIdx={1} />
+          </div>
+
+          <div className="grid grid-cols-12 gap-2.5 items-start">
+            {/* Левая панель параметров */}
+            <div className="col-span-5 apple-card rounded-xl p-3 space-y-2 text-[9px]">
+              <div className="flex items-center justify-between gap-1">
+                <span className="font-semibold text-[10.5px]">Параметры расчёта</span>
+                <span className="apple-btn-secondary px-1.5 py-0.5 text-[8px] font-mono">⇅ a ↔ b</span>
+              </div>
+
+              <div className="relative space-y-1">
+                <Pin n={2} className="absolute -top-2 -right-1.5 z-10" />
+                <div className="m-section-head"><span className="m-label text-[7.5px]">01 · Примеры · 02 · f(x) = 0</span></div>
+                <div className="grid grid-cols-2 gap-1 font-mono text-[8px]">
+                  <div className="rounded-lg px-2 py-1 border" style={{ background: 'var(--m-raised)', borderColor: 'rgba(var(--m-accent-rgb), 0.55)' }}>
+                    <div className="text-[7px]" style={{ color: 'var(--m-accent-ink)' }}>КОНТР. №1</div>
+                    <div>x³ − 12x − 8 = 0</div>
+                  </div>
+                  <div className="rounded-lg px-2 py-1 border" style={{ backgroundColor: 'var(--m-well)', borderColor: 'var(--m-border-subtle)', color: 'var(--m-ink-3)' }}>
+                    <div className="text-[7px]">КОНТР. №2</div>
+                    <div>x³ + 4x − 6 = 0</div>
+                  </div>
+                </div>
+                <div className="apple-well rounded-lg px-2 py-1 font-mono text-[8px] flex justify-between">
+                  <span>x^3 - 12*x - 8</span>
+                  <span style={{ color: 'var(--m-ink-3)' }}>f′ = 3x²−12</span>
+                </div>
+              </div>
+
+              <div className="relative space-y-1">
+                <Pin n={3} className="absolute -top-2 -right-1.5 z-10" />
+                <div className="m-section-head"><span className="m-label text-[7.5px]">03 · [a; b], ε · 04 · x₀</span></div>
+                <div className="grid grid-cols-3 gap-1 font-mono text-[8px]">
+                  <span className="apple-well rounded px-1.5 py-0.5">a = −1</span>
+                  <span className="apple-well rounded px-1.5 py-0.5">b = 1</span>
+                  <span className="apple-well rounded px-1.5 py-0.5">ε = 10⁻⁶</span>
+                </div>
+                <div className="grid grid-cols-2 gap-1 text-[8px]">
+                  <span className="rounded px-1.5 py-0.5 border text-center" style={{ borderColor: 'rgba(var(--m-accent-rgb), 0.55)', color: 'var(--m-accent-ink)' }}>Оба конца (a и b)</span>
+                  <span className="apple-well rounded px-1.5 py-0.5 text-center" style={{ color: 'var(--m-ink-3)' }}>Своё x₀</span>
+                </div>
+              </div>
+
+              <div className="relative pt-1 border-t space-y-1" style={{ borderColor: 'var(--m-border-subtle)' }}>
+                <Pin n={4} className="absolute -top-2 -left-1.5 z-10" />
+                <div className="apple-btn-primary py-1 text-center font-semibold">Вычислить корень</div>
+                <div className="grid grid-cols-2 gap-1 text-[8px]">
+                  <div className="apple-btn-secondary py-1 text-center">Сравнить (3 в 1)</div>
+                  <div className="apple-btn-secondary py-1 text-center">Отделить корни</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Правая рабочая область */}
+            <div className="col-span-7 space-y-2">
+              <div className="relative grid grid-cols-4 gap-1.5">
+                <Pin n={5} className="absolute -top-2.5 -right-1.5 z-10" />
+                {[
+                  { lbl: '● КОРЕНЬ', kbd: 'x*', val: '-0.69459', accent: true },
+                  { lbl: 'ИТЕРАЦИЙ', kbd: 'N', val: 'a: 4 · b: 5', accent: false },
+                  { lbl: 'НЕВЯЗКА', kbd: '|f|', val: '1.78·10⁻¹⁵', accent: false },
+                  { lbl: 'ПОГРЕШН.', kbd: 'Δx', val: '2.22·10⁻¹⁶', accent: false },
+                ].map((k) => (
+                  <div key={k.lbl} className="apple-kpi-card rounded-lg p-1.5">
+                    <div className="flex justify-between text-[7px] font-mono" style={{ color: 'var(--m-ink-3)' }}>
+                      <span className="truncate">{k.lbl}</span>
+                      <span className="m-kbd text-[6.5px] py-0 px-0.5">{k.kbd}</span>
+                    </div>
+                    <div className="text-[9.5px] font-mono font-semibold mt-0.5 truncate" style={{ color: k.accent ? 'var(--m-accent-ink)' : 'var(--m-ink)' }}>{k.val}</div>
+                  </div>
+                ))}
+              </div>
+
+              {/* CH-06 · TANGENT (NEWTON) */}
+              <div className="relative apple-card rounded-xl p-2.5 space-y-1.5">
+                <Pin n={6} className="absolute -top-2.5 -right-1.5 z-10" />
+                <div className="flex items-center justify-between gap-1 text-[8px]">
+                  <span className="m-ch-tag !min-h-[20px] !py-0.5 !px-2 !text-[8px]">CH-06 · TANGENT</span>
+                  <div className="flex items-center gap-2 font-mono">
+                    <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-sky-400 inline-block" />от a</span>
+                    <span className="inline-flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-400 inline-block" />от b</span>
+                    <MiniSegmented items={['Весь отрезок', 'У корня']} activeIdx={0} />
+                  </div>
+                </div>
+                <div className="apple-canvas m-scope-frame rounded-lg px-2 py-1">
+                  <svg viewBox="0 0 300 72" className="w-full h-auto block">
+                    <line x1="16" y1="30" x2="288" y2="30" stroke="var(--m-ink-4)" strokeOpacity="0.45" />
+                    <path d="M 20 12 Q 150 38, 282 64" fill="none" stroke="var(--m-accent-ink)" strokeWidth="2" />
+                    <line x1="252" y1="58" x2="54" y2="30" stroke="#fb7185" strokeWidth="1.4" />
+                    <line x1="78" y1="22" x2="114" y2="30" stroke="#38bdf8" strokeWidth="1.5" />
+                    <circle cx="110" cy="30" r="3.4" fill="var(--m-accent)" />
+                    <circle cx="54" cy="30" r="2.2" fill="#fb7185" />
+                    <circle cx="114" cy="30" r="2.2" fill="#38bdf8" />
+                  </svg>
+                </div>
+              </div>
+
+              {/* Сравнение 4.1 / 4.2 + Таблица итераций + Журнал */}
+              <div className="relative apple-card rounded-xl p-2 text-[8.5px] flex items-center justify-between gap-2">
+                <Pin n={7} className="absolute -top-2.5 -right-1.5 z-10" />
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="font-semibold text-[9.5px] truncate">Карточки 4.1/4.2 · Таблица · Журнал</span>
+                </div>
+                <div className="flex items-center gap-1 text-[8px] shrink-0">
+                  <span className="apple-btn-secondary px-1.5 py-0.5">Шаг 5/5</span>
+                  <span className="apple-btn-secondary px-1.5 py-0.5">MD</span>
+                  <span className="apple-btn-secondary px-1.5 py-0.5">На весь экран</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <CalloutLegend
+        items={[
+          { n: 1, title: 'Переключатель 5 режимов ЛР №4', desc: 'Отделение корней (модуль 3.1), Метод касательных (Часть 1), Метод дихотомии (Часть 2), Метод хорд (Часть 3) и Сравнение всех методов.' },
+          { n: 2, title: '6 редактируемых пресетов и ввод f(x) = 0', desc: '2 контрольных примера из «Постановки задачи» + 4 собственных. После расчёта ниже сразу отображаются символьные производные f′(x) и f″(x).' },
+          { n: 3, title: 'Границы [a; b], точность ε и выбор x₀', desc: 'Редактируемые границы, быстрые кнопки ε (10⁻³..10⁻¹²) и выбор начальной точки Ньютона (оба конца сразу, левый a, правый b или своё x₀).' },
+          { n: 4, title: 'Закреплённый футер с кнопками расчёта', desc: 'Не уходит за экран: статус готовности и 3 кнопки («Вычислить корень», «Сравнить (3 в 1)», «Отделить корни») всегда под рукой без скролла страницы.' },
+          { n: 5, title: '4 аппаратные KPI-карточки', desc: 'Вспыхивают импульсом при каждом расчёте и показывают корень x*, итерации (для Ньютона сразу от a и от b), невязку |f(x*)| и погрешность Δx.' },
+          { n: 6, title: 'Осциллографы CH-06 и CH-07', desc: 'На CH-06 рисуются касательные, вложенные отрезки или хорды с масштабом «Весь отрезок / У корня» и HUD координат; в «Сравнении» добавляется график сходимости CH-07.' },
+          { n: 7, title: 'Пошаговый слайдер, таблицы и Журнал', desc: 'Ползунок «Шаг на графике», карточки 4.1/4.2 (клик переключает таблицу итераций), Журнал с оценками Лучший/Средний/Худший и экспорт MD / CSV / «На весь экран».' },
+        ]}
+      />
+    </div>
+  );
+}

@@ -13,6 +13,7 @@ import CommandPalette from './components/CommandPalette';
 import SlidingSegmented from './components/SlidingSegmented';
 import ConvergenceLab from './components/ConvergenceLab';
 import { initSpotlightTracker } from './utils/spotlightTracker';
+import { useViewportSidebarMaxHeight } from './utils/useViewportSidebarMaxHeight';
 import {
   isSoundEnabled,
   setSoundEnabled as persistSoundEnabled,
@@ -121,6 +122,7 @@ export default function App() {
   const [errorState, setErrorState] = useState({ message: null, key: '' });
   const [isDocsOpen, setIsDocsOpen] = useState(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+  const { asideRef: integralAsideRef, maxHeight: integralSidebarMaxH } = useViewportSidebarMaxHeight(84, 16, appMode);
 
   // Горячие клавиши студии: ⌘K / Ctrl+K (палитра), 1-4 (модули), ? (справка)
   useEffect(() => {
@@ -322,8 +324,9 @@ export default function App() {
           </div>
 
           <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-            <div className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
+            <div ref={integralAsideRef} className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
               <Menu
+                sidebarMaxH={integralSidebarMaxH}
                 algo={algo}
                 method={method}
                 setMethod={setMethod}

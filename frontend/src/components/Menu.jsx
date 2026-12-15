@@ -25,6 +25,7 @@ const VAR_METHODS = [
 ];
 
 export default function Menu({
+  sidebarMaxH = null,
   algo,
   method,
   setMethod,
@@ -69,7 +70,10 @@ export default function Menu({
   };
 
   return (
-    <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-6">
+    <section
+      className="apple-card rounded-2xl p-5 sm:p-6 space-y-6 lg:overflow-y-auto lg:overscroll-contain m-scroll-hidden"
+      style={sidebarMaxH ? { maxHeight: `${sidebarMaxH}px` } : undefined}
+    >
       <div className="space-y-6">
         {/* Заголовок инспектора */}
         <div className="flex items-center justify-between">
