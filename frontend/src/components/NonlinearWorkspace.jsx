@@ -181,6 +181,39 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
   const [isJournalExpanded, setIsJournalExpanded] = useState(false);
 
   const didAutoInitRef = useRef(false);
+  const asideRef = useRef(null);
+  const [sidebarMaxH, setSidebarMaxH] = useState(null);
+
+  // Держим левую панель строго в пределах видимой высоты окна (даже при window.scrollY === 0),
+  // чтобы прокрутка внутри неё доходила до конца без необходимости скроллить всю страницу
+  useEffect(() => {
+    const updateSidebarHeight = () => {
+      if (window.innerWidth < 1024) {
+        setSidebarMaxH(null);
+        return;
+      }
+      const el = asideRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) return;
+      const top = Math.max(84, rect.top);
+      const avail = Math.max(380, Math.floor(window.innerHeight - top - 16));
+      setSidebarMaxH(avail);
+    };
+    updateSidebarHeight();
+    window.addEventListener('scroll', updateSidebarHeight, { passive: true });
+    window.addEventListener('resize', updateSidebarHeight, { passive: true });
+    let ro = null;
+    if (typeof ResizeObserver !== 'undefined' && asideRef.current) {
+      ro = new ResizeObserver(updateSidebarHeight);
+      ro.observe(asideRef.current);
+    }
+    return () => {
+      window.removeEventListener('scroll', updateSidebarHeight);
+      window.removeEventListener('resize', updateSidebarHeight);
+      if (ro) ro.disconnect();
+    };
+  }, []);
 
   useEffect(() => {
     if (!isActiveTableExpanded && !isJournalExpanded) return undefined;
@@ -1129,11 +1162,17 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
 
       {/* Основная 12-колоночная сетка */}
       <main className="w-full flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
-        {/* Левая панель управления (с независимой прокруткой без видимого ползунка) */}
-        <aside className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
-          <section className="apple-card rounded-2xl p-5 sm:p-6 space-y-5 lg:max-h-[calc(100vh-6.25rem)] lg:overflow-y-auto lg:overscroll-contain m-scroll-hidden">
-            {/* Заголовок инспектора + кнопка ⇅ a ↔ b */}
-            <div className="flex items-center justify-between gap-2">
+        {/* Левая панель управления: строго помещается в экран, параметры скроллятся внутри без ползунка, кнопки вычисления всегда на виду */}
+        <aside ref={asideRef} className="lg:col-span-4 2xl:col-span-3 lg:sticky lg:top-[5.25rem]">
+          <section
+            className="apple-card rounded-2xl flex flex-col overflow-hidden"
+            style={sidebarMaxH ? { maxHeight: `${sidebarMaxH}px` } : undefined}
+          >
+            {/* Шапка инспектора (закреплена сверху карточки) */}
+            <div
+              className="px-5 sm:px-6 pt-5 pb-3.5 border-b flex items-center justify-between gap-2 shrink-0"
+              style={{ borderColor: 'var(--apple-border)' }}
+            >
               <div className="min-w-0">
                 <h2 className="text-base font-semibold tracking-tight truncate">
                   Параметры расчёта
@@ -1151,6 +1190,9 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
                 <span>{mode === 'isolate' ? '⇅ A ↔ B' : '⇅ a ↔ b'}</span>
               </button>
             </div>
+
+            {/* Прокручиваемая область параметров 01–04 (без видимого скроллбара) */}
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain m-scroll-hidden px-5 sm:px-6 py-4 space-y-4">
 
             {/* 01 · Контрольные и собственные примеры */}
             <div className="space-y-2.5">
@@ -1431,89 +1473,100 @@ export default function NonlinearWorkspace({ theme = 'dark' }) {
               </div>
             )}
 
-            {/* Постоянный блок статуса фиксированной высоты (как в СЛАУ / ОДУ) */}
-            <div
-              className={`min-h-[2.75rem] px-3.5 py-2 rounded-xl text-xs flex items-center justify-between gap-2 border overflow-hidden ${
-                error ? 'bg-red-500/10 border-red-500/25 text-red-500' : ''
-              }`}
-              style={
-                error
-                  ? undefined
-                  : {
-                      backgroundColor: 'var(--apple-well)',
-                      borderColor: 'var(--apple-border)',
-                      color: 'var(--apple-text-secondary)',
-                    }
-              }
-              title={error || ''}
-            >
-              <span className="flex items-center gap-2 min-w-0">
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: error ? '#ef4444' : 'var(--apple-green)' }}
-                />
-                <span className={error ? 'line-clamp-2' : 'truncate'}>
-                  {error ? error : `Готово к расчёту • ${MODE_LABELS[mode]}`}
-                </span>
-              </span>
-              {error && mode !== 'isolate' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode('isolate');
-                    runCalculation({ mode: 'isolate' });
-                  }}
-                  className="underline font-medium shrink-0 cursor-pointer"
-                >
-                  Найти [a; b]
-                </button>
-              )}
             </div>
 
-            {/* Кнопки действий */}
-            <div className="space-y-2.5 pt-0.5">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => runCalculation()}
-                className="apple-btn-primary w-full py-2.5 px-4 text-sm cursor-pointer disabled:opacity-50"
+            {/* Закреплённый нижний футер со статусом и кнопками расчёта (всегда доступен без прокрутки всей страницы) */}
+            <div
+              className="px-5 sm:px-6 py-3.5 border-t space-y-2.5 shrink-0"
+              style={{ borderColor: 'var(--apple-border)' }}
+            >
+              {/* Постоянный блок статуса фиксированной высоты (как в СЛАУ / ОДУ) */}
+              <div
+                className={`min-h-[2.5rem] px-3 py-1.5 rounded-xl text-xs flex items-center justify-between gap-2 border overflow-hidden ${
+                  error ? 'bg-red-500/10 border-red-500/25 text-red-500' : ''
+                }`}
+                style={
+                  error
+                    ? undefined
+                    : {
+                        backgroundColor: 'var(--apple-well)',
+                        borderColor: 'var(--apple-border)',
+                        color: 'var(--apple-text-secondary)',
+                      }
+                }
+                title={error || ''}
               >
-                {loading
-                  ? 'Вычисление…'
-                  : mode === 'isolate'
-                  ? 'Найти интервалы изоляции'
-                  : mode === 'compare'
-                  ? 'Сравнить все 3 метода'
-                  : 'Вычислить корень'}
-              </button>
+                <span className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: error ? '#ef4444' : 'var(--apple-green)' }}
+                  />
+                  <span className={error ? 'line-clamp-2' : 'truncate'}>
+                    {error ? error : `Готово • ${MODE_LABELS[mode]}`}
+                  </span>
+                </span>
+                {error && mode !== 'isolate' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode('isolate');
+                      runCalculation({ mode: 'isolate' });
+                    }}
+                    className="underline font-medium shrink-0 cursor-pointer"
+                  >
+                    Найти [a; b]
+                  </button>
+                )}
+              </div>
 
-              {mode !== 'compare' && mode !== 'isolate' && (
+              {/* Кнопки действий */}
+              <div className="space-y-2">
                 <button
                   type="button"
                   disabled={loading}
-                  onClick={() => {
-                    setMode('compare');
-                    runCalculation({ mode: 'compare' });
-                  }}
-                  className="apple-btn-secondary w-full py-2.5 px-4 text-xs sm:text-sm cursor-pointer disabled:opacity-50"
+                  onClick={() => runCalculation()}
+                  className="apple-btn-primary w-full py-2.5 px-4 text-sm cursor-pointer disabled:opacity-50"
                 >
-                  Сравнить все методы (3 в 1)
+                  {loading
+                    ? 'Вычисление…'
+                    : mode === 'isolate'
+                    ? 'Найти интервалы изоляции'
+                    : mode === 'compare'
+                    ? 'Сравнить все 3 метода'
+                    : 'Вычислить корень'}
                 </button>
-              )}
 
-              {mode !== 'isolate' && (
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => {
-                    setMode('isolate');
-                    runCalculation({ mode: 'isolate' });
-                  }}
-                  className="apple-btn-secondary w-full py-2.5 px-4 text-xs sm:text-sm cursor-pointer disabled:opacity-50"
-                >
-                  Отделить корни на [{scanA}; {scanB}]
-                </button>
-              )}
+                {mode !== 'isolate' && (
+                  <div className={`grid gap-2 ${mode !== 'compare' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                    {mode !== 'compare' && (
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => {
+                          setMode('compare');
+                          runCalculation({ mode: 'compare' });
+                        }}
+                        className="apple-btn-secondary w-full py-2 px-2.5 text-xs cursor-pointer disabled:opacity-50 truncate"
+                        title="Сравнить все методы (3 в 1)"
+                      >
+                        Сравнить (3 в 1)
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => {
+                        setMode('isolate');
+                        runCalculation({ mode: 'isolate' });
+                      }}
+                      className="apple-btn-secondary w-full py-2 px-2.5 text-xs cursor-pointer disabled:opacity-50 truncate"
+                      title={`Отделить корни на [${scanA}; ${scanB}]`}
+                    >
+                      Отделить корни
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
           </section>
         </aside>
