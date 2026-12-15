@@ -164,8 +164,8 @@ export function NonlinearConvergenceChart({ theme = 'dark', summary = [], eps = 
 
   return (
     <div className="apple-card rounded-2xl p-5 sm:p-6 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2.5 flex-wrap">
             <span className="m-ch-tag">CH-07 · LOG₁₀ CONVERGENCE</span>
             <h3 className="text-base font-semibold tracking-tight">Скорость сходимости методов</h3>
@@ -175,11 +175,11 @@ export function NonlinearConvergenceChart({ theme = 'dark', summary = [], eps = 
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono shrink-0">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-1.5 text-xs sm:text-[13px] font-medium shrink-0 apple-well px-3.5 py-2 rounded-xl">
           {chart.prepared.map((s) => (
-            <span key={s.id} className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: s.color }} />
-              <span style={{ color: 'var(--m-ink-2)' }}>{s.label}</span>
+            <span key={s.id} className="inline-flex items-center gap-2 whitespace-nowrap">
+              <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
+              <span style={{ color: 'var(--m-ink)' }}>{s.label}</span>
             </span>
           ))}
         </div>
