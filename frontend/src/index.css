@@ -640,25 +640,17 @@ input[type='range'].apple-range::-webkit-slider-thumb:hover {
   transform: scale(1.1);
 }
 
-/* Refined Thin Scrollbar */
+/* Seamless Scroll Container (без системного желоба скроллбара, обрезающего шапки и строки таблиц) */
 .apple-scroll {
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--m-border-strong) transparent;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .apple-scroll::-webkit-scrollbar {
-  height: 6px;
-  width: 6px;
-}
-
-.apple-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.apple-scroll::-webkit-scrollbar-thumb {
-  background-color: var(--m-border-strong);
-  border-radius: 999px;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .m-scroll-hidden {
