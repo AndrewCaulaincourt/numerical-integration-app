@@ -162,7 +162,7 @@ export function StudioHeaderSchematic() {
             </div>
           </div>
 
-          {/* Зона 2: 4 вкладки с иконками, клавишами и верхней акцентной полоской */}
+          {/* Зона 2: 5 вкладок с иконками, клавишами и верхней акцентной полоской */}
           <div className="relative apple-segmented inline-flex items-center p-[2.5px] text-[10px] font-medium shrink-0">
             <Pin n={3} className="absolute -top-3 left-1/2 -translate-x-1/2 z-10" />
             <span
@@ -192,6 +192,9 @@ export function StudioHeaderSchematic() {
             </span>
             <span className="px-2 py-1 inline-flex items-center gap-1" style={{ color: 'var(--m-ink-3)' }}>
               <span>[::] СЛАУ</span><span className="font-mono text-[8.5px] opacity-60">4</span>
+            </span>
+            <span className="px-2 py-1 inline-flex items-center gap-1" style={{ color: 'var(--m-ink-3)' }}>
+              <span>ƒ Нелинейные</span><span className="font-mono text-[8.5px] opacity-60">5</span>
             </span>
           </div>
 
@@ -236,8 +239,8 @@ export function StudioHeaderSchematic() {
         items={[
           { n: 1, title: 'Логотип Numerical Studio v2.0', desc: 'Клик плавно прокручивает рабочую сцену в самое начало страницы.' },
           { n: 2, title: 'Живой индикатор API (пинг в мс)', desc: 'Каждые 30с опрашивает GET /api/health (зелёный — SymPy активен, красный — OFFLINE). Клик делает внеочередной пинг.' },
-          { n: 3, title: 'Навигация 4 модулей (клавиши 1–4)', desc: 'Плавная скользящая плашка с акцентной полоской между «ЛР №1», «Интегралы», «ОДУ» и «СЛАУ» без потери состояния на скрытых вкладках.' },
-          { n: 4, title: 'Командная палитра (⌘K / Ctrl+K)', desc: 'Мгновенный поиск по модулям, пресетам ЛР №1, темам и акцентам с клавиатуры.' },
+          { n: 3, title: 'Навигация 5 модулей (клавиши 1–5)', desc: 'Плавная скользящая плашка с акцентной полоской между «ЛР №1», «Интегралы», «ОДУ», «СЛАУ» и «Нелинейные уравнения» без потери состояния на скрытых вкладках.' },
+          { n: 4, title: 'Командная палитра (⌘K / Ctrl+K)', desc: 'Мгновенный поиск по всем 5 модулям, пресетам ЛР №1, темам и акцентам с клавиатуры.' },
           { n: 5, title: 'Поповер «Вид» (Настройки студии)', desc: 'Темы Graphite / Frost, 4 акцента (Lime / Ice / Mint / Amber), тумблеры «Сетка фона» и «Тактильный звук».' },
           { n: 6, title: 'Кнопка «Справка» (клавиша ?)', desc: 'Открывает этот справочник сразу на разделе активного модуля.' },
         ]}

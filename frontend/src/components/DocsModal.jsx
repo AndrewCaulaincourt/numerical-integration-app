@@ -64,7 +64,7 @@ const NONLINEAR_SECTIONS = [
 ];
 
 const STUDIO_SECTIONS = [
-  { id: 'studio-nav', title: '1. Командная палитра (⌘K) и клавиши', short: 'Быстрая навигация 1–4, ⌘K, ?, Esc' },
+  { id: 'studio-nav', title: '1. Командная палитра (⌘K) и клавиши', short: 'Быстрая навигация 1–5, ⌘K, ?, Esc' },
   { id: 'studio-theme', title: '2. Оформление: Graphite, Frost и сетка', short: '4 акцента, визиры фона и Spotlight-блик' },
   { id: 'studio-scope', title: '3. Осциллографные графики и лазер', short: 'Каналы CH-01..05, угловые визиры, Scanline' },
   { id: 'studio-audio', title: '4. Тактильный звук и экспорт MD/CSV', short: 'Web Audio синтезатор и таблицы для отчётов' },
@@ -585,8 +585,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
                   {[
-                    { key: '1 · 2 · 3 · 4', title: 'Переключение модулей', desc: 'Мгновенный переход между «ЛР №1», «Интегралы», «ОДУ» и «СЛАУ» без клика мышкой.' },
-                    { key: '⌘K / Ctrl+K', title: 'Командная палитра', desc: 'Быстрый поиск по модулям, пресетам ЛР №1, темам и студийным акцентам.' },
+                    { key: '1 · 2 · 3 · 4 · 5', title: 'Переключение модулей', desc: 'Мгновенный переход между «ЛР №1», «Интегралы», «ОДУ», «СЛАУ» и «Нелинейные уравнения» без клика мышкой.' },
+                    { key: '⌘K / Ctrl+K', title: 'Командная палитра', desc: 'Быстрый поиск по всем 5 модулям, пресетам ЛР №1, темам и студийным акцентам.' },
                     { key: '?', title: 'Открыть Справку', desc: 'Открывает документацию ровно на том модуле, в котором вы сейчас работаете.' },
                     { key: 'Esc', title: 'Закрыть окно', desc: 'Закрывает Справку, Командную палитру, поповер «Вид» или полноэкранную таблицу.' },
                   ].map((item) => (
@@ -662,6 +662,10 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                     <span className="m-ch-tag">CH-05 / MAT-01</span>
                     <p className="pt-1" style={{ color: 'var(--apple-text-secondary)' }}>Log-Log лаборатория сходимости (порядок p) и тепловая карта матрицы СЛАУ с плеером Гаусса.</p>
                   </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1 md:col-span-2">
+                    <span className="m-ch-tag">CH-06 / CH-07 · NONLINEAR</span>
+                    <p className="pt-1" style={{ color: 'var(--apple-text-secondary)' }}>Геометрия методов касательных, дихотомии и хорд с 16× зумом «У корня», верхним слоем подписей и графиком скорости сходимости log₁₀|xᵢ − x*|.</p>
+                  </div>
                 </div>
 
                 <div className="apple-well rounded-2xl p-4 text-xs sm:text-sm" style={{ color: 'var(--apple-text-secondary)' }}>
@@ -685,6 +689,14 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                     </div>
                     <p style={{ color: 'var(--apple-text-secondary)' }}>
                       Работает без аудиофайлов и задержек: короткий механический тик на вкладках и плашках, тумблерный щелчок на переключателях, нажатие главной кнопки расчёта, мягкая студийная квинта <code className="font-mono">D5 → A5</code> по завершении расчёта, нисходящий сброс на кнопке «Очистить» и двойной отклик при копировании. Отключается в 1 клик в поповере <b>«Вид»</b>.
+                    </p>
+                  </div>
+                  <div className="apple-well rounded-2xl p-4 space-y-1.5">
+                    <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
+                      Двунаправленный умный sticky и парящие полосы прокрутки
+                    </div>
+                    <p style={{ color: 'var(--apple-text-secondary)' }}>
+                      Левая панель параметров во всех 5 модулях отображается целиком без обрезания: при прокрутке вниз сразу подтягивает кнопку расчёта к нижнему краю экрана, а при прокрутке вверх из любого места возвращает шапку и верхние поля. В таблицах, журналах и Справке работают собственные парящие полосы прокрутки (<code className="font-mono">StudioScrollArea</code>) поверх контента с поддержкой перетаскивания, клика по дорожке и акцентной подсветкой.
                     </p>
                   </div>
                   <div className="apple-well rounded-2xl p-4 space-y-1.5">
@@ -2272,7 +2284,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                     2. Панель «Параметры расчёта»: все блоки, поля, кнопки и синтаксис
                   </h3>
                   <p className="text-sm mt-1.5 leading-relaxed" style={{ color: 'var(--apple-text-secondary)' }}>
-                    Левая панель всегда подстраивается под высоту видимого экрана: её центральная часть с параметрами <b>01–04</b> плавно прокручивается колесом или трекпадом при наведении (без лишней полосы прокрутки), а верхний заголовок и нижний блок кнопок расчёта остаются постоянно на виду.
+                    Левая панель отображается целиком без обрезания и работает с двунаправленным умным <code className="font-mono">sticky</code>: при лёгкой прокрутке страницы вниз кнопка расчёта сразу фиксируется у нижнего края экрана, а при прокрутке вверх из любого места панель плавно возвращает шапку и верхние параметры.
                   </p>
                 </div>
 
@@ -2335,7 +2347,7 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
 
                   <div className="apple-well rounded-2xl p-4 space-y-2">
                     <div className="font-semibold" style={{ color: 'var(--apple-blue)' }}>
-                      Закреплённый нижний футер: полоса статуса и кнопки действий
+                      Нижний блок панели: полоса статуса и кнопки действий
                     </div>
                     <ul className="list-disc pl-5 space-y-1" style={{ color: 'var(--apple-text-secondary)' }}>
                       <li><b>Индикатор статуса</b> — зелёная точка означает готовность к расчёту; при ошибке (например, если на <code className="font-mono">[a; b]</code> не выполнено <code className="font-mono">f(a)·f(b) &lt; 0</code>) появляется красное пояснение и кнопка <b>«Найти [a; b]»</b>, мгновенно запускающая модуль отделения корней.</li>
@@ -2473,11 +2485,11 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                       Осциллограф CH-06 — управление масштабом, шагами и траекториями
                     </div>
                     <ul className="list-disc pl-5 space-y-1" style={{ color: 'var(--apple-text-secondary)' }}>
-                      <li><b>Переключатель «Весь отрезок / У корня»</b> — позволяет приблизить окрестность корня <code className="font-mono">x*</code>, чтобы рассмотреть близко расположенные итерации без наложения.</li>
+                      <li><b>Переключатель «Весь отрезок / У корня»</b> — многократно увеличивает окрестность корня <code className="font-mono">x*</code> (исключая далёкие вылеты 1-го шага), чтобы чётко рассмотреть все близкие касательные, вертикали и подписи (которые выводятся поверх линий на аккуратных плашках).</li>
                       <li><b>Плавающий HUD при наведении</b> — в правом верхнем углу графика показывает точные координаты <code className="font-mono">x</code> и <code className="font-mono">f(x)</code> под курсором, не сдвигая кнопки интерфейса.</li>
                       <li><b>Строка расшифровки активного шага</b> — под шапкой графика в текстовом виде поясняет текущую итерацию (например, <code className="font-mono">От b · Шаг 1: x₀ = 1.0000 → x₁ = -1.1111 (вне [a; b])</code>).</li>
                       <li><b>Ползунок «Шаг на графике»</b> — позволяет просматривать построение касательных, вложенных отрезков дихотомии или хорд по одной итерации (<code className="font-mono">1 / N … N / N</code>).</li>
-                      <li><b>Переключатель «Обе траектории / Только от a / Только от b»</b> — фильтрует касательные Ньютона, чтобы исследовать каждый запуск отдельно.</li>
+                      <li><b>Переключатель «Обе траектории / Только от a / Только от b»</b> — синхронно фильтрует касательные на <code className="font-mono">CH-06</code>, подстраивает масштаб оси <code className="font-mono">Ox</code>, обновляет счётчик шагов ползунка, подсветку карточек 4.1/4.2 и таблицу итераций ниже.</li>
                     </ul>
                   </div>
 
@@ -2542,8 +2554,8 @@ export default function DocsModal({ isOpen, onClose, appMode = 'modeling' }) {
                       3. Клиентский интерфейс — frontend/src/components/
                     </div>
                     <ul className="list-disc pl-5 space-y-1 font-mono text-xs" style={{ color: 'var(--apple-text-secondary)' }}>
-                      <li>NonlinearWorkspace.jsx — 5 режимов ЛР №4, 6 пресетов, прокручиваемая панель с закреплённым футером, KPI, таблицы и Журнал</li>
-                      <li>NonlinearChart.jsx — SVG-осциллографы CH-06 (геометрия + зум «У корня» + плавающий HUD) и CH-07 (скорость сходимости log₁₀)</li>
+                      <li>NonlinearWorkspace.jsx — 5 режимов ЛР №4, 6 пресетов, двунаправленный sticky (useSmartStickyTop.js), парящие полосы прокрутки (StudioScrollArea.jsx), KPI, таблицы и Журнал</li>
+                      <li>NonlinearChart.jsx — SVG-осциллографы CH-06 (геометрия + усиленный зум «У корня» + верхний слой подписей + HUD) и CH-07 (скорость сходимости log₁₀ с легендой 2×2)</li>
                     </ul>
                   </div>
                 </div>
