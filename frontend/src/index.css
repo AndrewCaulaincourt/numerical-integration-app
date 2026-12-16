@@ -465,20 +465,68 @@
   flex-shrink: 0;
 }
 
-/* Primary Surface Card — Mullion Dual-Rim Bevel */
+/* Primary Surface Card — Mullion Dual-Rim Bevel + Smooth Spotlight Border (без mask-composite артефактов) */
+@property --m-spot-alpha {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 .apple-card {
+  position: relative;
   border: 1px solid transparent;
-  background: var(--m-card) padding-box, var(--m-rim-gradient) border-box;
+  background:
+    var(--m-card) padding-box,
+    radial-gradient(
+      230px circle at var(--m-mx, -300px) var(--m-my, -300px),
+      rgba(var(--m-accent-rgb), calc(var(--m-spot-alpha, 0) * 0.72)) 0%,
+      rgba(19, 20, 22, calc(var(--m-spot-alpha, 0) * 0.16)) 44%,
+      transparent 74%
+    ) border-box,
+    var(--m-rim-gradient) border-box;
   box-shadow: var(--m-shadow-card);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: --m-spot-alpha 260ms ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dark .apple-card {
+  background:
+    var(--m-card) padding-box,
+    radial-gradient(
+      240px circle at var(--m-mx, -300px) var(--m-my, -300px),
+      rgba(var(--m-accent-rgb), calc(var(--m-spot-alpha, 0) * 0.88)) 0%,
+      rgba(255, 255, 255, calc(var(--m-spot-alpha, 0) * 0.26)) 38%,
+      transparent 72%
+    ) border-box,
+    var(--m-rim-gradient) border-box;
 }
 
 /* Elevated KPI Hardware Widget */
 .apple-kpi-card {
+  position: relative;
   border: 1px solid transparent;
-  background: var(--m-panel) padding-box, var(--m-rim-gradient) border-box;
+  background:
+    var(--m-panel) padding-box,
+    radial-gradient(
+      230px circle at var(--m-mx, -300px) var(--m-my, -300px),
+      rgba(var(--m-accent-rgb), calc(var(--m-spot-alpha, 0) * 0.72)) 0%,
+      rgba(19, 20, 22, calc(var(--m-spot-alpha, 0) * 0.16)) 44%,
+      transparent 74%
+    ) border-box,
+    var(--m-rim-gradient) border-box;
   box-shadow: var(--m-shadow-card);
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+  transition: --m-spot-alpha 260ms ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+}
+
+.dark .apple-kpi-card {
+  background:
+    var(--m-panel) padding-box,
+    radial-gradient(
+      240px circle at var(--m-mx, -300px) var(--m-my, -300px),
+      rgba(var(--m-accent-rgb), calc(var(--m-spot-alpha, 0) * 0.88)) 0%,
+      rgba(255, 255, 255, calc(var(--m-spot-alpha, 0) * 0.26)) 38%,
+      transparent 72%
+    ) border-box,
+    var(--m-rim-gradient) border-box;
 }
 
 .apple-kpi-card:hover {
@@ -974,52 +1022,9 @@ html.dark[data-bg-grid='on'] .m-stage {
 
 /* ==========================================================================
    SPOTLIGHT BORDER GLOW (LINEAR / RAYCAST METALLIC EDGE TRACKING)
+   Периметральный блик рендерится напрямую через border-box карточки выше
+   (чистое аналитическое сглаживание углов без mask-composite пикселизации).
    ========================================================================== */
-
-@layer components {
-  .apple-card,
-  .apple-kpi-card {
-    position: relative;
-  }
-}
-
-/* 1px фрезерованный световой блик строго по периметру карточки */
-.apple-card::after,
-.apple-kpi-card::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  z-index: 3;
-  opacity: var(--m-spot-alpha, 0);
-  transition: opacity 260ms ease;
-  background: radial-gradient(
-    230px circle at var(--m-mx, -300px) var(--m-my, -300px),
-    rgba(var(--m-accent-rgb), 0.72) 0%,
-    rgba(19, 20, 22, 0.16) 44%,
-    transparent 74%
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-}
-
-.dark .apple-card::after,
-.dark .apple-kpi-card::after {
-  background: radial-gradient(
-    240px circle at var(--m-mx, -300px) var(--m-my, -300px),
-    rgba(var(--m-accent-rgb), 0.88) 0%,
-    rgba(255, 255, 255, 0.28) 38%,
-    transparent 72%
-  );
-}
 
 /* Мягкий внутренний световой блик на KPI-виджетах */
 .apple-kpi-card::before {
